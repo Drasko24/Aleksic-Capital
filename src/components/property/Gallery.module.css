@@ -1,0 +1,281 @@
+.gallery {
+  position: relative;
+}
+
+.empty {
+  aspect-ratio: 16 / 9;
+  background: var(--color-surface-secondary);
+}
+
+/* Mobile: swipe track ---------------------------------------------------- */
+
+.track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  margin-inline: calc(-1 * var(--gutter));
+}
+
+.track::-webkit-scrollbar {
+  display: none;
+}
+
+.item {
+  position: relative;
+  flex: 0 0 100%;
+  aspect-ratio: 4 / 3;
+  scroll-snap-align: start;
+  background: var(--color-surface-secondary);
+}
+
+.open {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+  overflow: hidden;
+}
+
+.open:focus-visible {
+  outline-offset: -3px;
+}
+
+.image {
+  object-fit: cover;
+  transition: transform 600ms var(--ease-out);
+}
+
+.counter,
+.illustrative {
+  position: absolute;
+  bottom: var(--space-3);
+  padding: 0.25rem 0.6rem;
+  background: rgb(37 40 36 / 0.72);
+  color: var(--color-on-dark);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.counter {
+  left: 0;
+}
+
+.illustrative {
+  display: none;
+}
+
+.viewAll {
+  position: absolute;
+  right: 0;
+  bottom: var(--space-3);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: background-color var(--duration) var(--ease-out);
+}
+
+.viewAll:hover {
+  background: var(--color-surface);
+}
+
+@media (max-width: 899px) {
+  .counter {
+    left: 0;
+  }
+  .viewAll {
+    right: 0;
+    min-height: 2.5rem;
+  }
+}
+
+/* Desktop: mosaic -------------------------------------------------------- */
+
+@media (min-width: 900px) {
+  .track {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+    height: clamp(26rem, 40vw, 40rem);
+    margin-inline: 0;
+    overflow: visible;
+  }
+
+  .item {
+    aspect-ratio: auto;
+    min-height: 0;
+  }
+
+  .item:first-child {
+    grid-row: 1 / -1;
+  }
+
+  .item[data-hidden-desktop] {
+    display: none;
+  }
+
+  .open:hover .image {
+    transform: scale(1.02);
+  }
+
+  .gallery[data-count='1'] .track {
+    grid-template-columns: 1fr;
+  }
+  .gallery[data-count='2'] .track {
+    grid-template-columns: 2fr 1fr;
+  }
+  .gallery[data-count='2'] .item:nth-child(2) {
+    grid-row: 1 / -1;
+  }
+  .gallery[data-count='3'] .track {
+    grid-template-columns: 2fr 1fr;
+  }
+  .gallery[data-count='4'] .track {
+    grid-template-columns: 2fr 1fr 1fr;
+  }
+  .gallery[data-count='4'] .item:nth-child(2) {
+    grid-column: 2 / -1;
+  }
+
+  .counter {
+    display: none;
+  }
+
+  .illustrative {
+    display: block;
+    left: var(--space-3);
+  }
+
+  .viewAll {
+    right: var(--space-3);
+  }
+}
+
+/* Lightbox --------------------------------------------------------------- */
+
+.lightbox {
+  width: 100vw;
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #1b1d1a;
+  color: var(--color-on-dark);
+  overflow: hidden;
+}
+
+.lightbox[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.lightbox::backdrop {
+  background: #1b1d1a;
+}
+
+.lightbox :focus-visible {
+  outline-color: var(--color-focus-ring-on-dark);
+}
+
+.lightboxBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
+}
+
+.lightboxCounter {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.lightboxClose,
+.nav {
+  display: inline-grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-on-dark);
+  transition: background-color var(--duration) var(--ease-out);
+}
+
+.lightboxClose:hover,
+.nav:hover {
+  background: rgb(244 241 235 / 0.12);
+}
+
+.lightboxTrack {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  min-height: 0;
+}
+
+.lightboxTrack::-webkit-scrollbar {
+  display: none;
+}
+
+.lightboxSlide {
+  position: relative;
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+}
+
+.lightboxImage {
+  object-fit: contain;
+}
+
+.nav {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  display: none;
+  background: rgb(27 29 26 / 0.55);
+}
+
+.prev {
+  left: var(--space-4);
+}
+
+.next {
+  right: var(--space-4);
+}
+
+.lightboxCaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-5);
+  padding: var(--space-3) var(--space-5) var(--space-4);
+  font-size: var(--text-meta);
+}
+
+.credit {
+  color: var(--color-muted-on-dark);
+}
+
+@media (min-width: 768px) {
+  .nav {
+    display: inline-grid;
+  }
+}

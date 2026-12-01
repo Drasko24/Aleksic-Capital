@@ -1,0 +1,126 @@
+.section {
+  padding-block: var(--section-space);
+  background: var(--color-surface-secondary);
+}
+
+.grid {
+  display: grid;
+  gap: var(--space-7);
+  align-items: center;
+}
+
+.figure {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+
+.image {
+  object-fit: cover;
+  object-position: 50% 40%;
+}
+
+.caption {
+  font-size: 0.75rem;
+  color: var(--color-muted-on-secondary);
+}
+
+.text {
+  display: grid;
+  gap: var(--space-5);
+  justify-items: start;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-meta);
+  font-weight: 600;
+  color: var(--color-accent-strong);
+}
+
+.eyebrow::before {
+  content: '';
+  width: 1.5rem;
+  height: 1px;
+  background: currentColor;
+}
+
+.title {
+  font-size: var(--text-section);
+  max-width: 16ch;
+}
+
+.body {
+  max-width: 54ch;
+  color: var(--color-muted-on-secondary);
+}
+
+.links {
+  width: 100%;
+  max-width: 34rem;
+  border-top: 1px solid var(--color-control-border);
+}
+
+.links li {
+  border-bottom: 1px solid var(--color-control-border);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: 'title arrow' 'hint arrow';
+  align-items: center;
+  column-gap: var(--space-4);
+  padding-block: var(--space-4);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 1.0625rem;
+}
+
+.row > span:first-child {
+  grid-area: title;
+}
+
+.rowHint {
+  grid-area: hint;
+  font-size: var(--text-meta);
+  font-weight: 500;
+  color: var(--color-muted-on-secondary);
+}
+
+.row svg {
+  grid-area: arrow;
+  transition: transform var(--duration) var(--ease-out);
+}
+
+.row:hover svg {
+  transform: translateX(4px);
+}
+
+.row:hover > span:first-child {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+@media (min-width: 768px) {
+  .media {
+    aspect-ratio: 5 / 4;
+  }
+}
+
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: var(--space-11);
+  }
+  .media {
+    aspect-ratio: 4 / 5;
+  }
+}

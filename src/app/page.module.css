@@ -1,0 +1,7 @@
+.section {
+  padding-block: var(--section-space);
+}
+
+.locations {
+  padding-top: 0;
+}

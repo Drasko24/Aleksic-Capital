@@ -1,0 +1,273 @@
+/*
+ * Aleksic Capital — design tokens and base styles.
+ * Source of truth: docs/design-system.md (Architectural Sand palette).
+ * Components consume semantic tokens only; never raw hex values.
+ */
+
+:root {
+  /* Palette — Architectural Sand */
+  --color-background: #f4f1eb;
+  --color-surface-secondary: #e5dfd5;
+  --color-surface: #ffffff;
+  --color-foreground: #252824;
+  --color-muted-foreground: #696963; /* 4.90:1 on background, 5.52:1 on surface */
+  --color-accent: #956044; /* 4.62:1 on background */
+  --color-border: #d0c9be; /* decorative only */
+  --color-control-border: #89867e; /* 3.23:1 on background — input boundaries */
+  --color-on-dark: #f4f1eb;
+  --color-on-accent: #ffffff;
+
+  /* Contrast-checked derivatives (see docs/design-system.md §2 addendum) */
+  --color-muted-on-secondary: #5e5e58; /* 4.92:1 on sandstone */
+  --color-accent-strong: #7d4f37; /* 6.12:1 on background; copper text on sandstone */
+  --color-muted-on-dark: #b8b3a8; /* 7.14:1 on graphite */
+  --color-accent-on-dark: #c9a27f; /* 6.36:1 on graphite */
+  --color-border-on-dark: #4a4d48;
+
+  /* Interaction states */
+  --color-primary-hover: #3a3e39;
+  --color-primary-active: #161815;
+  --color-secondary-hover: #e9e4dc;
+  --color-focus-ring: #956044;
+  --color-focus-ring-on-dark: #e2c3a5;
+  --color-disabled-bg: #dcd6cc;
+  --color-disabled-fg: #7a7973;
+
+  /* Semantic feedback */
+  --color-error: #9b2c1f; /* 6.72:1 on background */
+  --color-success: #3f6b4b; /* 5.45:1 on background */
+  --color-notice-bg: #ebe4d8;
+
+  /* Functional image scrim */
+  --scrim-bottom: linear-gradient(to top, rgb(20 22 19 / 0.72) 0%, rgb(20 22 19 / 0.28) 42%, rgb(20 22 19 / 0) 70%);
+
+  /* Typography */
+  --font-display: var(--font-instrument-serif), 'Times New Roman', serif;
+  --font-sans: var(--font-manrope), system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --text-hero: clamp(2.75rem, 1.6rem + 3.6vw, 5rem);
+  --text-section: clamp(2rem, 1.35rem + 2.1vw, 3.25rem);
+  --text-subheading: clamp(1.5rem, 1.3rem + 0.6vw, 2rem);
+  --text-property-title: clamp(1.125rem, 1.08rem + 0.18vw, 1.25rem);
+  --text-body: clamp(0.9375rem, 0.91rem + 0.12vw, 1.0625rem);
+  --text-body-small: 0.9375rem;
+  --text-meta: 0.8125rem;
+  --text-price: clamp(1.125rem, 1.07rem + 0.2vw, 1.25rem);
+
+  --leading-tight: 1.08;
+  --leading-heading: 1.15;
+  --leading-body: 1.6;
+  --leading-meta: 1.45;
+
+  /* Spacing scale (px): 4 8 12 16 24 32 40 48 64 80 96 120 */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 2.5rem;
+  --space-8: 3rem;
+  --space-9: 4rem;
+  --space-10: 5rem;
+  --space-11: 6rem;
+  --space-12: 7.5rem;
+
+  /* Layout */
+  --content-max: 1440px;
+  --gutter: clamp(1rem, 0.5rem + 2.6vw, 4rem);
+  --grid-gap: clamp(1rem, 0.6rem + 1.2vw, 2rem);
+  --section-space: clamp(2.5rem, 1.5rem + 4vw, 6rem);
+  --header-height: 4rem;
+
+  /* Geometry */
+  --radius-control: 3px;
+  --radius-dialog: 4px;
+  --control-height: 2.875rem; /* 46px */
+  --shadow-elevated: 0 18px 48px -12px rgb(37 40 36 / 0.28), 0 2px 6px rgb(37 40 36 / 0.08);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --duration-fast: 160ms;
+  --duration: 220ms;
+  --duration-slow: 450ms;
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --header-height: 5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 1ms;
+    --duration: 1ms;
+    --duration-slow: 1ms;
+  }
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* Base -------------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--header-height) + var(--space-4));
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  font-feature-settings: 'tnum' 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+figure,
+blockquote,
+dl,
+dd,
+ul,
+ol {
+  margin: 0;
+}
+
+ul[role='list'],
+ol[role='list'] {
+  list-style: none;
+  padding: 0;
+}
+
+h1,
+h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: var(--leading-heading);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+h3,
+h4 {
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+img,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 3px;
+  border-radius: 1px;
+}
+
+::selection {
+  background: #e2c9b4;
+  color: var(--color-foreground);
+}
+
+/* Utilities --------------------------------------------------------------- */
+
+.container {
+  width: min(100% - 2 * var(--gutter), var(--content-max));
+  margin-inline: auto;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Prevent background scroll while a modal dialog is open. */
+html:has(dialog[open]:modal) {
+  overflow: hidden;
+}
+
+.skip-link {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 100;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-foreground);
+  color: var(--color-on-dark);
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus-visible {
+  transform: none;
+}
+
+main:focus {
+  outline: none;
+}

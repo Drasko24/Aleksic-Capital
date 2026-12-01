@@ -1,0 +1,28 @@
+.page {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+  padding-block: var(--space-11);
+}
+
+.code {
+  font-size: var(--text-meta);
+  font-weight: 700;
+  color: var(--color-accent-strong);
+}
+
+.title {
+  font-size: var(--text-section);
+}
+
+.text {
+  max-width: 52ch;
+  color: var(--color-muted-foreground);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}

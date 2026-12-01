@@ -1,0 +1,105 @@
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.text {
+  display: grid;
+  align-content: center;
+  gap: var(--space-5);
+  padding: var(--space-7) var(--gutter) var(--space-8);
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-meta);
+  font-weight: 600;
+  color: var(--color-accent-strong);
+}
+
+.eyebrow::before {
+  content: '';
+  width: 1.5rem;
+  height: 1px;
+  background: currentColor;
+}
+
+.title {
+  font-size: var(--text-hero);
+  line-height: var(--leading-tight);
+  letter-spacing: -0.02em;
+  max-width: 12ch;
+}
+
+.title em {
+  font-style: italic;
+  color: var(--color-accent-strong);
+}
+
+.lead {
+  max-width: 44ch;
+  font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  color: var(--color-muted-foreground);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-6);
+  margin-top: var(--space-2);
+}
+
+.media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--color-surface-secondary);
+}
+
+.image {
+  object-fit: cover;
+  object-position: 50% 58%;
+}
+
+.caption {
+  position: absolute;
+  right: var(--space-3);
+  top: var(--space-3);
+  padding: 0.2rem 0.5rem;
+  background: rgb(37 40 36 / 0.66);
+  color: var(--color-on-dark);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+@media (min-width: 640px) {
+  .media {
+    aspect-ratio: 16 / 10;
+  }
+}
+
+/* Desktop: asymmetric split, text ≈42%, image ≈58% bleeding to the right edge. */
+@media (min-width: 1024px) {
+  .hero {
+    grid-template-columns:
+      [full-start] minmax(var(--gutter), 1fr)
+      [content-start] minmax(0, calc(var(--content-max) * 0.42))
+      minmax(0, calc(var(--content-max) * 0.58))
+      [content-end] minmax(var(--gutter), 1fr) [full-end];
+    min-height: clamp(560px, calc(100vh - var(--header-height) - 7rem), 720px);
+  }
+
+  .text {
+    grid-column: content-start / span 1;
+    padding: var(--space-10) var(--space-9) var(--space-10) 0;
+  }
+
+  .media {
+    grid-column: 3 / full-end;
+    aspect-ratio: auto;
+    min-height: 100%;
+  }
+}

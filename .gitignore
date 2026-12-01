@@ -1,0 +1,14 @@
+node_modules/
+.next/
+out/
+coverage/
+test-results/
+playwright-report/
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts
+.env*
+.claude/settings.local.json
+.claude/.headroom_wrap_marker.json
+/screenshots/
+/assets/source-images/

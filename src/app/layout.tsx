@@ -1,0 +1,66 @@
+import type { Metadata, Viewport } from 'next';
+import { Instrument_Serif, Manrope } from 'next/font/google';
+import { SiteFooter } from '@/components/layout/SiteFooter';
+import { SiteChrome } from '@/components/layout/SiteChrome';
+import { SiteHeader } from '@/components/layout/SiteHeader';
+import { agency, siteUrl } from '@/config/agency';
+import { htmlLang, messages } from '@/i18n';
+import '@/styles/globals.css';
+
+// next/font downloads the files at build time and serves them locally (no runtime Google requests).
+const instrumentSerif = Instrument_Serif({
+  subsets: ['latin', 'latin-ext'],
+  weight: '400',
+  style: ['normal', 'italic'],
+  display: 'swap',
+  variable: '--font-instrument-serif',
+});
+
+const manrope = Manrope({
+  subsets: ['latin', 'latin-ext'],
+  weight: ['400', '500', '600', '700'],
+  display: 'swap',
+  variable: '--font-manrope',
+});
+
+export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: `${agency.name} — prodaja i izdavanje stanova u Crnoj Gori`,
+    template: `%s | ${agency.name}`,
+  },
+  description:
+    'Stanovi na prodaju i za izdavanje u Crnoj Gori: Podgorica, Budva, Tivat i Bar. Pregledajte ponudu, sačuvajte oglase i pošaljite upit.',
+  openGraph: {
+    type: 'website',
+    locale: 'sr_ME',
+    siteName: agency.name,
+  },
+  // Demonstration build: keep it out of search indexes until real content is published.
+  robots: agency.demoMode ? { index: false, follow: false } : undefined,
+};
+
+export const viewport: Viewport = {
+  themeColor: '#f4f1eb',
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang={htmlLang} className={`${instrumentSerif.variable} ${manrope.variable}`}>
+      <body>
+        <a href="#sadrzaj" className="skip-link">
+          {messages.nav.skipToContent}
+        </a>
+        <SiteChrome>
+          <SiteHeader />
+        </SiteChrome>
+        <main id="sadrzaj" tabIndex={-1}>
+          {children}
+        </main>
+        <SiteChrome>
+          <SiteFooter />
+        </SiteChrome>
+      </body>
+    </html>
+  );
+}

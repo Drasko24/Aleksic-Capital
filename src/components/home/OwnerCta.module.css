@@ -1,0 +1,34 @@
+.section {
+  background: var(--color-foreground);
+  color: var(--color-on-dark);
+  padding-block: clamp(var(--space-9), 6vw, var(--space-11));
+}
+
+.inner {
+  display: grid;
+  gap: var(--space-6);
+  justify-items: start;
+}
+
+.text {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.title {
+  font-size: var(--text-section);
+  max-width: 18ch;
+}
+
+.body {
+  max-width: 52ch;
+  color: var(--color-muted-on-dark);
+}
+
+@media (min-width: 1024px) {
+  .inner {
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: var(--space-10);
+  }
+}
