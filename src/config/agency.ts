@@ -7,6 +7,7 @@
  * Fill these in when the client supplies official information — no component
  * changes are needed.
  */
+import { versioned } from './assets';
 
 export interface TeamMember {
   /** URL segment of the profile page: /tim/[slug]. */
@@ -69,7 +70,7 @@ const teamMembers: TeamMember[] = [
       'Naš cilj je da svakom klijentu pružimo pouzdanu podršku, stručan pristup i sigurnost tokom svih faza kupoprodajnog procesa.',
     ],
     photo: {
-      src: '/images/team/ivan-aleksic-1.webp',
+      src: versioned('/images/team/ivan-aleksic-1.webp'),
       width: 1086,
       height: 1448,
       alt: 'Portret: Ivan Aleksić, specijalista građanskog prava',
@@ -89,7 +90,7 @@ const teamMembers: TeamMember[] = [
       'Kontinuirano sticanje novih znanja i unapređivanje profesionalnih kompetencija smatram sastavnim dijelom uspješnog poslovanja. Moja ambicija je da kroz predan rad, razumijevanje individualnih potreba i kvalitetnu saradnju doprinesem stvaranju pozitivnog iskustva za svakog klijenta.',
     ],
     photo: {
-      src: '/images/team/ivan-aleksic-2.webp',
+      src: versioned('/images/team/ivan-aleksic-2.webp'),
       width: 1086,
       height: 1448,
       alt: 'Portret: Ivan Aleksić, diplomirani pravnik',
@@ -112,7 +113,7 @@ export const agency: AgencyConfig = {
   name: 'Aleksić Capital',
   wordmark: { primary: 'Aleksić', secondary: 'Capital' },
   // Generated from docs/assets/raw/logo.png by scripts/prepare-logo.mjs.
-  logo: { src: '/images/brand/logo-mask.png', width: 506, height: 500 },
+  logo: { src: versioned('/images/brand/logo-mask.png'), width: 506, height: 500 },
   legalName: 'Aleksić Capital',
   registrationNumber: null,
   contact: {

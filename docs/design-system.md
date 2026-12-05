@@ -107,6 +107,12 @@ Four tall photographic panels (approximately 2:3) on desktop when supported by d
 ### Property gallery and detail
 Show title, location and price before the gallery. Desktop: large main image plus supporting images; mobile: swipe gallery. Provide photo count, view-all, keyboard navigation, accessible fullscreen dialog and focus restoration. Do not darken property photos decoratively. Essential characteristics in a compact grid with separators; amenities in a clean list, not colored pills. Description and contact panel form a two-column desktop layout; contact panel may be sticky within its parent. Mobile contact bar may appear on detail pages only, without covering content. Related properties reuse PropertyCard.
 
+### Contact page (Architectural Bento & Elevated Card)
+Layout only; colours come from the shared tokens in both themes. A centred 1280px wrapper holds two cards (6px radius, 1px `--color-border`, `--color-surface` fill, no shadow): contact details with the map at its bottom, and the inquiry form. Desktop (≥900px) uses 5fr/6fr columns with equal-height cards; mobile stacks details → form. 80px (`--space-10`) separates the cards from the footer.
+- **Details card:** icon tile (6px, bordered, accent icon), small uppercase label, value; hairline separators. Each phone number has discreet WhatsApp and Viber quick actions (`wa.me/<n>`, `viber://chat?number=%2B<n>`, matched by index to `agency.contact`). The static office map (`/images/map`, day and night versions, Google Maps link from the configured coordinates) fills the bottom of the card.
+- **Form:** visible labels, outlined fields (`--color-control-border`, 6px, shared focus ring), message 4 rows. Choosing Kupovina or Zakup reveals optional "Željena lokacija" and "Budžet"; they are included in the e-mail body only for those topics. Submit button is full width with a diagonal arrow that nudges on hover. Validation and honest delivery states are unchanged (there is no privacy-consent control in the form yet).
+- **Footer:** the contact page uses the same footer as every other page.
+
 ### Editorial sections and footer
 About: authentic or clearly illustrative image plus concrete text; no generic trust/quality icon cards. Owner CTA: graphite surface, restrained heading, one contact action. Footer: identity, useful navigation, verified contact/social links and legal details when supplied. Avoid fake statistics and oversized empty areas.
 

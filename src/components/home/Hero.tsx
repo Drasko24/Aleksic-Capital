@@ -1,4 +1,5 @@
-import { getActiveHero, HERO_PORTRAIT_QUERY, type ResolvedHeroPhoto } from '@/data/images/hero';
+import { getActiveHero, toPictureData } from '@/data/images/hero';
+import { HeroMedia } from './HeroMedia';
 import styles from './Hero.module.css';
 
 /** Approved hero copy (revised by the client, December 2026) — do not rewrite or translate. */
@@ -15,43 +16,10 @@ const HERO_COPY = {
  *
  * Art direction: portrait viewports get the dedicated vertical photo, landscape
  * viewports the horizontal one. A native <picture> means the browser downloads
- * only the matching file (no preload, which would fetch both).
+ * only the matching file. The day photograph is the high-priority LCP image; the night
+ * counterpart is added by NightHeroLayer only after the page has loaded (or when the
+ * visitor is in night mode) and fades in once decoded.
  */
-function HeroPicture({
-  desktop,
-  mobile,
-  alt,
-  className,
-  priority,
-}: {
-  desktop: ResolvedHeroPhoto;
-  mobile: ResolvedHeroPhoto;
-  alt: string;
-  className?: string;
-  priority: boolean;
-}) {
-  return (
-    <picture>
-      <source media={HERO_PORTRAIT_QUERY} type="image/avif" srcSet={mobile.srcSet('avif')} sizes={mobile.sizes} width={mobile.width} height={mobile.height} />
-      <source media={HERO_PORTRAIT_QUERY} type="image/webp" srcSet={mobile.srcSet('webp')} sizes={mobile.sizes} width={mobile.width} height={mobile.height} />
-      <source type="image/avif" srcSet={desktop.srcSet('avif')} sizes={desktop.sizes} />
-      {/* Pre-optimized responsive files (scripts/optimize-hero-images.mjs) instead of next/image:
-          per-orientation art direction with one eager request per theme and widths above 2560px. */}
-      <img
-        className={className}
-        src={desktop.fallbackSrc}
-        srcSet={desktop.srcSet('webp')}
-        sizes={desktop.sizes}
-        width={desktop.width}
-        height={desktop.height}
-        alt={alt}
-        fetchPriority={priority ? 'high' : 'auto'}
-        loading="eager"
-      />
-    </picture>
-  );
-}
-
 export function Hero({ children }: { children?: React.ReactNode }) {
   const { alt, desktop, mobile, night } = getActiveHero();
 
@@ -70,14 +38,7 @@ export function Hero({ children }: { children?: React.ReactNode }) {
         } as React.CSSProperties
       }
     >
-      <div className={styles.media}>
-        <HeroPicture desktop={desktop} mobile={mobile} alt={alt} className={styles.image} priority />
-        {/* Night photograph of the same property: stacked above, faded in by CSS when
-            <html data-theme="night"> (no JavaScript, no layout shift). */}
-        {night && (
-          <HeroPicture desktop={night.desktop} mobile={night.mobile} alt="" className={`${styles.image} ${styles.night}`} priority={false} />
-        )}
-      </div>
+      <HeroMedia day={toPictureData(desktop, mobile)} night={night && toPictureData(night.desktop, night.mobile)} alt={alt} />
 
       <div className={styles.content}>
         <h1 id="hero-title" className={styles.title}>

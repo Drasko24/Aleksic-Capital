@@ -12,7 +12,7 @@
 
 .header {
   --header-fg: var(--color-foreground);
-  --header-bg: var(--color-header-bg); /* day: white · night: #0C1420 */
+  --header-bg: var(--color-header-bg); /* day: white · night: #0D0F12 */
   --header-line: transparent;
   --header-transition: 300ms cubic-bezier(0.4, 0, 0.2, 1);
   /* Soft shade under the white elements for legibility over bright photo areas.
@@ -34,7 +34,8 @@
 }
 
 :global(:root[data-theme='night']) .header[data-state='solid'] {
-  --header-line: var(--color-border);
+  /* Night: no hairline under the header. */
+  --header-line: transparent;
 }
 
 .header[data-size='compact'] {

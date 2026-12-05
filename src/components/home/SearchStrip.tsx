@@ -39,6 +39,11 @@ const priceLabel = (amount: number, transaction: TransactionType) =>
  * for "Sve"), so it also works without JavaScript. With JavaScript the button shows
  * the live number of matching listings, computed from the same filter logic as the catalog.
  *
+ * Hydration: Chrome on iOS injects `__gcruniqueid` / `__gcrchildframeremotetoken` attributes into
+ * form controls (its Autofill bridge) before React hydrates. They are not part of the React tree,
+ * so the controls below opt out of the attribute check with `suppressHydrationWarning` (this only
+ * ignores attribute differences on that element, not its children).
+ *
  * Prices: sale and rental prices use different scales. With "Sve" selected the price
  * options are grouped by offer type and choosing one switches the selector to that type,
  * so a monthly rent is never compared with a purchase price.
@@ -98,6 +103,7 @@ export function SearchStrip({ index }: { index: FilterableProperty[] }) {
           {SCOPES.map((option) => (
             <label key={option.value} className={segmented.option}>
               <input
+                suppressHydrationWarning
                 type="radio"
                 name={PARAM.transaction}
                 value={option.param}
@@ -115,6 +121,7 @@ export function SearchStrip({ index }: { index: FilterableProperty[] }) {
           Grad
         </label>
         <select
+          suppressHydrationWarning
           id={`${id}-city`}
           name={PARAM.city}
           className={styles.select}
@@ -139,6 +146,7 @@ export function SearchStrip({ index }: { index: FilterableProperty[] }) {
           Naselje
         </label>
         <select
+          suppressHydrationWarning
           id={`${id}-district`}
           name={PARAM.district}
           className={styles.select}
@@ -167,6 +175,7 @@ export function SearchStrip({ index }: { index: FilterableProperty[] }) {
           Tip
         </label>
         <select
+          suppressHydrationWarning
           id={`${id}-kind`}
           name={PARAM.kind}
           className={styles.select}
@@ -191,6 +200,7 @@ export function SearchStrip({ index }: { index: FilterableProperty[] }) {
           Cijena do
         </label>
         <select
+          suppressHydrationWarning
           id={`${id}-price`}
           name={PARAM.priceMax}
           className={styles.select}

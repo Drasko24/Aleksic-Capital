@@ -1,4 +1,5 @@
 import type { PropertyImage } from '@/lib/properties/types';
+import { versioned } from '@/config/assets';
 import provenance from './provenance.json';
 
 /**
@@ -20,7 +21,7 @@ export function imageAsset(
   const entry = registry[file];
   if (!entry) throw new Error(`Image "${file}" is missing from src/data/images/provenance.json`);
   return {
-    src: `/images/${file}`,
+    src: versioned(`/images/${file}`),
     width: entry.width,
     height: entry.height,
     alt,
@@ -58,7 +59,7 @@ export const siteImages = {
   ),
   /** Client-supplied photograph (docs/assets/raw/horizontal3.jpeg), optimized by `npm run images:hero`. */
   owners: {
-    src: '/images/hero/horizontal3-2560.webp',
+    src: versioned('/images/hero/horizontal3-2560.webp'),
     width: 2560,
     height: 1463,
     alt: 'Savremena porodična kuća od drveta, stakla i kamena okružena uređenim vrtom',

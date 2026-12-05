@@ -6,6 +6,8 @@
 .card {
   position: relative;
   display: block;
+  width: 100%;
+  max-width: 24rem; /* smaller portraits: ≈20% below the former 30rem */
   overflow: hidden;
   aspect-ratio: 4 / 5;
   background: #ffffff; /* portraits are cut out on white */
@@ -119,7 +121,7 @@
 
 @media (min-width: 1024px) {
   .grid {
-    grid-template-columns: repeat(2, minmax(0, 30rem));
+    grid-template-columns: repeat(2, minmax(0, 24rem));
     gap: var(--space-8);
   }
 }

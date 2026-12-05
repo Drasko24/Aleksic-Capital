@@ -138,7 +138,7 @@
   outline-offset: -2px;
 }
 
-/* Title turns champagne on hover and on tap (no underline): #A88D60 by day, #C5AA78 at night
+/* Title turns champagne on hover and on tap (no underline): #A88D60 by day, #D4AF7A at night
  * — both are --color-accent. */
 .link {
   transition: color var(--duration) var(--ease-out);

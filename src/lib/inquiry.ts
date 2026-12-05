@@ -6,6 +6,9 @@ export interface InquiryInput {
   phone: string;
   message: string;
   topic?: string;
+  /** Optional, only for buying / renting inquiries. */
+  location?: string;
+  budget?: string;
   propertyTitle?: string;
   propertyUrl?: string;
 }
@@ -46,6 +49,8 @@ export function buildMailto(address: string, input: InquiryInput): string {
     `Ime i prezime: ${input.name.trim()}`,
     `E-mail: ${input.email.trim()}`,
     input.phone.trim() ? `Telefon: ${input.phone.trim()}` : null,
+    input.location?.trim() ? `Željena lokacija: ${input.location.trim()}` : null,
+    input.budget?.trim() ? `Budžet: ${input.budget.trim()}` : null,
     input.propertyUrl ? `Oglas: ${input.propertyUrl}` : null,
   ].filter((l): l is string => l !== null);
   return `mailto:${address}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`;

@@ -1,6 +1,5 @@
 .footer {
-  background: var(--color-dark-surface);
-  border-top: 1px solid transparent;
+  background: var(--color-surface-secondary);
   color: var(--color-on-dark);
   padding-top: var(--space-9);
 }
@@ -48,7 +47,7 @@
   text-decoration: none;
 }
 
-/* Hover and tap: champagne text, no underline (#A88D60 by day, #C5AA78 at night = --color-accent). */
+/* Hover and tap: champagne text, no underline (#A88D60 by day, #D4AF7A at night = --color-accent). */
 .link {
   transition: color var(--duration) var(--ease-out);
 }
@@ -86,7 +85,15 @@
   outline-color: var(--color-focus-ring-on-dark);
 }
 
-/* Night: footer (#131F2D) sits on the #0C1420 page — a hairline keeps the two surfaces apart. */
+/* Day: light footer (#EFECE6) — the on-dark tokens are remapped to dark-on-light for this block. */
+:global(:root:not([data-theme='night'])) .footer {
+  --color-on-dark: #181a1f;
+  --color-muted-on-dark: #5c616b;
+  --color-border-on-dark: #e2ddd5;
+  --color-focus-ring-on-dark: #9e7647;
+}
+
+/* Night: footer is the elevated surface (#16191E) on the #0D0F12 contact section. */
 :global(:root[data-theme='night']) .footer {
-  border-top-color: var(--color-border);
+  background: var(--color-surface);
 }

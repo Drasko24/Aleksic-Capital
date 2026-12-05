@@ -1,4 +1,7 @@
 import type { NextConfig } from 'next';
+import { IMAGE_VERSION } from './src/config/assets';
+
+const isProd = process.env.NODE_ENV === 'production';
 
 const nextConfig: NextConfig = {
   images: {
@@ -6,6 +9,22 @@ const nextConfig: NextConfig = {
     deviceSizes: [390, 640, 768, 1024, 1280, 1440, 1920, 2560],
     imageSizes: [96, 160, 240, 320, 480],
     qualities: [70, 75, 80],
+    // Production: optimized variants are cached for 30 days (default is 4 hours). Replaced
+    // photographs are picked up by bumping IMAGE_VERSION (src/config/assets.ts).
+    // Development keeps the default so edits show immediately.
+    ...(isProd && { minimumCacheTTL: 60 * 60 * 24 * 30 }),
+    // Local images carry ?v=<IMAGE_VERSION> (src/config/assets.ts).
+    localPatterns: [{ pathname: '/images/**', search: `?v=${IMAGE_VERSION}` }],
+  },
+  async headers() {
+    if (!isProd) return [];
+    // Static photographs in /public: 30-day browser cache; URLs change with IMAGE_VERSION.
+    return [
+      {
+        source: '/images/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000, stale-while-revalidate=86400' }],
+      },
+    ];
   },
   poweredByHeader: false,
   // Dev only: lets another device on the LAN load the dev server's JavaScript.

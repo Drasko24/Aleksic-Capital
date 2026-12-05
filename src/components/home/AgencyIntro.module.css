@@ -6,6 +6,11 @@
   overflow-x: clip;
 }
 
+/* Night: back to the page background, between two #16191E bands. */
+:global(:root[data-theme='night']) .section {
+  background: var(--color-background);
+}
+
 .grid {
   display: grid;
   gap: var(--space-7);

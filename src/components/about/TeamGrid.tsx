@@ -45,7 +45,7 @@ export function TeamGrid({ team }: { team: TeamMember[] }) {
                 src={member.photo.src}
                 alt={member.photo.alt}
                 fill
-                sizes="(min-width: 768px) 40vw, 92vw"
+                sizes="(min-width: 640px) 384px, 92vw"
                 quality={80}
                 className={styles.image}
               />

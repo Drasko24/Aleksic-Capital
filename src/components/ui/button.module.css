@@ -62,11 +62,11 @@
 }
 /* Night: foreground/surface tokens turn light, so pin white button + navy text. */
 :global(:root[data-theme='night']) .inverse {
-  background: #ffffff;
-  color: #0c1420;
+  background: #f5f3ef;
+  color: #0d0f12;
 }
 :global(:root[data-theme='night']) .inverse:hover {
-  background: #e8e3d9;
+  background: #d4af7a;
 }
 .inverse:focus-visible {
   outline-color: var(--color-focus-ring-on-dark);

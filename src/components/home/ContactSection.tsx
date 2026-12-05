@@ -1,18 +1,13 @@
 import Link from 'next/link';
 import { agency } from '@/config/agency';
+import { versioned } from '@/config/assets';
 import { Icon, type IconName } from '../ui/Icon';
 import { MessengerLink } from './MessengerLink';
 import styles from './ContactSection.module.css';
 
-/** OpenStreetMap embed around the office (zoom ≈ street level). */
+/** Google Maps link to the office coordinates (the map itself is the static illustration in /images/map). */
 function mapUrls({ lat, lng }: { lat: number; lng: number }) {
-  const dLng = 0.008;
-  const dLat = 0.005;
-  const bbox = [lng - dLng, lat - dLat, lng + dLng, lat + dLat].map((n) => n.toFixed(5)).join(',');
-  return {
-    embed: `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat},${lng}`,
-    open: `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=17/${lat}/${lng}`,
-  };
+  return { open: `https://www.google.com/maps/search/?api=1&query=${lat},${lng}` };
 }
 
 const socialIcon = (label: string): IconName => (label === 'Instagram' ? 'instagram' : 'arrow-up-right');
@@ -76,7 +71,8 @@ export function ContactSection() {
         <div className={styles.intro}>
           <p className={styles.eyebrow}>Kontakt</p>
           <h2 id="contact-title" className={styles.title}>
-            Kontaktirajte nas ili posjetite našu kancelariju.
+            <span className={styles.titleLine}>Kontaktirajte nas ili</span>{' '}
+            <span className={styles.titleLine}>posjetite našu kancelariju.</span>
           </h2>
         </div>
 
@@ -140,14 +136,20 @@ export function ContactSection() {
         </div>
 
         {map && (
-          <div className={styles.map}>
-            <iframe
-              src={map.embed}
-              title="Mapa sa lokacijom kancelarije"
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-            />
-          </div>
+          <a
+            className={styles.map}
+            href={map.open}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Mapa sa lokacijom kancelarije, Iva Vizina, Podgorica. Otvori u Google mapama (otvara se u novom prozoru)"
+          >
+            {/* Static SVG illustrations: next/image optimisation adds nothing for vector files. */}
+            {/* eslint-disable @next/next/no-img-element */}
+            {/* Day and night illustrations: the hidden one is never downloaded (lazy + display: none). */}
+            <img src={versioned('/images/map/mapa.svg')} alt="" width={1460} height={1024} loading="lazy" className={styles.mapDay} />
+            <img src={versioned('/images/map/mapa-night.svg')} alt="" width={1460} height={1024} loading="lazy" className={styles.mapNight} />
+            {/* eslint-enable @next/next/no-img-element */}
+          </a>
         )}
       </div>
     </section>

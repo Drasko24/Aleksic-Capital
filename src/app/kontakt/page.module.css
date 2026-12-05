@@ -1,89 +1,74 @@
-.header {
-  padding-top: clamp(var(--space-6), 4vw, var(--space-9));
-  padding-bottom: clamp(var(--space-6), 4vw, var(--space-8));
-  background: var(--color-surface-secondary);
+/* Contact page — two architectural cards (details + map, inquiry form) on the page canvas.
+ * Theme colours come from the shared tokens only. */
+
+.page {
+  width: min(100% - 2 * var(--gutter), 1280px);
+  margin-inline: auto;
+  padding-top: var(--space-6);
+  padding-bottom: var(--space-10); /* 80px to the footer */
 }
 
-.headerInner {
-  display: grid;
-  gap: var(--space-3);
-}
-
-.eyebrow {
-  font-size: var(--text-meta);
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--color-muted-on-secondary);
-}
-
-.title {
-  font-size: clamp(2rem, 1.5rem + 2vw, 3.25rem);
-  line-height: 1.1;
-}
-
-.intro {
-  max-width: 56ch;
-  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
-  color: var(--color-muted-on-secondary);
-}
-
-.split {
-  display: grid;
-}
-
-.details {
-  background: var(--color-dark-surface);
-  color: var(--color-on-dark);
-  --color-focus-ring: var(--color-focus-ring-on-dark);
-}
-
-:global(:root[data-theme='night']) .header,
-:global(:root[data-theme='night']) .formPanel {
-  background: #182939;
-}
-
-:global(:root[data-theme='night']) .details {
-  /* Night combination chosen by the client: steel-blue left half, deep navy header and form. */
-  background: #39566f;
-  --color-muted-on-dark: #d3dce5;
-  --color-accent-on-dark: #d9c3a0;
-}
-
-.detailsInner,
-.formInner {
+.grid {
   display: grid;
   gap: var(--space-5);
-  align-content: start;
-  padding: var(--space-7) var(--gutter);
 }
 
-.panelTitle,
-.formTitle {
+.card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  container-type: inline-size;
+}
+
+.cardBody {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  padding: var(--space-6) var(--space-5);
+}
+
+.cardTitle {
   font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
   line-height: 1.15;
 }
 
-.panelLead {
-  color: var(--color-muted-on-dark);
+.lead {
+  color: var(--color-muted-foreground);
 }
 
+/* Contact rows: icon tile, small label, value; hairlines between rows. */
 .list {
   display: grid;
-  gap: var(--space-5);
-  margin: 0;
+  margin: var(--space-2) 0 0;
+  border-top: 1px solid var(--color-border);
 }
 
 .row {
   display: flex;
   gap: var(--space-4);
   align-items: flex-start;
+  padding-block: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
 }
 
 .rowIcon {
+  display: grid;
   flex-shrink: 0;
-  margin-top: 0.125rem;
-  color: var(--color-accent-on-dark);
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  color: var(--color-accent-strong);
 }
 
 .rowBody {
@@ -93,20 +78,23 @@
 }
 
 .rowLabel {
-  color: var(--color-muted-on-dark);
+  color: var(--color-muted-foreground);
+  font-size: var(--text-meta);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: var(--leading-meta);
+  text-transform: uppercase;
 }
 
 .rowValue {
   display: grid;
-  gap: var(--space-1);
+  gap: var(--space-2);
   margin: 0;
-  font-size: 1.1875rem;
+  font-size: 1.0625rem;
   overflow-wrap: anywhere;
 }
 
 .rowValue a {
-  display: inline-block;
-  min-height: 1.75rem;
   text-decoration: none;
 }
 
@@ -115,27 +103,57 @@
   text-underline-offset: 0.3em;
 }
 
-.formPanel {
-  container-type: inline-size;
-  background: var(--color-surface);
+.phone {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
 }
 
-@media (min-width: 1024px) {
-  .split {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+.phone > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+}
+
+.quick {
+  display: inline-flex;
+  gap: var(--space-2);
+}
+
+.quickLink {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  transition:
+    background-color var(--duration) var(--ease-out),
+    border-color var(--duration) var(--ease-out);
+}
+
+.quickLink:hover {
+  border-color: var(--color-control-border);
+  background: var(--color-secondary-hover);
+  text-decoration: none;
+}
+
+.quickLink:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+@media (min-width: 900px) {
+  .page {
+    padding-top: var(--space-7);
   }
-  .detailsInner,
-  .formInner {
-    padding: var(--space-9) var(--space-9);
+  .grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: var(--space-6);
+    align-items: stretch;
   }
-  /* Outer edges align with the page container; the inner edge keeps a fixed gutter. */
-  .detailsInner {
-    max-width: calc(var(--content-max) / 2 + var(--space-9));
-    margin-left: auto;
-    padding-left: var(--gutter);
-  }
-  .formInner {
-    max-width: calc(var(--content-max) / 2 + var(--space-9));
-    padding-right: var(--gutter);
+  .cardBody {
+    padding: var(--space-7);
   }
 }

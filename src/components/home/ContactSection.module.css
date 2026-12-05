@@ -30,11 +30,17 @@
   background: currentColor;
 }
 
+/* Two lines: "Kontaktirajte nas ili" / "posjetite našu kancelariju." Sized so the longer
+ * line always fits its column (phones: full width; desktop: left column). */
 .title {
-  max-width: 13ch;
   margin-top: var(--space-4);
-  font-size: clamp(2.5rem, 1.7rem + 2.6vw, 4rem);
-  line-height: 1.05;
+  font-size: clamp(1.75rem, 0.6rem + 5.6vw, 3rem);
+  line-height: 1.1;
+}
+
+.titleLine {
+  display: block;
+  white-space: nowrap;
 }
 
 .rows {
@@ -60,6 +66,7 @@
 
 .row dd {
   margin: 0;
+  overflow-wrap: anywhere;
   font-size: 1.0625rem;
 }
 
@@ -151,22 +158,41 @@
   font-size: var(--text-meta);
 }
 
-/* Muted beige/grey map; the embed carries the OpenStreetMap attribution. */
+/* Static map illustration (docs/assets/raw/mapa.svg), linking to Google Maps. The office
+ * marker sits at ≈50% / 42% of the artwork, so that is the crop focus. */
 .map {
   position: relative;
-  min-height: 22rem;
+  display: block;
+  aspect-ratio: 40 / 27; /* 10% lower than 4 / 3 */
   overflow: hidden;
   border: 1px solid var(--color-border);
   background: var(--color-surface-secondary);
 }
 
-.map iframe {
+.map img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  border: 0;
-  filter: grayscale(1) sepia(0.22) brightness(1.04) contrast(0.9);
+  object-fit: cover;
+  object-position: 50% 42%;
+}
+
+.mapNight {
+  display: none;
+}
+
+:global(:root[data-theme='night']) .mapDay {
+  display: none;
+}
+
+:global(:root[data-theme='night']) .mapNight {
+  display: block;
+}
+
+.map:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 3px;
 }
 
 @media (min-width: 1024px) {
@@ -174,6 +200,9 @@
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
     gap: var(--space-6) clamp(var(--space-9), 7vw, var(--space-12));
     align-items: start;
+  }
+  .title {
+    font-size: clamp(2rem, 3.1vw, 2.875rem);
   }
   .details {
     padding-top: var(--space-2);
@@ -184,9 +213,12 @@
     grid-column: 1;
   }
   .section[data-map] .map {
+    /* 90% of the text column's height (title down to the action buttons), centred on it. */
     grid-column: 2;
     grid-row: 1 / span 2;
-    min-height: 34rem;
-    height: 100%;
+    aspect-ratio: auto;
+    align-self: center;
+    height: 90%;
+    min-height: 0;
   }
 }

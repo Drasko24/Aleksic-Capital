@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import { InquiryForm } from '@/components/contact/InquiryForm';
+import { OfficeMap } from '@/components/contact/OfficeMap';
+import { BrandIcon } from '@/components/ui/BrandIcon';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { agency } from '@/config/agency';
 import styles from './page.module.css';
@@ -15,7 +17,9 @@ const topics = ['Kupovina', 'Prodaja', 'Zakup', 'Izdavanje', 'Ostalo'];
 function Row({ icon, label, children }: { icon: IconName; label?: string; children: React.ReactNode }) {
   return (
     <div className={styles.row}>
-      <Icon name={icon} size={24} className={styles.rowIcon} />
+      <span className={styles.rowIcon} aria-hidden="true">
+        <Icon name={icon} size={20} />
+      </span>
       <div className={styles.rowBody}>
         {label && <dt className={styles.rowLabel}>{label}</dt>}
         <dd className={styles.rowValue}>{children}</dd>
@@ -25,34 +29,46 @@ function Row({ icon, label, children }: { icon: IconName; label?: string; childr
 }
 
 export default function ContactPage() {
-  const { phones, email, address, workingHours } = agency.contact;
+  const { phones, email, address, workingHours, whatsapp, viber } = agency.contact;
+  const digits = (p: string) => p.replace(/[^\d+]/g, '');
 
   return (
-    <>
-      <header className={styles.header}>
-        <div className={`container ${styles.headerInner}`}>
-          <p className={styles.eyebrow}>Aleksić Capital / Kontakt</p>
-          <h1 className={styles.title}>Razgovarajmo o vašim planovima.</h1>
-          <p className={styles.intro}>
-            Bilo da tražite novi dom ili želite da prodate svoju nekretninu, tu smo za vas.
-          </p>
-        </div>
-      </header>
-
-      <div className={styles.split}>
-        <aside className={styles.details} aria-labelledby="details-title">
-          <div className={styles.detailsInner}>
-            <h2 id="details-title" className={styles.panelTitle}>
+    <div className={styles.page}>
+      <div className={styles.grid}>
+        <aside className={styles.card} aria-labelledby="details-title">
+          <div className={styles.cardBody}>
+            <h1 id="details-title" className={styles.cardTitle}>
               Budimo u kontaktu.
-            </h2>
-            <p className={styles.panelLead}>Naš tim vam je na raspolaganju za sva pitanja i konsultacije.</p>
+            </h1>
+            <p className={styles.lead}>Naš tim vam je na raspolaganju za sva pitanja i konsultacije.</p>
             <dl className={styles.list}>
               {phones.length > 0 && (
                 <Row icon="phone" label="Pozovite nas">
-                  {phones.map((p) => (
-                    <a key={p} href={`tel:${p.replace(/\s/g, '')}`} className={styles.block}>
-                      {p}
-                    </a>
+                  {phones.map((p, i) => (
+                    <span key={p} className={styles.phone}>
+                      <a href={`tel:${digits(p)}`}>{p}</a>
+                      {(whatsapp[i] || viber[i]) && (
+                        <span className={styles.quick}>
+                          {whatsapp[i] && (
+                            <a
+                              href={`https://wa.me/${whatsapp[i]}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className={styles.quickLink}
+                            >
+                              <BrandIcon name="whatsapp" size={16} />
+                              <span className="visually-hidden">WhatsApp {p} (otvara se u novom prozoru)</span>
+                            </a>
+                          )}
+                          {viber[i] && (
+                            <a href={`viber://chat?number=%2B${viber[i]}`} className={styles.quickLink}>
+                              <BrandIcon name="viber" size={16} />
+                              <span className="visually-hidden">Viber {p}</span>
+                            </a>
+                          )}
+                        </span>
+                      )}
+                    </span>
                   ))}
                 </Row>
               )}
@@ -72,7 +88,7 @@ export default function ContactPage() {
                 </Row>
               )}
               {agency.social.map((s) => (
-                <Row key={s.href} icon="instagram">
+                <Row key={s.href} icon="instagram" label={s.label}>
                   <a href={s.href} target="_blank" rel="noopener noreferrer">
                     {s.handle}
                     <span className="visually-hidden"> (otvara se u novom prozoru)</span>
@@ -81,17 +97,18 @@ export default function ContactPage() {
               ))}
             </dl>
           </div>
+          <OfficeMap />
         </aside>
 
-        <section id="upit" className={styles.formPanel} aria-labelledby="form-title">
-          <div className={styles.formInner}>
-            <h2 id="form-title" className={styles.formTitle}>
+        <section id="upit" className={styles.card} aria-labelledby="form-title">
+          <div className={styles.cardBody}>
+            <h2 id="form-title" className={styles.cardTitle}>
               Kako vam možemo pomoći?
             </h2>
             <InquiryForm topics={topics} variant="editorial" />
           </div>
         </section>
       </div>
-    </>
+    </div>
   );
 }

@@ -1,4 +1,5 @@
 import { activeHeroVariant, heroVariants, type HeroPhoto } from '@/config/hero';
+import { versioned } from '@/config/assets';
 import manifest from './hero-manifest.json';
 
 /**
@@ -39,8 +40,8 @@ export function resolve(photo: HeroPhoto): ResolvedHeroPhoto {
     color: entry.color,
     position: photo.position,
     sizes: `(min-aspect-ratio: ${entry.width}/${entry.height}) 100vw, ${vhPerVw}vh`,
-    srcSet: (format) => entry.widths.map((w) => `/images/hero/${photo.image}-${w}.${format} ${w}w`).join(', '),
-    fallbackSrc: `/images/hero/${photo.image}-${entry.widths.find((w) => w >= 1920) ?? entry.widths.at(-1)}.webp`,
+    srcSet: (format) => entry.widths.map((w) => `${versioned(`/images/hero/${photo.image}-${w}.${format}`)} ${w}w`).join(', '),
+    fallbackSrc: versioned(`/images/hero/${photo.image}-${entry.widths.find((w) => w >= 1920) ?? entry.widths.at(-1)}.webp`),
   };
 }
 
@@ -51,5 +52,36 @@ export function getActiveHero() {
     desktop: resolve(variant.desktop),
     mobile: resolve(variant.mobile),
     night: variant.night && { desktop: resolve(variant.night.desktop), mobile: resolve(variant.night.mobile) },
+  };
+}
+
+/** Plain, serializable description of one <picture> (safe to pass to client components). */
+export interface HeroPictureData {
+  portraitAvif: string;
+  portraitWebp: string;
+  portraitSizes: string;
+  portraitWidth: number;
+  portraitHeight: number;
+  landscapeAvif: string;
+  landscapeWebp: string;
+  landscapeSizes: string;
+  landscapeWidth: number;
+  landscapeHeight: number;
+  fallbackSrc: string;
+}
+
+export function toPictureData(desktop: ResolvedHeroPhoto, mobile: ResolvedHeroPhoto): HeroPictureData {
+  return {
+    portraitAvif: mobile.srcSet('avif'),
+    portraitWebp: mobile.srcSet('webp'),
+    portraitSizes: mobile.sizes,
+    portraitWidth: mobile.width,
+    portraitHeight: mobile.height,
+    landscapeAvif: desktop.srcSet('avif'),
+    landscapeWebp: desktop.srcSet('webp'),
+    landscapeSizes: desktop.sizes,
+    landscapeWidth: desktop.width,
+    landscapeHeight: desktop.height,
+    fallbackSrc: desktop.fallbackSrc,
   };
 }

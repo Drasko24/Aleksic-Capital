@@ -63,24 +63,35 @@
   object-position: var(--hero-position-desktop);
 }
 
-/* Night photograph: always stacked above the day one; only its opacity changes, so the
- * swap is a pure cross-fade. */
-.night {
-  opacity: 0;
-  object-position: var(--hero-night-position-desktop);
-  transition: opacity 700ms ease;
+/* Theme layers: day below, night above. Which one is visible follows <html data-theme>
+ * until HeroMedia has decoded the target photograph and sets data-show on .media; from then
+ * on data-show wins, so a photograph that is not ready yet is never swapped in. */
+.layer {
+  position: absolute;
+  inset: 0;
 }
 
-:global(:root[data-theme='night']) .night {
+.nightLayer {
+  opacity: 0;
+  transition: opacity 700ms ease;
+  pointer-events: none;
+}
+
+.nightLayer .image {
+  object-position: var(--hero-night-position-desktop);
+}
+
+:global(:root[data-theme='night']) .media:not([data-show]) .nightLayer,
+.media[data-show='night'] .nightLayer {
   opacity: 1;
 }
 
 :global(:root[data-theme='night']) .media {
-  background-color: #0c1420;
+  background-color: #0d0f12;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .night {
+  .nightLayer {
     transition: none;
   }
 }
@@ -211,10 +222,10 @@
   .image {
     object-position: var(--hero-position-mobile);
   }
-  .night {
+  .nightLayer .image {
     object-position: var(--hero-night-position-mobile);
   }
   :global(:root[data-theme='night']) .media {
-    background-color: #0c1420;
+    background-color: #0d0f12;
   }
 }

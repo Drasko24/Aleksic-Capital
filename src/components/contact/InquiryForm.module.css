@@ -50,7 +50,7 @@
   }
 }
 
-/* Editorial variant (contact page) */
+/* Editorial variant (contact page): chips, outlined 6px fields, full-width action. */
 .editorial {
   gap: var(--space-4);
 }
@@ -60,8 +60,6 @@
   margin: 0;
   padding: 0;
   border: 0;
-  display: grid;
-  gap: var(--space-3);
 }
 
 .topicsLegend {
@@ -69,10 +67,13 @@
   width: 100%;
   padding: 0;
   margin-bottom: var(--space-3);
-  color: var(--color-muted-foreground);
+  font-size: var(--text-meta);
+  font-weight: 600;
+  line-height: var(--leading-meta);
 }
 
 .chips {
+  clear: both;
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
@@ -96,16 +97,17 @@
   align-items: center;
   min-height: 2.75rem;
   padding: 0 var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: 0.75rem;
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-card);
   background: var(--color-surface);
+  font-size: var(--text-body-small);
   transition:
     background-color var(--duration) var(--ease-out),
-    border-color var(--duration) var(--ease-out),
-    color var(--duration) var(--ease-out);
+    border-color var(--duration) var(--ease-out);
 }
 
 .chip:hover input:not(:checked) + span {
+  background: var(--color-secondary-hover);
   border-color: var(--color-foreground);
 }
 
@@ -120,42 +122,14 @@
   outline-offset: 2px;
 }
 
-.underlined {
-  width: 100%;
-  min-height: 3.25rem;
-  padding: var(--space-3) 0;
-  border: 0;
-  border-bottom: 1px solid var(--color-border);
-  border-radius: 0;
-  background: transparent;
-  color: var(--color-foreground);
-  font: inherit;
-  font-size: 1rem;
-  transition: border-color var(--duration-fast) var(--ease-out);
+/* Outlined field: builds on the shared control (border, height, focus ring) with the 6px card radius. */
+.editorial .outlined {
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
 }
 
-textarea.underlined {
-  min-height: 7rem;
-  resize: vertical;
-}
-
-.underlined::placeholder {
-  color: var(--color-muted-foreground);
-  opacity: 1;
-}
-
-.underlined:hover,
-.underlined:focus-visible {
-  border-bottom-color: var(--color-foreground);
-  outline: none;
-}
-
-.underlined:focus-visible {
-  box-shadow: 0 1px 0 0 var(--color-foreground);
-}
-
-.underlined[aria-invalid='true'] {
-  border-bottom-color: var(--color-error);
+.editorial textarea.outlined {
+  min-height: 6.5rem;
 }
 
 .submit {
@@ -163,21 +137,30 @@ textarea.underlined {
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  min-height: 3.5rem;
-  margin-top: var(--space-3);
+  min-height: 3.25rem;
+  margin-top: var(--space-2);
   padding: 0 var(--space-5);
   border: 0;
-  border-radius: 0.75rem;
+  border-radius: var(--radius-card);
   background: var(--color-primary);
   color: var(--color-on-primary);
   font: inherit;
-  font-size: 1.0625rem;
+  font-size: 1rem;
+  font-weight: 600;
   cursor: pointer;
   transition: background-color var(--duration) var(--ease-out);
 }
 
+.submit svg {
+  transition: transform var(--duration) var(--ease-out);
+}
+
 .submit:hover {
   background: var(--color-primary-hover);
+}
+
+.submit:hover svg {
+  transform: translate(3px, -3px);
 }
 
 .submit:focus-visible {

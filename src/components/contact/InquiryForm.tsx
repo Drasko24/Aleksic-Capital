@@ -22,11 +22,14 @@ interface InquiryFormProps {
   topics?: string[];
   defaultMessage?: string;
   submitLabel?: string;
-  /** `editorial`: topic chips, underlined fields, full-width dark action (contact page). */
+  /** `editorial`: topic chips, outlined fields, full-width action (contact page). */
   variant?: 'default' | 'editorial';
 }
 
 type Status = 'idle' | 'invalid' | 'mail-client' | 'unavailable';
+
+/** Topics that show the optional location and budget fields. */
+const SEARCH_TOPICS = ['Kupovina', 'Zakup'];
 
 const FIELD_ORDER: InquiryField[] = ['name', 'email', 'phone', 'message'];
 
@@ -45,7 +48,9 @@ export function InquiryForm({ property, topics, defaultMessage,
   const [status, setStatus] = useState<Status>('idle');
   const channel = getInquiryChannel();
   const editorial = variant === 'editorial';
-  const control = editorial ? styles.underlined : formStyles.control;
+  const control = editorial ? `${formStyles.control} ${styles.outlined}` : formStyles.control;
+  const [topic, setTopic] = useState(topics?.[0] ?? '');
+  const showSearchFields = editorial && SEARCH_TOPICS.includes(topic);
   const instagram = agency.social.find((s) => s.label === 'Instagram');
 
   const fieldId = (f: string) => `${id}-${f}`;
@@ -60,6 +65,8 @@ export function InquiryForm({ property, topics, defaultMessage,
       phone: String(data.get('phone') ?? ''),
       message: String(data.get('message') ?? ''),
       topic: data.get('topic') ? String(data.get('topic')) : undefined,
+      location: showSearchFields ? String(data.get('location') ?? '') : undefined,
+      budget: showSearchFields ? String(data.get('budget') ?? '') : undefined,
       propertyTitle: property?.title,
       propertyUrl: property ? `${window.location.origin}${property.path}` : undefined,
     };
@@ -87,9 +94,9 @@ export function InquiryForm({ property, topics, defaultMessage,
         <fieldset className={styles.topics}>
           <legend className={styles.topicsLegend}>Odaberite temu vašeg upita.</legend>
           <div className={styles.chips}>
-            {topics.map((t, i) => (
+            {topics.map((t) => (
               <label key={t} className={styles.chip}>
-                <input type="radio" name="topic" value={t} defaultChecked={i === 0} />
+                <input type="radio" name="topic" value={t} checked={topic === t} onChange={() => setTopic(t)} />
                 <span>{t}</span>
               </label>
             ))}
@@ -98,7 +105,7 @@ export function InquiryForm({ property, topics, defaultMessage,
       )}
       {topics && !editorial && (
         <div className={formStyles.field}>
-          <label htmlFor={fieldId('topic')} className={editorial ? 'visually-hidden' : formStyles.label}>
+          <label htmlFor={fieldId('topic')} className={formStyles.label}>
             Tema upita
           </label>
           <select id={fieldId('topic')} name="topic" className={`${formStyles.control} ${formStyles.select}`}>
@@ -110,7 +117,7 @@ export function InquiryForm({ property, topics, defaultMessage,
       )}
 
       <div className={formStyles.field}>
-        <label htmlFor={fieldId('name')} className={editorial ? 'visually-hidden' : formStyles.label}>
+        <label htmlFor={fieldId('name')} className={formStyles.label}>
           Ime i prezime
         </label>
         <input
@@ -118,8 +125,7 @@ export function InquiryForm({ property, topics, defaultMessage,
           name="name"
           autoComplete="name"
           required
-          placeholder={editorial ? 'Ime i prezime' : undefined}
-          className={control}
+                    className={control}
           aria-invalid={Boolean(errors.name)}
           aria-describedby={describedBy('name')}
         />
@@ -132,7 +138,7 @@ export function InquiryForm({ property, topics, defaultMessage,
 
       <div className={styles.row}>
         <div className={formStyles.field}>
-          <label htmlFor={fieldId('email')} className={editorial ? 'visually-hidden' : formStyles.label}>
+          <label htmlFor={fieldId('email')} className={formStyles.label}>
             E-mail
           </label>
           <input
@@ -142,7 +148,7 @@ export function InquiryForm({ property, topics, defaultMessage,
             autoComplete="email"
             inputMode="email"
             required
-            placeholder={editorial ? 'E-mail adresa' : 'ime@primjer.me'}
+            placeholder="ime@primjer.me"
             className={control}
             aria-invalid={Boolean(errors.email)}
             aria-describedby={describedBy('email')}
@@ -154,7 +160,7 @@ export function InquiryForm({ property, topics, defaultMessage,
           )}
         </div>
         <div className={formStyles.field}>
-          <label htmlFor={fieldId('phone')} className={editorial ? 'visually-hidden' : formStyles.label}>
+          <label htmlFor={fieldId('phone')} className={formStyles.label}>
             Telefon <span className={styles.optional}>(nije obavezno)</span>
           </label>
           <input
@@ -163,7 +169,7 @@ export function InquiryForm({ property, topics, defaultMessage,
             type="tel"
             autoComplete="tel"
             inputMode="tel"
-            placeholder={editorial ? 'Broj telefona (opciono)' : '+382 67 123 456'}
+            placeholder="+382 67 123 456"
             className={control}
             aria-invalid={Boolean(errors.phone)}
             aria-describedby={describedBy('phone')}
@@ -176,16 +182,44 @@ export function InquiryForm({ property, topics, defaultMessage,
         </div>
       </div>
 
+      {showSearchFields && (
+        <div className={styles.row}>
+          <div className={formStyles.field}>
+            <label htmlFor={fieldId('location')} className={formStyles.label}>
+              Željena lokacija <span className={styles.optional}>(nije obavezno)</span>
+            </label>
+            <input
+              id={fieldId('location')}
+              name="location"
+              autoComplete="off"
+              placeholder="npr. Podgorica, Budva"
+              className={control}
+            />
+          </div>
+          <div className={formStyles.field}>
+            <label htmlFor={fieldId('budget')} className={formStyles.label}>
+              Budžet <span className={styles.optional}>(nije obavezno)</span>
+            </label>
+            <input
+              id={fieldId('budget')}
+              name="budget"
+              autoComplete="off"
+              placeholder="npr. do 150.000 €"
+              className={control}
+            />
+          </div>
+        </div>
+      )}
+
       <div className={formStyles.field}>
-        <label htmlFor={fieldId('message')} className={editorial ? 'visually-hidden' : formStyles.label}>
+        <label htmlFor={fieldId('message')} className={formStyles.label}>
           Poruka
         </label>
         <textarea
           id={fieldId('message')}
           name="message"
           required
-          rows={5}
-          placeholder={editorial ? 'Recite nam nešto više...' : undefined}
+          rows={editorial ? 4 : 5}
           defaultValue={defaultMessage}
           className={control}
           aria-invalid={Boolean(errors.message)}
