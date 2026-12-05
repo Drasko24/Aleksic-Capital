@@ -9,7 +9,7 @@
   display: block;
   aspect-ratio: 4 / 5;
   overflow: hidden;
-  background: var(--color-foreground);
+  background: var(--color-dark-surface);
   color: var(--color-on-dark);
   text-decoration: none;
   isolation: isolate;

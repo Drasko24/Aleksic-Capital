@@ -29,8 +29,8 @@
 }
 
 .primary {
-  background: var(--color-foreground);
-  color: var(--color-on-dark);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
 }
 .primary:hover {
   background: var(--color-primary-hover);
@@ -58,7 +58,15 @@
   color: var(--color-foreground);
 }
 .inverse:hover {
+  background: var(--color-surface);
+}
+/* Night: foreground/surface tokens turn light, so pin white button + navy text. */
+:global(:root[data-theme='night']) .inverse {
   background: #ffffff;
+  color: #0c1420;
+}
+:global(:root[data-theme='night']) .inverse:hover {
+  background: #e8e3d9;
 }
 .inverse:focus-visible {
   outline-color: var(--color-focus-ring-on-dark);

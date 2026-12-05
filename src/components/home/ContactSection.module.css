@@ -1,0 +1,192 @@
+/* Light contact section (Taluma reference). Without a map: title left, details right.
+ * With a map: title and details stacked on the left, map on the right. Mobile: one column,
+ * contact details above the map. */
+
+.section {
+  padding-block: clamp(var(--space-9), 6vw, var(--space-11));
+  background: var(--color-background);
+}
+
+.grid {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-accent-strong);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.eyebrow::before {
+  content: '';
+  width: 2rem;
+  height: 1px;
+  background: currentColor;
+}
+
+.title {
+  max-width: 13ch;
+  margin-top: var(--space-4);
+  font-size: clamp(2.5rem, 1.7rem + 2.6vw, 4rem);
+  line-height: 1.05;
+}
+
+.rows {
+  border-top: 1px solid var(--color-border);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: baseline;
+  padding-block: var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.row dt {
+  color: var(--color-muted-foreground);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.row dd {
+  margin: 0;
+  font-size: 1.0625rem;
+}
+
+.row a {
+  text-decoration: underline;
+  text-decoration-color: var(--color-border);
+  text-underline-offset: 4px;
+}
+
+.row a:hover {
+  text-decoration-color: currentColor;
+}
+
+.social {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+}
+
+.socialLink {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--color-control-border);
+  border-radius: 50%;
+  color: var(--color-foreground);
+  transition:
+    border-color var(--duration) var(--ease-out),
+    color var(--duration) var(--ease-out);
+}
+
+.socialLink:hover {
+  border-color: var(--color-accent-dark);
+  color: var(--color-accent-dark);
+}
+
+/* Brand-coloured messenger marks keep their own colours on hover. */
+.socialLink svg {
+  transition: transform var(--duration) var(--ease-out);
+}
+
+.socialLink:hover svg {
+  transform: scale(1.08);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 3rem;
+  padding: 0 1.25rem;
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-foreground);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color var(--duration) var(--ease-out),
+    border-color var(--duration) var(--ease-out);
+}
+
+.action:hover {
+  border-color: var(--color-foreground);
+}
+
+.primary {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.primary:hover {
+  background: var(--color-primary-hover);
+}
+
+.pending {
+  margin-top: var(--space-4);
+  color: var(--color-muted-foreground);
+  font-size: var(--text-meta);
+}
+
+/* Muted beige/grey map; the embed carries the OpenStreetMap attribution. */
+.map {
+  position: relative;
+  min-height: 22rem;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-secondary);
+}
+
+.map iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  filter: grayscale(1) sepia(0.22) brightness(1.04) contrast(0.9);
+}
+
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: var(--space-6) clamp(var(--space-9), 7vw, var(--space-12));
+    align-items: start;
+  }
+  .details {
+    padding-top: var(--space-2);
+  }
+  /* With a map: title and details in the left column, map spanning both rows on the right. */
+  .section[data-map] .intro,
+  .section[data-map] .details {
+    grid-column: 1;
+  }
+  .section[data-map] .map {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    min-height: 34rem;
+    height: 100%;
+  }
+}

@@ -1,7 +1,7 @@
 import 'server-only';
 
 import { agency } from '@/config/agency';
-import { matchesFilters, sortProperties } from '@/lib/properties/filters';
+import { filtersForScope, matchesFilters, matchesScope, sortProperties } from '@/lib/properties/filters';
 import { toSummary, type PropertyRepository } from '@/lib/properties/repository';
 import type { Property } from '@/lib/properties/types';
 import { demoProperties } from './fixtures/properties';
@@ -19,9 +19,10 @@ const isListed = (p: Property) => p.status === 'available' || p.status === 'rese
 
 /** Local fixture repository. Replace with a database-backed implementation later. */
 export const propertyRepository: PropertyRepository = {
-  async list(transaction, filters, pageSize = CATALOG_PAGE_SIZE) {
+  async list(scope, filters, pageSize = CATALOG_PAGE_SIZE) {
+    const applied = filtersForScope(filters, scope);
     const matching = sortProperties(
-      allListings().filter((p) => isListed(p) && p.transaction === transaction && matchesFilters(p, filters)),
+      allListings().filter((p) => isListed(p) && matchesScope(p, scope) && matchesFilters(p, applied)),
       filters.sort,
     );
     const pageCount = Math.max(1, Math.ceil(matching.length / pageSize));
@@ -33,6 +34,23 @@ export const propertyRepository: PropertyRepository = {
       pageCount,
       pageSize,
     };
+  },
+
+  async listFilterIndex() {
+    return allListings()
+      .filter(isListed)
+      .map(({ transaction, location, kind, structure, price, area, furnishing, amenities, floor, bathrooms }) => ({
+        transaction,
+        location,
+        kind,
+        structure,
+        price,
+        area,
+        furnishing,
+        amenities,
+        floor,
+        bathrooms,
+      }));
   },
 
   async getBySlug(slug) {
@@ -48,6 +66,11 @@ export const propertyRepository: PropertyRepository = {
     const featured = sortProperties(listed.filter((p) => p.featured), 'newest');
     const rest = sortProperties(listed.filter((p) => !p.featured), 'newest');
     return [...featured, ...rest].slice(0, limit).map(toSummary);
+  },
+
+  async listLatest(limit, excludeIds = []) {
+    const listed = allListings().filter((p) => isListed(p) && !excludeIds.includes(p.id));
+    return sortProperties(listed, 'newest').slice(0, limit).map(toSummary);
   },
 
   async listRelated(property, limit) {

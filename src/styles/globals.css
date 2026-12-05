@@ -5,38 +5,57 @@
  */
 
 :root {
-  /* Palette — Architectural Sand */
-  --color-background: #f4f1eb;
-  --color-surface-secondary: #e5dfd5;
+  /* Palette — client palette (December 2026). Contrast ratios: WCAG 2.x. */
+  --color-background: #f7f5f0;
+  --color-surface-secondary: #e8e3d9;
   --color-surface: #ffffff;
-  --color-foreground: #252824;
-  --color-muted-foreground: #696963; /* 4.90:1 on background, 5.52:1 on surface */
-  --color-accent: #956044; /* 4.62:1 on background */
-  --color-border: #d0c9be; /* decorative only */
-  --color-control-border: #89867e; /* 3.23:1 on background — input boundaries */
-  --color-on-dark: #f4f1eb;
-  --color-on-accent: #ffffff;
+  --color-foreground: #202421; /* 14.43:1 on background */
+  --color-muted-foreground: #706d65; /* 4.74:1 on background, 5.17:1 on surface */
+  /* Gold accent: fills, decorative rules and graphics only — 2.90:1 on background,
+   * so never for small text on light surfaces. Text on it is graphite (4.97:1). */
+  --color-accent: #a88d60;
+  /* Dark gold: accent text on background/surface (4.88:1 / 5.32:1), hovers, focus. */
+  --color-accent-dark: #806747;
+  --color-border: #d6d0c5; /* decorative only */
+  --color-control-border: #89867e; /* 3.34:1 on background — input boundaries */
+  --color-on-dark: #f7f5f0;
+  --color-on-accent: #202421; /* graphite on gold: 4.97:1 */
+  --color-on-accent-dark: #ffffff; /* white on dark gold: 5.32:1 */
+  /* Primary action (button fills, current-page markers) and permanently dark bands
+   * (footer, owners, location panels). Separate tokens: in the night theme the
+   * foreground turns ivory, so it can no longer double as a dark fill. */
+  --color-primary: #202421;
+  --color-on-primary: #f7f5f0;
+  --color-dark-surface: #202421;
+  --color-header-bg: #ffffff;
+  --color-selection: #e2c9b4;
+  --color-hover-wash: rgb(32 36 33 / 0.13);
+  color-scheme: light;
 
-  /* Contrast-checked derivatives (see docs/design-system.md §2 addendum) */
-  --color-muted-on-secondary: #5e5e58; /* 4.92:1 on sandstone */
-  --color-accent-strong: #7d4f37; /* 6.12:1 on background; copper text on sandstone */
-  --color-muted-on-dark: #b8b3a8; /* 7.14:1 on graphite */
-  --color-accent-on-dark: #c9a27f; /* 6.36:1 on graphite */
-  --color-border-on-dark: #4a4d48;
+  /* Contrast-checked derivatives */
+  --color-muted-on-secondary: #5f5c55; /* 5.22:1 on sandstone */
+  --color-accent-strong: var(--color-accent-dark); /* accent text on background/surface */
+  --color-accent-on-secondary: #745e42; /* accent text on sandstone (4.80:1) and notices (5.03:1) */
+  --color-muted-on-dark: #bdb8ad; /* 7.95:1 on graphite */
+  --color-accent-on-dark: #c9b48c; /* 7.78:1 on graphite */
+  --color-border-on-dark: #464a46;
 
   /* Interaction states */
-  --color-primary-hover: #3a3e39;
-  --color-primary-active: #161815;
-  --color-secondary-hover: #e9e4dc;
-  --color-focus-ring: #956044;
-  --color-focus-ring-on-dark: #e2c3a5;
-  --color-disabled-bg: #dcd6cc;
+  --color-primary-hover: #363b37;
+  --color-primary-active: #141714;
+  --color-secondary-hover: #eeeae2;
+  --color-focus-ring: #806747; /* 4.88:1 on background */
+  --color-focus-ring-on-dark: #d9c3a0;
+  --color-disabled-bg: #dedad1;
   --color-disabled-fg: #7a7973;
 
   /* Semantic feedback */
-  --color-error: #9b2c1f; /* 6.72:1 on background */
-  --color-success: #3f6b4b; /* 5.45:1 on background */
-  --color-notice-bg: #ebe4d8;
+  --color-error: #9b2c1f; /* 6.95:1 on background */
+  --color-success: #3f6b4b; /* 5.64:1 on background */
+  --color-notice-bg: #eee8dd;
+
+  /* Select chevron (data URIs cannot read CSS variables; stroke = --color-foreground). */
+  --icon-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23202421' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9.5 6 6 6-6'/%3E%3C/svg%3E");
 
   /* Functional image scrim */
   --scrim-bottom: linear-gradient(to top, rgb(20 22 19 / 0.72) 0%, rgb(20 22 19 / 0.28) 42%, rgb(20 22 19 / 0) 70%);
@@ -78,10 +97,12 @@
   --gutter: clamp(1rem, 0.5rem + 2.6vw, 4rem);
   --grid-gap: clamp(1rem, 0.6rem + 1.2vw, 2rem);
   --section-space: clamp(2.5rem, 1.5rem + 4vw, 6rem);
-  --header-height: 4rem;
+  --header-height: 4.5rem; /* initial header bar */
+  --header-height-compact: 3.5rem; /* after scrolling */
 
   /* Geometry */
   --radius-control: 3px;
+  --radius-card: 6px; /* property cards */
   --radius-dialog: 4px;
   --control-height: 2.875rem; /* 46px */
   --shadow-elevated: 0 18px 48px -12px rgb(37 40 36 / 0.28), 0 2px 6px rgb(37 40 36 / 0.08);
@@ -93,9 +114,60 @@
   --duration-slow: 450ms;
 }
 
+/*
+ * Night theme — "Midnight Mediterranean". Same semantic tokens, different values.
+ * Applied via <html data-theme="night"> (set before first paint by the inline script
+ * in layout.tsx). Contrast on #0C1420: foreground 16.9:1, muted 8.0:1, accent 8.6:1.
+ */
+:root[data-theme='night'] {
+  --color-background: #0c1420;
+  --color-surface-secondary: #131f2d;
+  --color-surface: #1b2938;
+  --color-foreground: #f7f5f0;
+  --color-muted-foreground: #a5adb7; /* 7.9:1 on background, 6.3:1 on surface */
+  --color-accent: #c5aa78; /* primary champagne */
+  --color-accent-dark: #a88d60; /* secondary champagne: hovers, accent borders */
+  --color-border: #2d3c4d;
+  --color-control-border: #66768a; /* 4.1:1 on background — input boundaries */
+  --color-on-dark: #f7f5f0;
+  --color-on-accent: #0c1420;
+  --color-on-accent-dark: #0c1420;
+
+  --color-muted-on-secondary: #a5adb7;
+  --color-accent-strong: #c5aa78;
+  --color-accent-on-secondary: #c5aa78;
+  --color-muted-on-dark: #a5adb7;
+  --color-accent-on-dark: #c5aa78;
+  --color-border-on-dark: #2d3c4d;
+
+  --color-primary: #c5aa78;
+  --color-on-primary: #0c1420;
+  --color-dark-surface: #131f2d;
+  --color-header-bg: #0c1420;
+  --color-selection: rgb(197 170 120 / 0.35);
+  --color-hover-wash: #2d3c4d;
+
+  --color-primary-hover: #d2ba8c;
+  --color-primary-active: #a88d60;
+  --color-secondary-hover: #223244;
+  --color-focus-ring: #c5aa78;
+  --color-focus-ring-on-dark: #c5aa78;
+  --color-disabled-bg: #1b2938;
+  --color-disabled-fg: #707b88;
+
+  --color-error: #e8907f;
+  --color-success: #7fb68f;
+  --color-notice-bg: #1b2938;
+
+  --icon-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23f7f5f0' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9.5 6 6 6-6'/%3E%3C/svg%3E");
+  --shadow-elevated: 0 12px 32px -14px rgb(0 0 0 / 0.55);
+  color-scheme: dark;
+}
+
 @media (min-width: 1024px) {
   :root {
-    --header-height: 5rem;
+    --header-height: 5.5rem;
+    --header-height-compact: 4.25rem;
   }
 }
 
@@ -114,6 +186,19 @@
   }
 }
 
+/* Subtle cross-fade while the visitor switches theme (class set briefly by ThemeToggle). */
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition:
+    background-color 350ms ease,
+    color 350ms ease,
+    border-color 350ms ease,
+    fill 350ms ease,
+    stroke 350ms ease !important;
+}
+
 /* Base -------------------------------------------------------------------- */
 
 *,
@@ -125,7 +210,7 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  scroll-padding-top: calc(var(--header-height) + var(--space-4));
+  scroll-padding-top: calc(var(--header-height-compact) + var(--space-4));
 }
 
 body {
@@ -219,7 +304,7 @@ button {
 }
 
 ::selection {
-  background: #e2c9b4;
+  background: var(--color-selection);
   color: var(--color-foreground);
 }
 
@@ -257,7 +342,7 @@ html:has(dialog[open]:modal) {
   left: var(--space-2);
   z-index: 100;
   padding: var(--space-3) var(--space-4);
-  background: var(--color-foreground);
+  background: var(--color-dark-surface);
   color: var(--color-on-dark);
   font-weight: 600;
   text-decoration: none;

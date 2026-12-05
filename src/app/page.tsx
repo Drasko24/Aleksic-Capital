@@ -1,28 +1,33 @@
 import Link from 'next/link';
 import { AgencyIntro } from '@/components/home/AgencyIntro';
+import { ContactSection } from '@/components/home/ContactSection';
 import { Hero } from '@/components/home/Hero';
-import { LocationPanels } from '@/components/home/LocationPanels';
-import { OwnerCta } from '@/components/home/OwnerCta';
+import { OwnersSection } from '@/components/home/OwnersSection';
 import { SearchStrip } from '@/components/home/SearchStrip';
 import { PropertyGrid } from '@/components/property/PropertyGrid';
 import { textLinkClass } from '@/components/ui/button';
 import { Icon } from '@/components/ui/Icon';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { agency } from '@/config/agency';
-import { cities } from '@/data/locations';
 import { propertyRepository } from '@/data/repository';
 import styles from './page.module.css';
 
 export default async function HomePage() {
-  const [featured, saleCounts] = await Promise.all([
+  const [featured, searchIndex] = await Promise.all([
     propertyRepository.listFeatured(6),
-    propertyRepository.countByCity('sale'),
+    propertyRepository.listFilterIndex(),
   ]);
+  // Newest listings, without repeating the featured ones shown above.
+  const latest = await propertyRepository.listLatest(
+    3,
+    featured.map((p) => p.id),
+  );
 
   return (
     <>
-      <Hero />
-      <SearchStrip />
+      <Hero>
+        <SearchStrip index={searchIndex} />
+      </Hero>
 
       <section className={styles.section} aria-labelledby="featured-title">
         <div className="container">
@@ -46,20 +51,28 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className={`${styles.section} ${styles.locations}`} aria-labelledby="locations-title">
-        <div className="container">
-          <SectionHeader
-            id="locations-title"
-            eyebrow="Lokacije"
-            title="Popularne lokacije"
-            intro="Izaberite grad i pregledajte stanove na prodaju na toj lokaciji."
-          />
-          <LocationPanels cities={cities} counts={saleCounts} />
-        </div>
-      </section>
+      {latest.length > 0 && (
+        <section className={`${styles.section} ${styles.locations}`} aria-labelledby="latest-title">
+          <div className="container">
+            <SectionHeader
+              id="latest-title"
+              eyebrow="Novo u ponudi"
+              title="Najnoviji oglasi"
+              action={
+                <Link href="/nekretnine" className={textLinkClass}>
+                  Svi oglasi
+                  <Icon name="arrow-right" size={18} />
+                </Link>
+              }
+            />
+            <PropertyGrid properties={latest} showTransaction />
+          </div>
+        </section>
+      )}
 
       <AgencyIntro />
-      <OwnerCta />
+      <OwnersSection />
+      <ContactSection />
     </>
   );
 }

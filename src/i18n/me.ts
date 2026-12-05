@@ -12,6 +12,8 @@ export const me = {
     saved: 'Sačuvano',
     contactAction: 'Pošaljite upit',
     openMenu: 'Otvori meni',
+    switchToNight: 'Uključi noćni prikaz',
+    switchToDay: 'Uključi dnevni prikaz',
     closeMenu: 'Zatvori meni',
     mainNavigation: 'Glavna navigacija',
     skipToContent: 'Preskoči na sadržaj',

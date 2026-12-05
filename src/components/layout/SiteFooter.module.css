@@ -1,6 +1,7 @@
 .footer {
-  background: var(--color-surface-secondary);
-  color: var(--color-foreground);
+  background: var(--color-dark-surface);
+  border-top: 1px solid transparent;
+  color: var(--color-on-dark);
   padding-top: var(--space-9);
 }
 
@@ -20,7 +21,7 @@
 
 .tagline {
   max-width: 28ch;
-  color: var(--color-muted-on-secondary);
+  color: var(--color-muted-on-dark);
   font-size: var(--text-body-small);
 }
 
@@ -35,7 +36,7 @@
   font-size: var(--text-meta);
   font-weight: 600;
   letter-spacing: 0;
-  color: var(--color-muted-on-secondary);
+  color: var(--color-muted-on-dark);
 }
 
 .link {
@@ -47,8 +48,14 @@
   text-decoration: none;
 }
 
-.link:hover {
-  text-decoration: underline;
+/* Hover and tap: champagne text, no underline (#A88D60 by day, #C5AA78 at night = --color-accent). */
+.link {
+  transition: color var(--duration) var(--ease-out);
+}
+
+.link:hover,
+.link:active {
+  color: var(--color-accent);
 }
 
 .plain {
@@ -61,9 +68,9 @@
   justify-content: space-between;
   gap: var(--space-2) var(--space-6);
   padding-block: var(--space-5);
-  border-top: 1px solid var(--color-border);
+  border-top: 1px solid var(--color-border-on-dark);
   font-size: var(--text-meta);
-  color: var(--color-muted-on-secondary);
+  color: var(--color-muted-on-dark);
 }
 
 @media (min-width: 768px) {
@@ -73,4 +80,13 @@
   .identity {
     grid-column: auto;
   }
+}
+
+.footer :focus-visible {
+  outline-color: var(--color-focus-ring-on-dark);
+}
+
+/* Night: footer (#131F2D) sits on the #0C1420 page — a hairline keeps the two surfaces apart. */
+:global(:root[data-theme='night']) .footer {
+  border-top-color: var(--color-border);
 }

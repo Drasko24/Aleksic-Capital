@@ -12,5 +12,5 @@ export default async function SalePage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  return <CatalogView transaction="sale" searchParams={await searchParams} />;
+  return <CatalogView scope="sale" searchParams={await searchParams} />;
 }

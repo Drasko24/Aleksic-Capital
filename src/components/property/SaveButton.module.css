@@ -20,7 +20,7 @@
 }
 
 .button[data-saved] {
-  color: var(--color-accent);
+  color: var(--color-accent-dark);
 }
 
 .overlay {
@@ -51,6 +51,6 @@
 }
 
 .labeled[data-saved] {
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-dark);
   color: var(--color-accent-strong);
 }

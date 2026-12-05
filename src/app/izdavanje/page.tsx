@@ -12,5 +12,5 @@ export default async function RentPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  return <CatalogView transaction="rent" searchParams={await searchParams} />;
+  return <CatalogView scope="rent" searchParams={await searchParams} />;
 }

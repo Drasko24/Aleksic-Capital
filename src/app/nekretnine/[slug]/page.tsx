@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { AmenityList } from '@/components/property/AmenityList';
 import { ContactPanel } from '@/components/property/ContactPanel';
 import { Gallery } from '@/components/property/Gallery';
-import { DetailedFacts, KeyFacts } from '@/components/property/KeyFacts';
+import { FactGroups, KeyFacts } from '@/components/property/KeyFacts';
 import { MobileContactBar } from '@/components/property/MobileContactBar';
 import { PropertyGrid } from '@/components/property/PropertyGrid';
 import { SaveButton } from '@/components/property/SaveButton';
@@ -14,8 +14,8 @@ import { Icon } from '@/components/ui/Icon';
 import { getCity } from '@/data/locations';
 import { propertyRepository } from '@/data/repository';
 import { messages } from '@/i18n';
-import { formatDate, formatPrice, formatPricePerSquareMetre } from '@/lib/format';
-import { detailedFacts, keyFacts } from '@/lib/properties/facts';
+import { formatDate, formatNumber, formatPrice, formatPricePerSquareMetre } from '@/lib/format';
+import { detailedFactGroups, keyFacts } from '@/lib/properties/facts';
 import { transactionPath } from '@/lib/properties/filters';
 import styles from './page.module.css';
 
@@ -75,11 +75,11 @@ export default async function PropertyPage({ params }: Params) {
       {!property.isDemo && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       )}
-      <div className="container">
+      <div className={`container ${styles.narrow}`}>
         <div className={styles.topbar}>
           <Link href={backPath} className={styles.back}>
-            <Icon name="arrow-left" size={18} />
-            {property.transaction === 'sale' ? 'Nazad na prodaju' : 'Nazad na izdavanje'}
+            <Icon name="chevron-left" size={16} />
+            Nazad na ponudu
           </Link>
           <div className={styles.tools}>
             <ShareButton title={property.title} />
@@ -87,29 +87,40 @@ export default async function PropertyPage({ params }: Params) {
           </div>
         </div>
 
-        <header className={styles.header}>
-          <div className={styles.heading}>
-            <p className={styles.meta}>
-              <span className={styles.transaction}>{messages.transactionAdjective[property.transaction]}</span>
-              <span aria-hidden="true">·</span>
-              <span className={styles.place}>
-                <Icon name="map-pin" size={16} />
-                {place}
-                {property.location.note && <> — {property.location.note}</>}
-              </span>
-            </p>
-            <h1 className={styles.title}>{property.title}</h1>
-          </div>
-          <div className={styles.priceBlock}>
-            {statusLabel && <p className={styles.status}>{statusLabel}</p>}
-            <p className={`${styles.price} tabular`}>{formatPrice(property.price)}</p>
-            {perSquare && <p className={`${styles.perSquare} tabular`}>{perSquare}</p>}
-          </div>
-        </header>
-
         {property.isDemo && <DemoNotice className={styles.demo}>{messages.property.demoNotice}</DemoNotice>}
 
-        <Gallery images={property.images} title={property.title} />
+        <Gallery images={property.images} title={property.title} place={place} />
+
+        <header className={styles.header}>
+          <p className={styles.tags}>
+            <span className={styles.tag}>{messages.transaction[property.transaction]}</span>
+            {statusLabel && <span className={`${styles.tag} ${styles.statusTag}`}>{statusLabel}</span>}
+          </p>
+          <h1 className={styles.title}>{property.title}</h1>
+          <p className={styles.place}>
+            <Icon name="map-pin" size={16} />
+            {place}
+            {property.location.note && <> — {property.location.note}</>}
+          </p>
+          <div className={styles.priceBlock}>
+            {property.price ? (
+              <p className={`${styles.price} tabular`}>
+                {formatNumber(property.price.amount)} €
+                {property.price.period === 'month' && (
+                  <span className={styles.period}>{messages.property.perMonthSuffix}</span>
+                )}
+              </p>
+            ) : (
+              <p className={styles.price}>{messages.property.priceOnRequest}</p>
+            )}
+            {perSquare && <p className={`${styles.perSquare} tabular`}>{perSquare}</p>}
+            {property.reference && (
+              <p className={styles.reference}>
+                {messages.property.reference}: <span className="tabular">{property.reference}</span>
+              </p>
+            )}
+          </div>
+        </header>
 
         <section aria-label="Ključni podaci" className={styles.keyFacts}>
           <KeyFacts facts={keyFacts(property)} />
@@ -128,13 +139,6 @@ export default async function PropertyPage({ params }: Params) {
               </div>
             </section>
 
-            <section aria-labelledby="karakteristike" className={styles.block}>
-              <h2 id="karakteristike" className={styles.blockTitle}>
-                Karakteristike
-              </h2>
-              <DetailedFacts facts={detailedFacts(property)} />
-            </section>
-
             {amenities.length > 0 && (
               <section aria-labelledby="pogodnosti" className={styles.block}>
                 <h2 id="pogodnosti" className={styles.blockTitle}>
@@ -143,6 +147,13 @@ export default async function PropertyPage({ params }: Params) {
                 <AmenityList amenities={amenities} />
               </section>
             )}
+
+            <section aria-labelledby="karakteristike" className={styles.block}>
+              <h2 id="karakteristike" className={styles.blockTitle}>
+                Detaljne karakteristike
+              </h2>
+              <FactGroups groups={detailedFactGroups(property)} />
+            </section>
 
             <p className={styles.published}>Objavljeno {formatDate(property.publishedAt)}</p>
           </div>
@@ -157,15 +168,18 @@ export default async function PropertyPage({ params }: Params) {
         <section className={styles.related} aria-labelledby="slicni">
           <div className="container">
             <div className={styles.relatedHead}>
-              <h2 id="slicni" className={styles.relatedTitle}>
-                Slični oglasi
-              </h2>
+              <div>
+                <p className={styles.eyebrow}>Slične nekretnine</p>
+                <h2 id="slicni" className={styles.relatedTitle}>
+                  Slični oglasi
+                </h2>
+              </div>
               <Link href={backPath} className={styles.relatedLink}>
                 {property.transaction === 'sale' ? 'Svi stanovi na prodaju' : 'Svi stanovi za izdavanje'}
                 <Icon name="arrow-right" size={18} />
               </Link>
             </div>
-            <PropertyGrid properties={related} />
+            <PropertyGrid properties={related} showTransaction />
           </div>
         </section>
       )}

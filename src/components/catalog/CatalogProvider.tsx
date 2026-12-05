@@ -2,15 +2,28 @@
 
 import { usePathname, useRouter } from 'next/navigation';
 import { createContext, useCallback, useContext, useMemo, useTransition } from 'react';
-import { serializeFilters, type PropertyFilters } from '@/lib/properties/filters';
+import type { SearchFacets } from '@/lib/properties/facets';
+import {
+  filtersForScope,
+  matchesFilters,
+  matchesScope,
+  serializeFilters,
+  type CatalogScope,
+  type FilterableProperty,
+  type PropertyFilters,
+} from '@/lib/properties/filters';
 import styles from './CatalogProvider.module.css';
 
 interface CatalogContextValue {
+  scope: CatalogScope;
   filters: PropertyFilters;
+  facets: SearchFacets;
   pending: boolean;
   /** Applies a filter change; resets to page 1 unless a page is given. */
   update: (changes: Partial<PropertyFilters>) => void;
   reset: () => void;
+  /** Number of listings in this scope that would match the given filters (for live counts). */
+  countMatches: (filters: PropertyFilters) => number;
 }
 
 const CatalogContext = createContext<CatalogContextValue | null>(null);
@@ -25,7 +38,19 @@ export function useCatalog(): CatalogContextValue {
  * Owns catalog URL state. Filters are parsed on the server and passed in;
  * changes are pushed to the URL and the server re-renders the results.
  */
-export function CatalogProvider({ filters, children }: { filters: PropertyFilters; children: React.ReactNode }) {
+export function CatalogProvider({
+  scope,
+  filters,
+  facets,
+  index,
+  children,
+}: {
+  scope: CatalogScope;
+  filters: PropertyFilters;
+  facets: SearchFacets;
+  index: FilterableProperty[];
+  children: React.ReactNode;
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const [pending, startTransition] = useTransition();
@@ -42,12 +67,18 @@ export function CatalogProvider({ filters, children }: { filters: PropertyFilter
 
   const value = useMemo<CatalogContextValue>(
     () => ({
+      scope,
       filters,
+      facets,
       pending,
       update: (changes) => navigate({ ...filters, page: 1, ...changes }),
       reset: () => navigate({ sort: filters.sort }),
+      countMatches: (candidate) => {
+        const applied = filtersForScope(candidate, scope);
+        return index.filter((p) => matchesScope(p, scope) && matchesFilters(p, applied)).length;
+      },
     }),
-    [filters, navigate, pending],
+    [scope, filters, facets, index, navigate, pending],
   );
 
   return (

@@ -33,3 +33,10 @@
     min-width: 0;
   }
 }
+
+/* Same height as the catalog filter controls. */
+.select {
+  min-height: 0;
+  height: 2.75rem;
+  font-size: 0.9375rem;
+}

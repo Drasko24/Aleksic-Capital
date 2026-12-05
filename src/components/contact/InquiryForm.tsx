@@ -22,6 +22,8 @@ interface InquiryFormProps {
   topics?: string[];
   defaultMessage?: string;
   submitLabel?: string;
+  /** `editorial`: topic chips, underlined fields, full-width dark action (contact page). */
+  variant?: 'default' | 'editorial';
 }
 
 type Status = 'idle' | 'invalid' | 'mail-client' | 'unavailable';
@@ -33,12 +35,17 @@ const FIELD_ORDER: InquiryField[] = ['name', 'email', 'phone', 'message'];
  * - with a configured agency e-mail it opens the visitor's mail client (mailto);
  * - otherwise it clearly states that online sending is not yet available.
  */
-export function InquiryForm({ property, topics, defaultMessage, submitLabel = 'Pošaljite upit' }: InquiryFormProps) {
+export function InquiryForm({ property, topics, defaultMessage,
+  submitLabel = 'Pošaljite upit',
+  variant = 'default',
+}: InquiryFormProps) {
   const id = useId();
   const formRef = useRef<HTMLFormElement>(null);
   const [errors, setErrors] = useState<InquiryErrors>({});
   const [status, setStatus] = useState<Status>('idle');
   const channel = getInquiryChannel();
+  const editorial = variant === 'editorial';
+  const control = editorial ? styles.underlined : formStyles.control;
   const instagram = agency.social.find((s) => s.label === 'Instagram');
 
   const fieldId = (f: string) => `${id}-${f}`;
@@ -75,10 +82,23 @@ export function InquiryForm({ property, topics, defaultMessage, submitLabel = 'P
   const describedBy = (f: InquiryField) => (errors[f] ? errorId(f) : undefined);
 
   return (
-    <form ref={formRef} className={styles.form} noValidate onSubmit={handleSubmit}>
-      {topics && (
+    <form ref={formRef} className={`${styles.form} ${editorial ? styles.editorial : ''}`} noValidate onSubmit={handleSubmit}>
+      {topics && editorial && (
+        <fieldset className={styles.topics}>
+          <legend className={styles.topicsLegend}>Odaberite temu vašeg upita.</legend>
+          <div className={styles.chips}>
+            {topics.map((t, i) => (
+              <label key={t} className={styles.chip}>
+                <input type="radio" name="topic" value={t} defaultChecked={i === 0} />
+                <span>{t}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
+      {topics && !editorial && (
         <div className={formStyles.field}>
-          <label htmlFor={fieldId('topic')} className={formStyles.label}>
+          <label htmlFor={fieldId('topic')} className={editorial ? 'visually-hidden' : formStyles.label}>
             Tema upita
           </label>
           <select id={fieldId('topic')} name="topic" className={`${formStyles.control} ${formStyles.select}`}>
@@ -90,7 +110,7 @@ export function InquiryForm({ property, topics, defaultMessage, submitLabel = 'P
       )}
 
       <div className={formStyles.field}>
-        <label htmlFor={fieldId('name')} className={formStyles.label}>
+        <label htmlFor={fieldId('name')} className={editorial ? 'visually-hidden' : formStyles.label}>
           Ime i prezime
         </label>
         <input
@@ -98,7 +118,8 @@ export function InquiryForm({ property, topics, defaultMessage, submitLabel = 'P
           name="name"
           autoComplete="name"
           required
-          className={formStyles.control}
+          placeholder={editorial ? 'Ime i prezime' : undefined}
+          className={control}
           aria-invalid={Boolean(errors.name)}
           aria-describedby={describedBy('name')}
         />
@@ -111,7 +132,7 @@ export function InquiryForm({ property, topics, defaultMessage, submitLabel = 'P
 
       <div className={styles.row}>
         <div className={formStyles.field}>
-          <label htmlFor={fieldId('email')} className={formStyles.label}>
+          <label htmlFor={fieldId('email')} className={editorial ? 'visually-hidden' : formStyles.label}>
             E-mail
           </label>
           <input
@@ -121,8 +142,8 @@ export function InquiryForm({ property, topics, defaultMessage, submitLabel = 'P
             autoComplete="email"
             inputMode="email"
             required
-            placeholder="ime@primjer.me"
-            className={formStyles.control}
+            placeholder={editorial ? 'E-mail adresa' : 'ime@primjer.me'}
+            className={control}
             aria-invalid={Boolean(errors.email)}
             aria-describedby={describedBy('email')}
           />
@@ -133,7 +154,7 @@ export function InquiryForm({ property, topics, defaultMessage, submitLabel = 'P
           )}
         </div>
         <div className={formStyles.field}>
-          <label htmlFor={fieldId('phone')} className={formStyles.label}>
+          <label htmlFor={fieldId('phone')} className={editorial ? 'visually-hidden' : formStyles.label}>
             Telefon <span className={styles.optional}>(nije obavezno)</span>
           </label>
           <input
@@ -142,8 +163,8 @@ export function InquiryForm({ property, topics, defaultMessage, submitLabel = 'P
             type="tel"
             autoComplete="tel"
             inputMode="tel"
-            placeholder="+382 67 123 456"
-            className={formStyles.control}
+            placeholder={editorial ? 'Broj telefona (opciono)' : '+382 67 123 456'}
+            className={control}
             aria-invalid={Boolean(errors.phone)}
             aria-describedby={describedBy('phone')}
           />
@@ -156,7 +177,7 @@ export function InquiryForm({ property, topics, defaultMessage, submitLabel = 'P
       </div>
 
       <div className={formStyles.field}>
-        <label htmlFor={fieldId('message')} className={formStyles.label}>
+        <label htmlFor={fieldId('message')} className={editorial ? 'visually-hidden' : formStyles.label}>
           Poruka
         </label>
         <textarea
@@ -164,8 +185,9 @@ export function InquiryForm({ property, topics, defaultMessage, submitLabel = 'P
           name="message"
           required
           rows={5}
+          placeholder={editorial ? 'Recite nam nešto više...' : undefined}
           defaultValue={defaultMessage}
-          className={formStyles.control}
+          className={control}
           aria-invalid={Boolean(errors.message)}
           aria-describedby={describedBy('message')}
         />
@@ -183,9 +205,12 @@ export function InquiryForm({ property, topics, defaultMessage, submitLabel = 'P
         </p>
       )}
 
-      <button type="submit" className={buttonClass({ block: true })}>
+      <button
+        type="submit"
+        className={editorial ? styles.submit : buttonClass({ block: true })}
+      >
         {submitLabel}
-        <Icon name="arrow-right" size={18} />
+        <Icon name={editorial ? 'arrow-up-right' : 'arrow-right'} size={18} />
       </button>
 
       <div role="status" aria-live="polite" className={styles.statusRegion}>

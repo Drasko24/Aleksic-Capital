@@ -1,29 +1,29 @@
+/* Key facts: one bordered strip of equal cells divided by hairlines (1px gaps over
+ * the border colour). Cells wrap two per row on phones; incomplete rows stretch. */
 .facts {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  border-top: 1px solid var(--color-border);
-  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 3px;
+  background: var(--color-border);
 }
 
 .fact {
   display: grid;
+  align-content: start;
   gap: var(--space-1);
-  padding: var(--space-4) var(--space-4) var(--space-4) 0;
-  border-bottom: 1px solid var(--color-border);
-}
-
-.fact:nth-child(even) {
-  padding-left: var(--space-4);
-  border-left: 1px solid var(--color-border);
-}
-
-.fact:nth-last-child(-n + 2):nth-child(odd),
-.fact:last-child {
-  border-bottom: 0;
+  flex: 1 1 8.5rem;
+  padding: var(--space-4);
+  background: var(--color-surface);
 }
 
 .label {
-  font-size: var(--text-meta);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   color: var(--color-muted-foreground);
 }
 
@@ -33,40 +33,9 @@
   font-weight: 600;
 }
 
-@media (min-width: 768px) {
-  .facts {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .fact,
-  .fact:nth-child(even) {
+@media (min-width: 1024px) {
+  .fact {
     padding: var(--space-4) var(--space-5);
-    border-left: 1px solid var(--color-border);
-    border-bottom: 1px solid var(--color-border);
-  }
-  .fact:nth-child(3n + 1) {
-    padding-left: 0;
-    border-left: 0;
-  }
-  .fact:nth-last-child(-n + 3):nth-child(3n + 1),
-  .fact:nth-last-child(-n + 3):nth-child(3n + 1) ~ .fact {
-    border-bottom: 0;
-  }
-}
-
-@media (min-width: 1100px) {
-  .facts {
-    grid-template-columns: repeat(var(--fact-count, 6), minmax(0, 1fr));
-  }
-  .fact,
-  .fact:nth-child(even),
-  .fact:nth-child(3n + 1) {
-    padding: var(--space-5);
-    border-bottom: 0;
-    border-left: 1px solid var(--color-border);
-  }
-  .fact:first-child {
-    padding-left: 0;
-    border-left: 0;
   }
 }
 
@@ -99,4 +68,21 @@
   .list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+/* Detailed characteristics groups */
+.groups {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.groupTitle {
+  margin-bottom: var(--space-1);
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--color-accent-strong);
 }

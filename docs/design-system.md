@@ -8,22 +8,59 @@ Status: proposed v1, pending client assets and visual validation. This document 
 Reference principles: The Modern House, Fantastic Frank and Kinfolk. From the supplied Nova Lux Invest references, retain property information hierarchy, galleries and contact access. From Prego, retain stronger architectural composition. From the location references, retain tall photographic navigation and image-lightening hover. Avoid oversized floating search cards, intrusive widgets and blurred white overlays.
 
 ## 2. Color tokens
-Architectural Sand is the initial palette. Use semantic CSS variables or equivalent centralized tokens.
+**Contemporary Mediterranean Luxury** palette, approved by the client (December 2026). It replaces the earlier "Architectural Sand" palette (terracotta accent). Neutrals stay dominant; gold supports the hierarchy and never competes with photography. Tokens live in `src/styles/globals.css` (`:root`); components use semantic tokens only — never raw HEX values.
 
-| Token | Value | Usage |
+| Name | HEX | Token | Usage |
+|---|---|---|---|
+| Warm Ivory | #F7F5F0 | `--color-background` | Page and section backgrounds, catalog and detail pages, light neutral surfaces |
+| Natural Limestone | #E8E3D9 | `--color-surface-secondary` | Secondary sections (agency intro, services, footer), unselected segmented controls, subtle contrasting surfaces |
+| Deep Charcoal | #202421 | `--color-foreground` | Text, headings, icons, selected segmented option, primary buttons, dark sections |
+| Muted Champagne | #A88D60 | `--color-accent` | Primary brand accent as a **fill**: search button, count badges, decorative rules |
+| Dark Bronze | #806747 | `--color-accent-dark` (`--color-accent-strong`) | Accent **text** (prices, eyebrows, active menu link), gold button hover, saved/selected indicators, focus ring |
+| Warm Stone | #706D65 | `--color-muted-foreground` | Secondary text, metadata, filter labels |
+| Pure White | #FFFFFF | `--color-surface` | Cards, search panel, filter band, hero text and transparent-header elements |
+
+**Derived, contrast-checked tokens** (not dominant colours; needed only where a base colour fails WCAG AA):
+
+| Token | Value | Purpose | Contrast |
+|---|---|---|---|
+| `--color-muted-on-secondary` | #5F5C55 | Secondary text on Limestone | 5.22:1 |
+| `--color-accent-on-secondary` | #745E42 | Accent text on Limestone and notices (sections override `--color-accent-strong` with it) | 4.80:1 / 5.03:1 |
+| `--color-muted-on-dark` / `--color-accent-on-dark` | #BDB8AD / #C9B48C | Text on Charcoal | 7.95:1 / 7.78:1 |
+| `--color-border` / `--color-control-border` | #D6D0C5 / #89867E | Decorative hairlines / input boundaries | — / 3.34:1 |
+| `--color-primary-hover` / `-active` | #363B37 / #141714 | Charcoal button states | — |
+| `--color-secondary-hover`, `--color-notice-bg`, `--color-disabled-*` | see CSS | Neutral interaction and notice surfaces | — |
+| `--color-error` / `--color-success` | #9B2C1F / #3F6B4B | Semantic feedback (unchanged, never replaced by brand colours) | 6.95:1 / 5.64:1 |
+
+**Button and accent combinations**
+- Primary: Charcoal background, Ivory text (14.43:1); hover `--color-primary-hover`.
+- Gold (search "Pretraži", count badges): Champagne background with **Charcoal** text and icons (4.97:1). Hover/active: Dark Bronze with **white** text (5.32:1). White text on Champagne is not allowed (3.16:1).
+- Secondary: transparent/neutral surface with `--color-control-border`; hover `--color-secondary-hover`.
+- Selected segmented option: Charcoal with Ivory text; unselected: Limestone with Charcoal text.
+- Focus: 2px Dark Bronze outline (4.88:1 on Ivory); on dark surfaces `--color-focus-ring-on-dark`.
+
+**Champagne and bronze — do / don't**
+- Do: use Champagne for one primary action per view and small decorative rules; use Dark Bronze for accent text, prices and selected states.
+- Don't: Champagne text on light surfaces (2.90:1), white on Champagne, gold section backgrounds, metallic gradients, gold hero text or gold header elements, black-and-gold styling.
+
+**Accessibility**: WCAG AA — 4.5:1 for normal text, 3:1 for large text and non-text UI (icons, focus rings, input boundaries). Functional image scrims (graphite at reduced opacity) are allowed for legibility over photographs; no decorative gradients.
+
+### Night theme — Midnight Mediterranean
+Selectable with the moon/sun toggle in the header (default: day). Same semantic tokens, redefined under `:root[data-theme='night']` in `src/styles/globals.css`; components never use raw hex values.
+
+| Role | Token | Night value |
 |---|---|---|
-| background | #F4F1EB | Main canvas, limestone |
-| surface-secondary | #E5DFD5 | Sandstone section backgrounds |
-| surface | #FFFFFF | Functional surfaces when needed |
-| foreground | #252824 | Graphite text, primary buttons, dark sections |
-| muted-foreground | #696963 | Supporting text |
-| accent | #956044 | Copper emphasis, selected states, links where appropriate |
-| border | #D0C9BE | Subtle decorative separators |
-| control-border | #89867E | Visible input boundaries where required |
-| on-dark | #F4F1EB | Text on graphite |
-| on-accent | #FFFFFF | Text on copper |
+| Main background | `--color-background` | #0C1420 |
+| Secondary background (also permanently dark bands: footer, owners, location panels via `--color-dark-surface`) | `--color-surface-secondary` | #131F2D |
+| Cards, elevated surfaces | `--color-surface` | #1B2938 |
+| Primary text | `--color-foreground` / `--color-on-dark` | #F7F5F0 |
+| Secondary text | `--color-muted-foreground` | #A5ADB7 |
+| Primary champagne (accent, primary button fill, accent text) | `--color-accent` / `--color-primary` | #C5AA78 |
+| Secondary champagne (hover, accent borders) | `--color-accent-dark` | #A88D60 |
+| Borders, separators | `--color-border` | #2D3C4D |
+| Primary button text | `--color-on-primary` | #0C1420 |
 
-Use roughly 60% main canvas, 20% secondary surfaces, 15% graphite and 5% copper, excluding photography; this is a guide, not a quota. Use graphite for primary actions. Copper is not a universal decoration. Define hover, focus, disabled and semantic feedback tokens centrally; verify WCAG AA contrast (4.5:1 normal text, 3:1 large text and relevant non-text UI). Decorative borders are not automatically suitable for input boundaries. Do not use muted text on dark surfaces without checking contrast. No generic emerald, black-and-gold styling or decorative gradients. Functional image scrims are allowed for legibility.
+Rules: `--color-primary` / `--color-on-primary` is the primary action pair (day: graphite / ivory); `--color-dark-surface` is for bands that stay dark in both themes — never use `--color-foreground` as a fill. Input boundaries use `--color-control-border` (#66768A, 4.1:1). No pure black, blue accents or heavy shadows. The first-paint theme is applied by an inline script in `layout.tsx` (key `ac:theme:v1`); the cross-fade runs only on user toggles.
 
 ## 3. Typography
 Preferred display: Instrument Serif, regular and italic selectively. Preferred UI/body: Manrope, weights 400–700. Verify licensing and actual glyph coverage for č ć š ž đ (including uppercase); choose and document a compatible fallback if needed. Prefer local font assets and font-display: swap.
@@ -55,9 +92,10 @@ Primary: graphite background, limestone text. Secondary: transparent or neutral 
 Labels remain visible; placeholders are examples, not labels. Use near-square fields, consistent heights (approximately 44–48px), readable text and clear error messages. Homepage search is a compact integrated strip: transaction, location, apartment structure, budget, search. Advanced filters belong in the catalog. Mobile filters use a labeled accessible drawer or sheet. Preserve filter state in URL. Show result count, reset and useful empty states.
 
 ### Header
-Approximately 72–88px desktop. Logo/wordmark left, navigation and clear contact action. Navigation: Naslovna, Prodaja, Izdavanje, O nama, Kontakt; discreet saved-properties access. Mobile menu must be accessible and usable. No unnecessary top bar, floating social buttons or inactive language switch.
+Approximately 72–88px desktop. Solid state (non-hero pages, scrolled homepage): day — white bar with dark elements; night — #0C1420 bar with ivory elements and a #2D3C4D bottom hairline. Over the hero it is transparent with white elements in both themes. Actions: Kontakt, theme toggle (bare moon icon by day, sun at night), menu. Logo/wordmark left, navigation and clear contact action. Navigation: Naslovna, Prodaja, Izdavanje, O nama, Kontakt; discreet saved-properties access. Mobile menu must be accessible and usable. No unnecessary top bar, floating social buttons or inactive language switch.
 
 ### Hero
+Theme-aware: the day and night photographs of the same villa (`horizontal4`/`vertical4`, `night1`/`night-vertical`, configured in `src/config/hero.ts`) are stacked and cross-faded by CSS (700ms); horizontal in landscape, vertical in portrait. Listing photos never change with theme.
 Asymmetric split: approximately 40–45% text and 55–60% architectural image. Strong serif headline, short copy and one primary action. Draft headline: “Prostor za vaše buduće planove.” Use authentic residential architecture in daylight, natural materials and neutral tones. Avoid full-viewport height and giant floating forms. At mobile widths, intentionally recompose image, heading and search rather than retaining desktop heights.
 
 ### PropertyCard
@@ -95,18 +133,7 @@ No generic green buttons, black-and-gold luxury clichés, oversized rounded sear
 ## 11. Implementation notes (v1 build, December 2026)
 Approved values above are unchanged. These notes record how they were implemented and what was added.
 
-**Tokens** live in `src/styles/globals.css` as CSS custom properties. Added, contrast-checked derivatives (WCAG AA):
-
-| Token | Value | Purpose | Contrast |
-|---|---|---|---|
-| muted-on-secondary | #5E5E58 | Supporting text on sandstone (muted-foreground is only 4.17:1 there) | 4.92:1 on #E5DFD5 |
-| accent-strong | #7D4F37 | Copper text/eyebrows, especially on sandstone (accent is 3.93:1 there) | 6.12:1 on #F4F1EB |
-| muted-on-dark | #B8B3A8 | Supporting text on graphite | 7.14:1 |
-| accent-on-dark / focus-ring-on-dark | #C9A27F / #E2C3A5 | Copper and focus on graphite | 6.36:1 |
-| error / success | #9B2C1F / #3F6B4B | Form feedback | 6.72:1 / 5.45:1 |
-| primary-hover / active, secondary-hover, disabled-bg/fg, notice-bg | see CSS | Interaction states | — |
-
-Base pairs verified: foreground/background 13.23:1; muted-foreground/background 4.90:1; accent/background 4.62:1; on-accent/accent 5.21:1; control-border/background 3.23:1 (non-text ≥ 3:1).
+**Tokens** live in `src/styles/globals.css` as CSS custom properties; the palette and its contrast-checked derivatives are documented in §2. The select chevron is a shared data-URI token (`--icon-select-chevron`, stroke = Deep Charcoal) because data URIs cannot read CSS variables.
 
 **Typography**: Instrument Serif (400, normal + italic) and Manrope (400–700) are self-hosted at build time via `next/font` (SIL Open Font License) with `latin` + `latin-ext` subsets and `font-display: swap`. Rendered output was checked for č ć š ž đ and uppercase forms (Č, Š, Ž) in headings and UI; no fallback font was needed. Display serif is used for h1/h2, location names and the wordmark only; card titles, prices and all controls use Manrope.
 

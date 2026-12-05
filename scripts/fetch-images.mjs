@@ -18,7 +18,7 @@ const provenancePath = path.join(root, 'src/data/images/provenance.json');
 const provenance = fs.existsSync(provenancePath) ? JSON.parse(fs.readFileSync(provenancePath, 'utf8')) : {};
 
 const jobs = [];
-for (const group of ['hero', 'editorial', 'locations', 'concepts']) {
+for (const group of ['hero', 'editorial', 'locations']) {
   if (!manifest[group]) continue;
   for (const [file, id, width] of manifest[group]) jobs.push({ file, id, width });
 }

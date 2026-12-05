@@ -1,10 +1,10 @@
 import type { Metadata, Viewport } from 'next';
 import { Instrument_Serif, Manrope } from 'next/font/google';
 import { SiteFooter } from '@/components/layout/SiteFooter';
-import { SiteChrome } from '@/components/layout/SiteChrome';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { agency, siteUrl } from '@/config/agency';
 import { htmlLang, messages } from '@/i18n';
+import { THEME_INIT_SCRIPT } from '@/lib/theme/theme';
 import '@/styles/globals.css';
 
 // next/font downloads the files at build time and serves them locally (no runtime Google requests).
@@ -41,25 +41,24 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#f4f1eb',
+  themeColor: '#f7f5f0',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang={htmlLang} className={`${instrumentSerif.variable} ${manrope.variable}`}>
+    <html lang={htmlLang} className={`${instrumentSerif.variable} ${manrope.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body>
         <a href="#sadrzaj" className="skip-link">
           {messages.nav.skipToContent}
         </a>
-        <SiteChrome>
-          <SiteHeader />
-        </SiteChrome>
+        <SiteHeader />
         <main id="sadrzaj" tabIndex={-1}>
           {children}
         </main>
-        <SiteChrome>
-          <SiteFooter />
-        </SiteChrome>
+        <SiteFooter />
       </body>
     </html>
   );

@@ -1,5 +1,9 @@
+/* Property gallery: one large photograph (swipe on touch, arrows on desktop) with
+ * location and counter over its lower edge, and a strip of thumbnails below. */
+
 .gallery {
-  position: relative;
+  display: grid;
+  gap: var(--space-3);
 }
 
 .empty {
@@ -7,15 +11,20 @@
   background: var(--color-surface-secondary);
 }
 
-/* Mobile: swipe track ---------------------------------------------------- */
+.stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--color-surface-secondary);
+}
 
 .track {
   display: flex;
+  aspect-ratio: 4 / 3;
   overflow-x: auto;
-  scroll-snap-type: x mandatory;
   overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
   scrollbar-width: none;
-  margin-inline: calc(-1 * var(--gutter));
 }
 
 .track::-webkit-scrollbar {
@@ -25,146 +34,202 @@
 .item {
   position: relative;
   flex: 0 0 100%;
-  aspect-ratio: 4 / 3;
   scroll-snap-align: start;
-  background: var(--color-surface-secondary);
 }
 
 .open {
   position: absolute;
   inset: 0;
+  display: block;
+  width: 100%;
   padding: 0;
   border: 0;
   background: none;
   cursor: zoom-in;
-  overflow: hidden;
 }
 
 .open:focus-visible {
-  outline-offset: -3px;
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: -4px;
 }
 
 .image {
   object-fit: cover;
-  transition: transform 600ms var(--ease-out);
 }
 
-.counter,
-.illustrative {
+/* Location and counter over the lower edge, on a soft functional scrim. */
+.caption {
   position: absolute;
-  bottom: var(--space-3);
-  padding: 0.25rem 0.6rem;
-  background: rgb(37 40 36 / 0.72);
-  color: var(--color-on-dark);
-  font-size: 0.8125rem;
-  font-weight: 600;
+  inset: auto 0 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-8) var(--space-4) var(--space-3);
+  background: linear-gradient(to top, rgb(20 22 19 / 0.55), rgb(20 22 19 / 0));
+  color: #ffffff;
   pointer-events: none;
 }
 
+.place {
+  display: flex;
+  gap: 0.35em;
+  min-width: 0;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.placeText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .counter {
-  left: 0;
+  flex: none;
 }
 
 .illustrative {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  padding: 0.25rem 0.5rem;
+  border-radius: 2px;
+  background: rgb(32 36 33 / 0.72);
+  color: var(--color-on-dark);
+  font-size: 0.75rem;
+  font-weight: 500;
+  pointer-events: none;
+}
+
+.stageNav {
+  position: absolute;
+  top: 50%;
   display: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.92);
+  color: var(--color-foreground);
+  transform: translateY(-50%);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.stageNav:hover {
+  background: #ffffff;
+}
+
+.stagePrev {
+  left: var(--space-4);
+}
+
+.stageNext {
+  right: var(--space-4);
 }
 
 .viewAll {
-  position: absolute;
-  right: 0;
-  bottom: var(--space-3);
+  pointer-events: auto;
   display: inline-flex;
+  flex: none;
   align-items: center;
   gap: var(--space-2);
-  min-height: 2.75rem;
-  padding: 0 var(--space-4);
+  min-height: 2.25rem;
+  padding: 0 0.75rem;
   border: 0;
-  border-radius: var(--radius-control);
-  background: var(--color-background);
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.92);
   color: var(--color-foreground);
-  font-size: 0.875rem;
+  font: inherit;
+  font-size: var(--text-meta);
   font-weight: 600;
-  transition: background-color var(--duration) var(--ease-out);
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: pointer;
 }
 
 .viewAll:hover {
-  background: var(--color-surface);
+  background: #ffffff;
 }
 
-@media (max-width: 899px) {
-  .counter {
-    left: 0;
-  }
-  .viewAll {
-    right: 0;
-    min-height: 2.5rem;
-  }
+/* Thumbnails */
+.thumbs {
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding-bottom: 2px;
 }
 
-/* Desktop: mosaic -------------------------------------------------------- */
+.thumb {
+  position: relative;
+  flex: 0 0 auto;
+  width: 5.5rem;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 2px;
+  background: var(--color-surface-secondary);
+  opacity: 0.72;
+  cursor: pointer;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
 
-@media (min-width: 900px) {
+.thumb::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid transparent;
+  border-radius: 2px;
+}
+
+.thumb:hover {
+  opacity: 1;
+}
+
+.thumb[aria-current='true'] {
+  opacity: 1;
+}
+
+.thumb[aria-current='true']::after {
+  border-color: var(--color-accent-dark);
+}
+
+.thumb:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+@media (min-width: 768px) {
   .track {
+    aspect-ratio: 16 / 9;
+  }
+  .stageNav {
     display: grid;
-    grid-template-columns: 2fr 1fr 1fr;
-    grid-template-rows: repeat(2, minmax(0, 1fr));
-    gap: var(--space-2);
-    height: clamp(26rem, 40vw, 40rem);
-    margin-inline: 0;
-    overflow: visible;
   }
-
-  .item {
-    aspect-ratio: auto;
-    min-height: 0;
+  .caption {
+    padding: var(--space-9) var(--space-5) var(--space-4);
   }
-
-  .item:first-child {
-    grid-row: 1 / -1;
-  }
-
-  .item[data-hidden-desktop] {
-    display: none;
-  }
-
-  .open:hover .image {
-    transform: scale(1.02);
-  }
-
-  .gallery[data-count='1'] .track {
-    grid-template-columns: 1fr;
-  }
-  .gallery[data-count='2'] .track {
-    grid-template-columns: 2fr 1fr;
-  }
-  .gallery[data-count='2'] .item:nth-child(2) {
-    grid-row: 1 / -1;
-  }
-  .gallery[data-count='3'] .track {
-    grid-template-columns: 2fr 1fr;
-  }
-  .gallery[data-count='4'] .track {
-    grid-template-columns: 2fr 1fr 1fr;
-  }
-  .gallery[data-count='4'] .item:nth-child(2) {
-    grid-column: 2 / -1;
-  }
-
-  .counter {
-    display: none;
-  }
-
-  .illustrative {
-    display: block;
-    left: var(--space-3);
-  }
-
-  .viewAll {
-    right: var(--space-3);
+  .thumb {
+    width: 7rem;
   }
 }
 
-/* Lightbox --------------------------------------------------------------- */
+@media (min-width: 1024px) {
+  /* Keep the whole photograph and its thumbnails within a laptop screen. */
+  /* Explicit height (not max-height): with aspect-ratio a max-height would also shrink the width. */
+  .track {
+    aspect-ratio: auto;
+    height: min(40rem, 68vh, (100vw - 2 * var(--gutter)) * 0.5625);
+  }
+}
 
 .lightbox {
   width: 100vw;

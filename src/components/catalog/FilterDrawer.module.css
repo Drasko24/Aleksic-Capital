@@ -12,7 +12,7 @@
 }
 
 .dialog::backdrop {
-  background: rgb(37 40 36 / 0.45);
+  background: rgb(32 36 33 / 0.45);
 }
 
 .dialog[open] {
@@ -70,9 +70,20 @@
   padding: var(--space-5);
 }
 
-.group {
+.grid {
   display: grid;
-  gap: var(--space-5);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5) var(--space-4);
+}
+
+.note {
+  margin-top: var(--space-2);
+  font-size: var(--text-meta);
+  color: var(--color-muted-foreground);
+}
+
+.fieldset:disabled .range {
+  opacity: 0.55;
 }
 
 .fieldset {

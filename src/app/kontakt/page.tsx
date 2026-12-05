@@ -1,9 +1,7 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import { InquiryForm } from '@/components/contact/InquiryForm';
-import { Icon } from '@/components/ui/Icon';
+import { Icon, type IconName } from '@/components/ui/Icon';
 import { agency } from '@/config/agency';
-import { siteImages } from '@/data/images';
 import styles from './page.module.css';
 
 export const metadata: Metadata = {
@@ -12,96 +10,88 @@ export const metadata: Metadata = {
   alternates: { canonical: '/kontakt' },
 };
 
-const topics = ['Kupovina stana', 'Zakup stana', 'Prodaja mog stana', 'Izdavanje mog stana', 'Drugo'];
+const topics = ['Kupovina', 'Prodaja', 'Zakup', 'Izdavanje', 'Ostalo'];
+
+function Row({ icon, label, children }: { icon: IconName; label?: string; children: React.ReactNode }) {
+  return (
+    <div className={styles.row}>
+      <Icon name={icon} size={24} className={styles.rowIcon} />
+      <div className={styles.rowBody}>
+        {label && <dt className={styles.rowLabel}>{label}</dt>}
+        <dd className={styles.rowValue}>{children}</dd>
+      </div>
+    </div>
+  );
+}
 
 export default function ContactPage() {
-  const { phone, email, address, workingHours } = agency.contact;
-  const missing = [!phone && 'telefon', !email && 'e-mail adresa', !address && 'adresa'].filter(Boolean);
-  const image = siteImages.editorialFacade;
+  const { phones, email, address, workingHours } = agency.contact;
 
   return (
-    <div className={`container ${styles.page}`}>
+    <>
       <header className={styles.header}>
-        <h1 className={styles.title}>Kontakt</h1>
-        <p className={styles.intro}>
-          Pišite nam u vezi sa kupovinom ili zakupom stana, kao i ako želite da prodate ili izdate svoju nekretninu.
-        </p>
+        <div className={`container ${styles.headerInner}`}>
+          <p className={styles.eyebrow}>Aleksić Capital / Kontakt</p>
+          <h1 className={styles.title}>Razgovarajmo o vašim planovima.</h1>
+          <p className={styles.intro}>
+            Bilo da tražite novi dom ili želite da prodate svoju nekretninu, tu smo za vas.
+          </p>
+        </div>
       </header>
 
-      <div className={styles.grid}>
-        <section className={styles.formPanel} aria-labelledby="form-title">
-          <h2 id="form-title" className={styles.panelTitle}>
-            Pošaljite upit
-          </h2>
-          <InquiryForm topics={topics} />
-        </section>
-
+      <div className={styles.split}>
         <aside className={styles.details} aria-labelledby="details-title">
-          <h2 id="details-title" className={styles.panelTitle}>
-            Kontakt podaci
-          </h2>
-          <dl className={styles.list}>
-            {phone && (
-              <div>
-                <dt>Telefon</dt>
-                <dd>
-                  <a href={`tel:${phone.replace(/\s/g, '')}`}>{phone}</a>
-                </dd>
-              </div>
-            )}
-            {email && (
-              <div>
-                <dt>E-mail</dt>
-                <dd>
+          <div className={styles.detailsInner}>
+            <h2 id="details-title" className={styles.panelTitle}>
+              Budimo u kontaktu.
+            </h2>
+            <p className={styles.panelLead}>Naš tim vam je na raspolaganju za sva pitanja i konsultacije.</p>
+            <dl className={styles.list}>
+              {phones.length > 0 && (
+                <Row icon="phone" label="Pozovite nas">
+                  {phones.map((p) => (
+                    <a key={p} href={`tel:${p.replace(/\s/g, '')}`} className={styles.block}>
+                      {p}
+                    </a>
+                  ))}
+                </Row>
+              )}
+              {email && (
+                <Row icon="mail" label="Pišite nam">
                   <a href={`mailto:${email}`}>{email}</a>
-                </dd>
-              </div>
-            )}
-            {address && (
-              <div>
-                <dt>Adresa</dt>
-                <dd>{address}</dd>
-              </div>
-            )}
-            {workingHours && (
-              <div>
-                <dt>Radno vrijeme</dt>
-                <dd>{workingHours}</dd>
-              </div>
-            )}
-            {agency.social.map((s) => (
-              <div key={s.href}>
-                <dt>{s.label}</dt>
-                <dd>
-                  <a href={s.href} target="_blank" rel="noopener noreferrer" className={styles.social}>
-                    <Icon name="instagram" size={18} />
+                </Row>
+              )}
+              {address && (
+                <Row icon="map-pin" label="Posjetite nas">
+                  {address}
+                </Row>
+              )}
+              {workingHours && (
+                <Row icon="clock" label="Radno vrijeme">
+                  {workingHours}
+                </Row>
+              )}
+              {agency.social.map((s) => (
+                <Row key={s.href} icon="instagram">
+                  <a href={s.href} target="_blank" rel="noopener noreferrer">
                     {s.handle}
                     <span className="visually-hidden"> (otvara se u novom prozoru)</span>
                   </a>
-                </dd>
-              </div>
-            ))}
-          </dl>
-          {missing.length > 0 && (
-            <p className={styles.pending}>
-              Zvanični kontakt podaci agencije ({missing.join(', ')}) biće objavljeni nakon potvrde.
-            </p>
-          )}
-          <figure className={styles.figure}>
-            <div className={styles.media}>
-              <Image
-                src={image.src}
-                alt={image.alt}
-                fill
-                sizes="(min-width: 1024px) 34vw, 92vw"
-                quality={75}
-                className={styles.image}
-              />
-            </div>
-            <figcaption className={styles.caption}>Ilustrativna fotografija</figcaption>
-          </figure>
+                </Row>
+              ))}
+            </dl>
+          </div>
         </aside>
+
+        <section id="upit" className={styles.formPanel} aria-labelledby="form-title">
+          <div className={styles.formInner}>
+            <h2 id="form-title" className={styles.formTitle}>
+              Kako vam možemo pomoći?
+            </h2>
+            <InquiryForm topics={topics} variant="editorial" />
+          </div>
+        </section>
       </div>
-    </div>
+    </>
   );
 }

@@ -1,9 +1,9 @@
-import type { Fact } from '@/lib/properties/facts';
+import type { Fact, FactGroup } from '@/lib/properties/facts';
 import styles from './KeyFacts.module.css';
 
 export function KeyFacts({ facts }: { facts: Fact[] }) {
   return (
-    <dl className={styles.facts} style={{ '--fact-count': facts.length } as React.CSSProperties}>
+    <dl className={styles.facts}>
       {facts.map((fact) => (
         <div key={fact.label} className={styles.fact}>
           <dt className={styles.label}>{fact.label}</dt>
@@ -14,15 +14,23 @@ export function KeyFacts({ facts }: { facts: Fact[] }) {
   );
 }
 
-export function DetailedFacts({ facts }: { facts: Fact[] }) {
+/** "Detaljne karakteristike": labelled groups of label/value rows. */
+export function FactGroups({ groups }: { groups: FactGroup[] }) {
   return (
-    <dl className={styles.list}>
-      {facts.map((fact) => (
-        <div key={fact.label} className={styles.row}>
-          <dt>{fact.label}</dt>
-          <dd className="tabular">{fact.value}</dd>
-        </div>
+    <div className={styles.groups}>
+      {groups.map((group) => (
+        <section key={group.title} className={styles.group} aria-label={group.title}>
+          <h3 className={styles.groupTitle}>{group.title}</h3>
+          <dl className={styles.list}>
+            {group.facts.map((fact) => (
+              <div key={fact.label} className={styles.row}>
+                <dt>{fact.label}</dt>
+                <dd className="tabular">{fact.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
       ))}
-    </dl>
+    </div>
   );
 }

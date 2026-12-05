@@ -26,7 +26,7 @@ Lighthouse/performance audit, cross-browser (only Chromium).
 
 ## 2. Outstanding client information and assets
 
-- [ ] Official logo (SVG preferred) — currently a text wordmark
+- [x] Official logo — client PNG integrated as a recolourable mask (`npm run images:logo`); an SVG original would still be preferable
 - [ ] Official agency description, way of working, areas covered
 - [ ] Owners: names, roles, biographies, portrait photos (and consent to publish)
 - [ ] Contact: phone, e-mail, WhatsApp/Viber numbers, office address, working hours
@@ -96,3 +96,73 @@ inquiry delivery appear automatically.
   adjust to the agency's actual coverage.
 - Demo prices are plausible illustrative values, not market data.
 - Rentals are treated as long-term (monthly) leases.
+
+## 7. Homepage hero + header redesign (December 2026) — awaiting approval
+
+Work now proceeds section by section; this section is implemented but **not yet approved**. The design
+system document has intentionally not been updated yet.
+
+- Reference: baruhteam.com (fullscreen hero, minimalist transparent header that turns solid on scroll).
+- Hero (`src/components/home/Hero.tsx`): one full-viewport photograph (`100svh`), no text; a visually hidden h1.
+  `<picture>` art direction: portrait viewports → vertical photo, landscape → horizontal photo; only one file downloads.
+- Photos: client originals in `docs/assets/raw/` (unmodified); `npm run images:hero` builds AVIF/WebP widths into
+  `public/images/hero/` and `src/data/images/hero-manifest.json`.
+- **Switch pair:** `activeHeroVariant` in `src/config/hero.ts` (1–4; pair 4 added from horizontal4/vertical4); focal points per photo in the same file.
+- Header (`src/components/layout/SiteHeader.tsx`): wordmark, "Kontakt" outlined action, bare hamburger (menu dialog
+  holds all pages + Sačuvano). Homepage: fixed, transparent/white → white/graphite after 8px scroll (300ms).
+  Other pages: always white, sticky. `--header-height` is now 72px / 88px.
+- Homepage search strip unchanged except it no longer overlaps the hero.
+- Screenshots: `docs/screenshots/hero-nav/`.
+- Open points: white-on-sky contrast on desktop (logo ≈2:1, contact/menu ≈3:1); vertical photos are only 940px wide.
+
+## 8. Homepage, catalog and detail refinement (December 2026) — awaiting approval
+
+Implemented but **not yet approved**; `docs/design-system.md` intentionally not updated. Screenshots:
+`docs/screenshots/refinement/`.
+
+- **Header** (`SiteHeader`): always `position: fixed`; `data-state` transparent/solid, `data-size` full/compact
+  after 8px scroll (72→56px mobile, 88→68px desktop; logo and contact action shrink, 300ms, no borders/shadows).
+  Non-hero pages render a spacer of the full bar height. Token `--header-height-compact`.
+- **Hero** (`Hero.tsx`): photo + search fill exactly one screen (100svh): the photo starts at the top, the search
+  panel overlaps its lower edge and ends 24px above the bottom of the screen. Copy revised by the client:
+  h1 "ALEKSIĆ CAPITAL" (tracked serif capitals), "REAL ESTATE MONTENEGRO" below it in small tracked capitals,
+  then "Nekretnine koje imaju vrijednost. Vaša vizija. Naš prostor." (serif, one line from 768px, two on phones).
+  The sentence "Profesionalnost, povjerenje i posvećenost na svakom koraku." was removed at the client's request.
+  The text group's centre sits at ~38% of the screen height.
+- **Homepage search** (`SearchStrip.tsx`, Taluma reference): Sve | Izdavanje | Prodaja, Grad, Naselje (from data,
+  depends on city), Tip (kinds present in data), Cijena do, Pretraži (live count). Single row ≥1024px, 2×2 grid below.
+  With "Sve", price options are grouped by offer type and choosing one switches to that type.
+  Submits to `/nekretnine` (no-JS GET redirect via `transakcija`), with JS directly to the catalog URL.
+- **Catalog**: new `/nekretnine` lists all listings (`CatalogScope = 'sale' | 'rent' | 'all'`); price filters are
+  ignored in `all`. New URL params: `naselje`, `tip`, `spratOd`, `spratDo`, `kupatila` (`src/lib/properties/filters.ts`).
+  Filter options from `buildFacets` (`src/lib/properties/facets.ts`). `FilterBar`: one row + expandable
+  "Više filtera" (desktop), "Filteri" sheet with live count (mobile); removable filter tags (`ActiveFilters`).
+- **PropertyCard** (Nova Lux reference): white bordered card, 4:3 photo with offer-type label, title, location,
+  area/structure/bathrooms, copper price (+ €/m² for sales), action row. Contact actions come from
+  `listingContactActions` (`src/lib/contact`) — only configured channels; until then "Pošalji upit" + "Detalji".
+- **Detail page**: back/share/save → large gallery (arrows, swipe, thumbnails, location + counter, lightbox) →
+  offer tag, title, location, price, €/m², reference → key-facts strip → O nekretnini, Pogodnosti,
+  Detaljne karakteristike (groups from `detailedFactGroups`, empty groups hidden) beside the sticky
+  "Zakažite razgledanje" panel → similar listings.
+- Not added (out of scope or unsupported by data): listing-code search, map, mortgage calculator, agent identity,
+  promotional badges. Inquiry delivery still not implemented (form says so).
+
+## 9. Colour palette refinement (December 2026) — awaiting approval
+
+"Contemporary Mediterranean Luxury" palette applied through the existing tokens in `src/styles/globals.css`
+(documented in `docs/design-system.md` §2). Gold (#A88D60) is used as a fill with graphite text; dark bronze
+(#806747) for accent text, hovers, selected states and focus. Limestone sections override `--color-accent-strong`
+with `--color-accent-on-secondary` for AA contrast. Select chevrons use the shared `--icon-select-chevron` token.
+No layout, typography or component changes. Screenshots: `docs/screenshots/palette/`.
+- Hero photo: very gentle one-time zoom-in when the page opens (scale 1 → 1.05 over 20s, then holds; transform only,
+  clipped by the photo frame). Disabled with `prefers-reduced-motion`. (`Hero.module.css`, `@keyframes hero-zoom`)
+
+## 10. Homepage additions (December 2026) — awaiting approval
+
+- Transaction selector ("champagne frame", `src/components/ui/segmented.module.css`): 1px champagne border and
+  separators, active segment champagne with graphite text, inactive white. Used by the homepage search and catalog.
+- `OwnersSection` (replaces `OwnerCta` on the homepage; `OwnerCta` still used on /o-nama): charcoal band, photo
+  `horizontal3` (client photo, not used in the hero) left, copy + "Oglasite svoju nekretninu" → `/kontakt#upit`.
+- `ContactSection`: rows (Kancelarija, Radno vrijeme, Telefon, E-mail, Kompanija), social icons and WhatsApp /
+  Viber / map buttons render only from `src/config/agency.ts`. The OpenStreetMap embed (muted with a CSS filter,
+  attribution included) appears only when `agency.contact.coordinates` is set — currently null.

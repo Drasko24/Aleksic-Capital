@@ -1,114 +1,141 @@
-.page {
+.header {
   padding-top: clamp(var(--space-6), 4vw, var(--space-9));
-  padding-bottom: var(--section-space);
+  padding-bottom: clamp(var(--space-6), 4vw, var(--space-8));
+  background: var(--color-surface-secondary);
 }
 
-.header {
+.headerInner {
   display: grid;
   gap: var(--space-3);
-  margin-bottom: var(--space-8);
+}
+
+.eyebrow {
+  font-size: var(--text-meta);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-muted-on-secondary);
 }
 
 .title {
-  font-size: clamp(2.5rem, 1.8rem + 2.6vw, 4.25rem);
-  line-height: 1.05;
+  font-size: clamp(2rem, 1.5rem + 2vw, 3.25rem);
+  line-height: 1.1;
 }
 
 .intro {
   max-width: 56ch;
-  color: var(--color-muted-foreground);
+  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  color: var(--color-muted-on-secondary);
 }
 
-.grid {
+.split {
   display: grid;
-  gap: var(--space-9);
-}
-
-.formPanel {
-  align-self: start;
-  container-type: inline-size;
-  display: grid;
-  gap: var(--space-5);
-  align-content: start;
-  padding: var(--space-5);
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
-}
-
-.panelTitle {
-  font-size: var(--text-subheading);
 }
 
 .details {
+  background: var(--color-dark-surface);
+  color: var(--color-on-dark);
+  --color-focus-ring: var(--color-focus-ring-on-dark);
+}
+
+:global(:root[data-theme='night']) .header,
+:global(:root[data-theme='night']) .formPanel {
+  background: #182939;
+}
+
+:global(:root[data-theme='night']) .details {
+  /* Night combination chosen by the client: steel-blue left half, deep navy header and form. */
+  background: #39566f;
+  --color-muted-on-dark: #d3dce5;
+  --color-accent-on-dark: #d9c3a0;
+}
+
+.detailsInner,
+.formInner {
   display: grid;
   gap: var(--space-5);
   align-content: start;
+  padding: var(--space-7) var(--gutter);
+}
+
+.panelTitle,
+.formTitle {
+  font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+  line-height: 1.15;
+}
+
+.panelLead {
+  color: var(--color-muted-on-dark);
 }
 
 .list {
-  border-top: 1px solid var(--color-border);
+  display: grid;
+  gap: var(--space-5);
+  margin: 0;
 }
 
-.list > div {
+.row {
+  display: flex;
+  gap: var(--space-4);
+  align-items: flex-start;
+}
+
+.rowIcon {
+  flex-shrink: 0;
+  margin-top: 0.125rem;
+  color: var(--color-accent-on-dark);
+}
+
+.rowBody {
   display: grid;
   gap: var(--space-1);
-  padding-block: var(--space-4);
-  border-bottom: 1px solid var(--color-border);
+  min-width: 0;
 }
 
-.list dt {
-  font-size: var(--text-meta);
-  color: var(--color-muted-foreground);
+.rowLabel {
+  color: var(--color-muted-on-dark);
 }
 
-.list dd {
-  margin: 0;
-  font-weight: 600;
-}
-
-.social {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 2.75rem;
-}
-
-.pending {
-  font-size: var(--text-meta);
-  color: var(--color-muted-foreground);
-}
-
-.figure {
+.rowValue {
   display: grid;
-  gap: var(--space-2);
-  margin-top: var(--space-3);
+  gap: var(--space-1);
+  margin: 0;
+  font-size: 1.1875rem;
+  overflow-wrap: anywhere;
 }
 
-.media {
-  position: relative;
-  aspect-ratio: 3 / 2;
-  overflow: hidden;
+.rowValue a {
+  display: inline-block;
+  min-height: 1.75rem;
+  text-decoration: none;
 }
 
-.image {
-  object-fit: cover;
-  object-position: 50% 35%;
+.rowValue a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
 }
 
-.caption {
-  font-size: 0.75rem;
-  color: var(--color-muted-foreground);
+.formPanel {
+  container-type: inline-size;
+  background: var(--color-surface);
 }
 
 @media (min-width: 1024px) {
-  .grid {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
-    gap: var(--space-11);
+  .split {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .formPanel {
-    padding: var(--space-7);
+  .detailsInner,
+  .formInner {
+    padding: var(--space-9) var(--space-9);
   }
-  .media {
-    aspect-ratio: 1 / 1;
+  /* Outer edges align with the page container; the inner edge keeps a fixed gutter. */
+  .detailsInner {
+    max-width: calc(var(--content-max) / 2 + var(--space-9));
+    margin-left: auto;
+    padding-left: var(--gutter);
+  }
+  .formInner {
+    max-width: calc(var(--content-max) / 2 + var(--space-9));
+    padding-right: var(--gutter);
   }
 }

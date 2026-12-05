@@ -922,49 +922,5 @@
     "description": "a tree growing out of a building",
     "width": 2400,
     "height": 4102
-  },
-  "concepts/living-morning-light.webp": {
-    "unsplashId": "AgK_XAqSbfk",
-    "source": "https://unsplash.com/photos/a-living-room-with-a-large-window-AgK_XAqSbfk",
-    "author": "Danilo Rios",
-    "authorProfile": "https://unsplash.com/@danrop",
-    "license": "Unsplash License (https://unsplash.com/license)",
-    "location": null,
-    "description": "a living room with a large window",
-    "width": 2400,
-    "height": 1600
-  },
-  "concepts/balcony-coast.webp": {
-    "unsplashId": "N1DlQkl2V2c",
-    "source": "https://unsplash.com/photos/balcony-overlooking-the-sea-and-coastal-town-N1DlQkl2V2c",
-    "author": "Gábor Szűts",
-    "authorProfile": "https://unsplash.com/@szutsi",
-    "license": "Unsplash License (https://unsplash.com/license)",
-    "location": null,
-    "description": "Balcony overlooking the sea and coastal town",
-    "width": 1600,
-    "height": 1067
-  },
-  "concepts/dining-sea-panorama.webp": {
-    "unsplashId": "W3MckxPY6Mo",
-    "source": "https://unsplash.com/photos/contemporary-dining-area-overlooking-the-beach-and-ocean-W3MckxPY6Mo",
-    "author": "Caroline Badran",
-    "authorProfile": "https://unsplash.com/@___atmos",
-    "license": "Unsplash License (https://unsplash.com/license)",
-    "location": null,
-    "description": "Contemporary dining area overlooking the beach and ocean",
-    "width": 2880,
-    "height": 1920
-  },
-  "concepts/living-calm-urban.webp": {
-    "unsplashId": "VZ2z8ozzy10",
-    "source": "https://unsplash.com/photos/a-living-room-with-a-large-green-couch-VZ2z8ozzy10",
-    "author": "Prydumano Design",
-    "authorProfile": "https://unsplash.com/@prydumanodesign",
-    "license": "Unsplash License (https://unsplash.com/license)",
-    "location": "Europe",
-    "description": "A living room with a large green couch",
-    "width": 2400,
-    "height": 1500
   }
 }

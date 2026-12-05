@@ -1,4 +1,5 @@
 .notice {
+  --color-accent-strong: var(--color-accent-on-secondary);
   display: flex;
   gap: var(--space-3);
   align-items: flex-start;

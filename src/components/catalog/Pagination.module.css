@@ -47,8 +47,8 @@
 }
 
 .page[aria-current='page'] {
-  background: var(--color-foreground);
-  color: var(--color-on-dark);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
 }
 
 @media (max-width: 479px) {

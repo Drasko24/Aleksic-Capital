@@ -11,29 +11,67 @@ import styles from './Gallery.module.css';
 interface GalleryProps {
   images: PropertyImage[];
   title: string;
+  /** Location shown over the photograph, e.g. "Seljanovo, Tivat". */
+  place?: string;
 }
-
-const DESKTOP_VISIBLE = 5;
 
 /**
  * Property gallery.
- * - Desktop: large main image + up to four supporting images; "view all" opens the lightbox.
- * - Mobile: native swipe (scroll-snap) track with a live photo counter.
- * - Lightbox: modal <dialog>, swipe + arrow keys + buttons, focus returns to the trigger.
+ * - One large photograph: native swipe (scroll-snap) on touch, arrow buttons and
+ *   ←/→ keys on desktop; location and counter over its lower edge.
+ * - Thumbnail strip below selects a photograph.
+ * - Clicking the photograph or "Sve fotografije" opens the lightbox: modal <dialog>,
+ *   swipe + arrow keys + buttons, focus returns to the trigger.
  */
-export function Gallery({ images, title }: GalleryProps) {
+export function Gallery({ images, title, place }: GalleryProps) {
   const trackRef = useRef<HTMLUListElement>(null);
+  const thumbsRef = useRef<HTMLUListElement>(null);
   const [slide, setSlide] = useState(0);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
   const count = images.length;
   const illustrative = images.some((img) => img.illustrative);
 
+  // Target of a programmatic (smooth) scroll: intermediate scroll positions are ignored until
+  // it is reached, so the counter and the selected thumbnail never flicker back.
+  const targetRef = useRef<number | null>(null);
+  const settleTimer = useRef<number | undefined>(undefined);
+
   const onTrackScroll = useCallback(() => {
     const track = trackRef.current;
     if (!track || track.clientWidth === 0) return;
+    if (targetRef.current !== null) {
+      if (Math.abs(track.scrollLeft - targetRef.current * track.clientWidth) < 2) targetRef.current = null;
+      return;
+    }
     setSlide(Math.round(track.scrollLeft / track.clientWidth));
   }, []);
+
+  const goTo = useCallback(
+    (index: number) => {
+      const track = trackRef.current;
+      if (!track || count === 0) return;
+      const next = (index + count) % count;
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      targetRef.current = next;
+      window.clearTimeout(settleTimer.current);
+      settleTimer.current = window.setTimeout(() => (targetRef.current = null), 1200);
+      track.scrollTo({ left: next * track.clientWidth, behavior: reduce ? 'instant' : 'smooth' });
+      setSlide(next);
+    },
+    [count],
+  );
+
+  // Keep the active thumbnail visible inside its strip (without scrolling the page).
+  useEffect(() => {
+    const strip = thumbsRef.current;
+    const thumb = strip?.children[slide] as HTMLElement | undefined;
+    if (!strip || !thumb) return;
+    const left = thumb.offsetLeft - strip.offsetLeft;
+    if (left < strip.scrollLeft || left + thumb.offsetWidth > strip.scrollLeft + strip.clientWidth) {
+      strip.scrollTo({ left: left - strip.clientWidth / 2 + thumb.offsetWidth / 2 });
+    }
+  }, [slide]);
 
   const open = (index: number, trigger: HTMLElement) => {
     triggerRef.current = trigger;
@@ -45,41 +83,94 @@ export function Gallery({ images, title }: GalleryProps) {
   }
 
   return (
-    <div className={styles.gallery} data-count={Math.min(count, DESKTOP_VISIBLE)}>
-      <ul ref={trackRef} role="list" className={styles.track} onScroll={onTrackScroll}>
-        {images.map((image, index) => (
-          <li key={image.src} className={styles.item} data-hidden-desktop={index >= DESKTOP_VISIBLE || undefined}>
-            <button
-              type="button"
-              className={styles.open}
-              onClick={(e) => open(index, e.currentTarget)}
-              aria-label={`Otvori fotografiju ${index + 1} od ${count}: ${image.alt}`}
-            >
-              <Image
-                src={image.src}
-                alt={image.alt}
-                fill
-                priority={index === 0}
-                quality={index === 0 ? 80 : 75}
-                sizes={index === 0 ? '(min-width: 900px) 50vw, 100vw' : '(min-width: 900px) 25vw, 100vw'}
-                className={styles.image}
-              />
+    <div className={styles.gallery}>
+      <div
+        className={styles.stage}
+        role="group"
+        aria-roledescription="galerija"
+        aria-label={`Galerija: ${title}`}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            goTo(slide + 1);
+          } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            goTo(slide - 1);
+          }
+        }}
+      >
+        <ul ref={trackRef} role="list" className={styles.track} onScroll={onTrackScroll}>
+          {images.map((image, index) => (
+            <li key={image.src} className={styles.item} aria-hidden={index !== slide || undefined}>
+              <button
+                type="button"
+                className={styles.open}
+                tabIndex={index === slide ? 0 : -1}
+                onClick={(e) => open(index, e.currentTarget)}
+                aria-label={`Uvećaj fotografiju ${index + 1} od ${count}: ${image.alt}`}
+              >
+                <Image
+                  src={image.src}
+                  alt={image.alt}
+                  fill
+                  priority={index === 0}
+                  quality={80}
+                  sizes="(min-width: 1280px) 1200px, 100vw"
+                  className={styles.image}
+                />
+              </button>
+            </li>
+          ))}
+        </ul>
+
+        {illustrative && <p className={styles.illustrative}>{messages.property.illustrativePhotos}</p>}
+
+        {count > 1 && (
+          <>
+            <button type="button" className={`${styles.stageNav} ${styles.stagePrev}`} onClick={() => goTo(slide - 1)}>
+              <Icon name="chevron-left" size={22} />
+              <span className="visually-hidden">Prethodna fotografija</span>
             </button>
-          </li>
-        ))}
-      </ul>
+            <button type="button" className={`${styles.stageNav} ${styles.stageNext}`} onClick={() => goTo(slide + 1)}>
+              <Icon name="chevron-right" size={22} />
+              <span className="visually-hidden">Sljedeća fotografija</span>
+            </button>
+          </>
+        )}
 
-      <p className={`${styles.counter} tabular`} aria-hidden="true">
-        {slide + 1} / {count}
-      </p>
-      {illustrative && <p className={styles.illustrative}>{messages.property.illustrativePhotos}</p>}
+        <div className={styles.caption}>
+          <p className={styles.place}>
+            {place && <span className={styles.placeText}>{place} ·</span>}
+            <span className={`${styles.counter} tabular`} aria-live="polite">
+              {slide + 1} / {count}
+            </span>
+          </p>
+          <button type="button" className={styles.viewAll} onClick={(e) => open(slide, e.currentTarget)}>
+            <Icon name="expand" size={16} />
+            <span>
+              Sve fotografije <span className="tabular">({count})</span>
+            </span>
+          </button>
+        </div>
+      </div>
 
-      <button type="button" className={styles.viewAll} onClick={(e) => open(0, e.currentTarget)}>
-        <Icon name="grid" size={18} />
-        <span>
-          Sve fotografije <span className="tabular">({count})</span>
-        </span>
-      </button>
+      {count > 1 && (
+        <ul ref={thumbsRef} role="list" className={styles.thumbs} aria-label="Izbor fotografije">
+          {images.map((image, index) => (
+            <li key={image.src}>
+              <button
+                type="button"
+                className={styles.thumb}
+                aria-current={index === slide}
+                aria-label={`Prikaži fotografiju ${index + 1} od ${count}`}
+                onClick={() => goTo(index)}
+              >
+                <Image src={image.src} alt="" fill sizes="112px" quality={60} className={styles.image} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
 
       <Lightbox
         images={images}

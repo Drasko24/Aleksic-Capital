@@ -1,0 +1,928 @@
+{
+  "horizontal1": {
+    "source": "docs/assets/raw/horizontal1.jpg",
+    "sourceBytes": 4559265,
+    "width": 6464,
+    "height": 3008,
+    "color": "#889daf",
+    "widths": [
+      1280,
+      1920,
+      2560,
+      3200,
+      3840,
+      4800
+    ],
+    "files": [
+      {
+        "file": "images/hero/horizontal1-1280.avif",
+        "width": 1280,
+        "height": 596,
+        "bytes": 54439
+      },
+      {
+        "file": "images/hero/horizontal1-1280.webp",
+        "width": 1280,
+        "height": 596,
+        "bytes": 89578
+      },
+      {
+        "file": "images/hero/horizontal1-1920.avif",
+        "width": 1920,
+        "height": 893,
+        "bytes": 111611
+      },
+      {
+        "file": "images/hero/horizontal1-1920.webp",
+        "width": 1920,
+        "height": 893,
+        "bytes": 186224
+      },
+      {
+        "file": "images/hero/horizontal1-2560.avif",
+        "width": 2560,
+        "height": 1191,
+        "bytes": 186342
+      },
+      {
+        "file": "images/hero/horizontal1-2560.webp",
+        "width": 2560,
+        "height": 1191,
+        "bytes": 311832
+      },
+      {
+        "file": "images/hero/horizontal1-3200.avif",
+        "width": 3200,
+        "height": 1489,
+        "bytes": 277883
+      },
+      {
+        "file": "images/hero/horizontal1-3200.webp",
+        "width": 3200,
+        "height": 1489,
+        "bytes": 455374
+      },
+      {
+        "file": "images/hero/horizontal1-3840.avif",
+        "width": 3840,
+        "height": 1787,
+        "bytes": 378641
+      },
+      {
+        "file": "images/hero/horizontal1-3840.webp",
+        "width": 3840,
+        "height": 1787,
+        "bytes": 625936
+      },
+      {
+        "file": "images/hero/horizontal1-4800.avif",
+        "width": 4800,
+        "height": 2234,
+        "bytes": 557337
+      },
+      {
+        "file": "images/hero/horizontal1-4800.webp",
+        "width": 4800,
+        "height": 2234,
+        "bytes": 900496
+      }
+    ]
+  },
+  "horizontal2": {
+    "source": "docs/assets/raw/horizontal2.jpg",
+    "sourceBytes": 4922432,
+    "width": 6912,
+    "height": 2752,
+    "color": "#969191",
+    "widths": [
+      1280,
+      1920,
+      2560,
+      3200,
+      3840,
+      4800
+    ],
+    "files": [
+      {
+        "file": "images/hero/horizontal2-1280.avif",
+        "width": 1280,
+        "height": 510,
+        "bytes": 60373
+      },
+      {
+        "file": "images/hero/horizontal2-1280.webp",
+        "width": 1280,
+        "height": 510,
+        "bytes": 97946
+      },
+      {
+        "file": "images/hero/horizontal2-1920.avif",
+        "width": 1920,
+        "height": 764,
+        "bytes": 130019
+      },
+      {
+        "file": "images/hero/horizontal2-1920.webp",
+        "width": 1920,
+        "height": 764,
+        "bytes": 208150
+      },
+      {
+        "file": "images/hero/horizontal2-2560.avif",
+        "width": 2560,
+        "height": 1019,
+        "bytes": 221651
+      },
+      {
+        "file": "images/hero/horizontal2-2560.webp",
+        "width": 2560,
+        "height": 1019,
+        "bytes": 355212
+      },
+      {
+        "file": "images/hero/horizontal2-3200.avif",
+        "width": 3200,
+        "height": 1274,
+        "bytes": 328535
+      },
+      {
+        "file": "images/hero/horizontal2-3200.webp",
+        "width": 3200,
+        "height": 1274,
+        "bytes": 524102
+      },
+      {
+        "file": "images/hero/horizontal2-3840.avif",
+        "width": 3840,
+        "height": 1529,
+        "bytes": 452142
+      },
+      {
+        "file": "images/hero/horizontal2-3840.webp",
+        "width": 3840,
+        "height": 1529,
+        "bytes": 693766
+      },
+      {
+        "file": "images/hero/horizontal2-4800.avif",
+        "width": 4800,
+        "height": 1911,
+        "bytes": 660548
+      },
+      {
+        "file": "images/hero/horizontal2-4800.webp",
+        "width": 4800,
+        "height": 1911,
+        "bytes": 1007196
+      }
+    ]
+  },
+  "horizontal3": {
+    "source": "docs/assets/raw/horizontal3.jpeg",
+    "sourceBytes": 10916233,
+    "width": 5376,
+    "height": 3072,
+    "color": "#757766",
+    "widths": [
+      1280,
+      1920,
+      2560,
+      3200,
+      3840,
+      4800
+    ],
+    "files": [
+      {
+        "file": "images/hero/horizontal3-1280.avif",
+        "width": 1280,
+        "height": 731,
+        "bytes": 165609
+      },
+      {
+        "file": "images/hero/horizontal3-1280.webp",
+        "width": 1280,
+        "height": 731,
+        "bytes": 263306
+      },
+      {
+        "file": "images/hero/horizontal3-1920.avif",
+        "width": 1920,
+        "height": 1097,
+        "bytes": 340510
+      },
+      {
+        "file": "images/hero/horizontal3-1920.webp",
+        "width": 1920,
+        "height": 1097,
+        "bytes": 540990
+      },
+      {
+        "file": "images/hero/horizontal3-2560.avif",
+        "width": 2560,
+        "height": 1463,
+        "bytes": 552097
+      },
+      {
+        "file": "images/hero/horizontal3-2560.webp",
+        "width": 2560,
+        "height": 1463,
+        "bytes": 883706
+      },
+      {
+        "file": "images/hero/horizontal3-3200.avif",
+        "width": 3200,
+        "height": 1829,
+        "bytes": 810031
+      },
+      {
+        "file": "images/hero/horizontal3-3200.webp",
+        "width": 3200,
+        "height": 1829,
+        "bytes": 1299306
+      },
+      {
+        "file": "images/hero/horizontal3-3840.avif",
+        "width": 3840,
+        "height": 2194,
+        "bytes": 1074579
+      },
+      {
+        "file": "images/hero/horizontal3-3840.webp",
+        "width": 3840,
+        "height": 2194,
+        "bytes": 1781710
+      },
+      {
+        "file": "images/hero/horizontal3-4800.avif",
+        "width": 4800,
+        "height": 2743,
+        "bytes": 1556023
+      },
+      {
+        "file": "images/hero/horizontal3-4800.webp",
+        "width": 4800,
+        "height": 2743,
+        "bytes": 2552154
+      }
+    ]
+  },
+  "horizontal4": {
+    "source": "docs/assets/raw/horizontal4.jpeg",
+    "sourceBytes": 9605207,
+    "width": 5952,
+    "height": 3264,
+    "color": "#837574",
+    "widths": [
+      1280,
+      1920,
+      2560,
+      3200,
+      3840,
+      4800
+    ],
+    "files": [
+      {
+        "file": "images/hero/horizontal4-1280.avif",
+        "width": 1280,
+        "height": 702,
+        "bytes": 47473
+      },
+      {
+        "file": "images/hero/horizontal4-1280.webp",
+        "width": 1280,
+        "height": 702,
+        "bytes": 70806
+      },
+      {
+        "file": "images/hero/horizontal4-1920.avif",
+        "width": 1920,
+        "height": 1053,
+        "bytes": 83104
+      },
+      {
+        "file": "images/hero/horizontal4-1920.webp",
+        "width": 1920,
+        "height": 1053,
+        "bytes": 121858
+      },
+      {
+        "file": "images/hero/horizontal4-2560.avif",
+        "width": 2560,
+        "height": 1404,
+        "bytes": 126472
+      },
+      {
+        "file": "images/hero/horizontal4-2560.webp",
+        "width": 2560,
+        "height": 1404,
+        "bytes": 180036
+      },
+      {
+        "file": "images/hero/horizontal4-3200.avif",
+        "width": 3200,
+        "height": 1755,
+        "bytes": 173072
+      },
+      {
+        "file": "images/hero/horizontal4-3200.webp",
+        "width": 3200,
+        "height": 1755,
+        "bytes": 247174
+      },
+      {
+        "file": "images/hero/horizontal4-3840.avif",
+        "width": 3840,
+        "height": 2106,
+        "bytes": 222044
+      },
+      {
+        "file": "images/hero/horizontal4-3840.webp",
+        "width": 3840,
+        "height": 2106,
+        "bytes": 320870
+      },
+      {
+        "file": "images/hero/horizontal4-4800.avif",
+        "width": 4800,
+        "height": 2632,
+        "bytes": 305058
+      },
+      {
+        "file": "images/hero/horizontal4-4800.webp",
+        "width": 4800,
+        "height": 2632,
+        "bytes": 440942
+      }
+    ]
+  },
+  "vertical1": {
+    "source": "docs/assets/raw/vertical1.png",
+    "sourceBytes": 2263193,
+    "width": 940,
+    "height": 1672,
+    "color": "#6c95af",
+    "widths": [
+      640,
+      940
+    ],
+    "files": [
+      {
+        "file": "images/hero/vertical1-640.avif",
+        "width": 640,
+        "height": 1138,
+        "bytes": 70770
+      },
+      {
+        "file": "images/hero/vertical1-640.webp",
+        "width": 640,
+        "height": 1138,
+        "bytes": 120334
+      },
+      {
+        "file": "images/hero/vertical1-940.avif",
+        "width": 940,
+        "height": 1672,
+        "bytes": 123476
+      },
+      {
+        "file": "images/hero/vertical1-940.webp",
+        "width": 940,
+        "height": 1672,
+        "bytes": 213064
+      }
+    ]
+  },
+  "vertical2": {
+    "source": "docs/assets/raw/vertical2.png",
+    "sourceBytes": 2408994,
+    "width": 940,
+    "height": 1672,
+    "color": "#828897",
+    "widths": [
+      640,
+      940
+    ],
+    "files": [
+      {
+        "file": "images/hero/vertical2-640.avif",
+        "width": 640,
+        "height": 1138,
+        "bytes": 79200
+      },
+      {
+        "file": "images/hero/vertical2-640.webp",
+        "width": 640,
+        "height": 1138,
+        "bytes": 134686
+      },
+      {
+        "file": "images/hero/vertical2-940.avif",
+        "width": 940,
+        "height": 1672,
+        "bytes": 141492
+      },
+      {
+        "file": "images/hero/vertical2-940.webp",
+        "width": 940,
+        "height": 1672,
+        "bytes": 241260
+      }
+    ]
+  },
+  "vertical3": {
+    "source": "docs/assets/raw/vertical3.png",
+    "sourceBytes": 2709012,
+    "width": 940,
+    "height": 1672,
+    "color": "#6c7669",
+    "widths": [
+      640,
+      940
+    ],
+    "files": [
+      {
+        "file": "images/hero/vertical3-640.avif",
+        "width": 640,
+        "height": 1138,
+        "bytes": 127325
+      },
+      {
+        "file": "images/hero/vertical3-640.webp",
+        "width": 640,
+        "height": 1138,
+        "bytes": 198508
+      },
+      {
+        "file": "images/hero/vertical3-940.avif",
+        "width": 940,
+        "height": 1672,
+        "bytes": 218607
+      },
+      {
+        "file": "images/hero/vertical3-940.webp",
+        "width": 940,
+        "height": 1672,
+        "bytes": 363968
+      }
+    ]
+  },
+  "vertical4": {
+    "source": "docs/assets/raw/vertical4.png",
+    "sourceBytes": 2216417,
+    "width": 935,
+    "height": 1478,
+    "color": "#846f74",
+    "widths": [
+      640,
+      935
+    ],
+    "files": [
+      {
+        "file": "images/hero/vertical4-640.avif",
+        "width": 640,
+        "height": 1012,
+        "bytes": 54926
+      },
+      {
+        "file": "images/hero/vertical4-640.webp",
+        "width": 640,
+        "height": 1012,
+        "bytes": 91306
+      },
+      {
+        "file": "images/hero/vertical4-935.avif",
+        "width": 935,
+        "height": 1478,
+        "bytes": 91991
+      },
+      {
+        "file": "images/hero/vertical4-935.webp",
+        "width": 935,
+        "height": 1478,
+        "bytes": 154678
+      }
+    ]
+  },
+  "night-vertical": {
+    "source": "docs/assets/raw/night-vertical.png",
+    "sourceBytes": 1984546,
+    "width": 1024,
+    "height": 1536,
+    "color": "#26323b",
+    "widths": [
+      640,
+      940,
+      1024
+    ],
+    "files": [
+      {
+        "file": "images/hero/night-vertical-640.avif",
+        "width": 640,
+        "height": 960,
+        "bytes": 41856
+      },
+      {
+        "file": "images/hero/night-vertical-640.webp",
+        "width": 640,
+        "height": 960,
+        "bytes": 66516
+      },
+      {
+        "file": "images/hero/night-vertical-940.avif",
+        "width": 940,
+        "height": 1410,
+        "bytes": 76455
+      },
+      {
+        "file": "images/hero/night-vertical-940.webp",
+        "width": 940,
+        "height": 1410,
+        "bytes": 120722
+      },
+      {
+        "file": "images/hero/night-vertical-1024.avif",
+        "width": 1024,
+        "height": 1536,
+        "bytes": 86837
+      },
+      {
+        "file": "images/hero/night-vertical-1024.webp",
+        "width": 1024,
+        "height": 1536,
+        "bytes": 140150
+      }
+    ]
+  },
+  "night1": {
+    "source": "docs/assets/raw/night1.png",
+    "sourceBytes": 1921817,
+    "width": 1694,
+    "height": 929,
+    "color": "#3e3b3a",
+    "widths": [
+      1280,
+      1694
+    ],
+    "files": [
+      {
+        "file": "images/hero/night1-1280.avif",
+        "width": 1280,
+        "height": 702,
+        "bytes": 60972
+      },
+      {
+        "file": "images/hero/night1-1280.webp",
+        "width": 1280,
+        "height": 702,
+        "bytes": 95716
+      },
+      {
+        "file": "images/hero/night1-1694.avif",
+        "width": 1694,
+        "height": 929,
+        "bytes": 90974
+      },
+      {
+        "file": "images/hero/night1-1694.webp",
+        "width": 1694,
+        "height": 929,
+        "bytes": 141646
+      }
+    ]
+  },
+  "day-horizontal": {
+    "source": "docs/assets/raw/day-horizontal.png",
+    "sourceBytes": 2008023,
+    "width": 1694,
+    "height": 929,
+    "color": "#917d78",
+    "widths": [
+      1280,
+      1694
+    ],
+    "files": [
+      {
+        "file": "images/hero/day-horizontal-1280.avif",
+        "width": 1280,
+        "height": 702,
+        "bytes": 73324
+      },
+      {
+        "file": "images/hero/day-horizontal-1280.webp",
+        "width": 1280,
+        "height": 702,
+        "bytes": 118618
+      },
+      {
+        "file": "images/hero/day-horizontal-1694.avif",
+        "width": 1694,
+        "height": 929,
+        "bytes": 109520
+      },
+      {
+        "file": "images/hero/day-horizontal-1694.webp",
+        "width": 1694,
+        "height": 929,
+        "bytes": 170452
+      }
+    ]
+  },
+  "day-vertical": {
+    "source": "docs/assets/raw/day-vertical.png",
+    "sourceBytes": 1931804,
+    "width": 1024,
+    "height": 1536,
+    "color": "#87848c",
+    "widths": [
+      640,
+      940,
+      1024
+    ],
+    "files": [
+      {
+        "file": "images/hero/day-vertical-640.avif",
+        "width": 640,
+        "height": 960,
+        "bytes": 39364
+      },
+      {
+        "file": "images/hero/day-vertical-640.webp",
+        "width": 640,
+        "height": 960,
+        "bytes": 63532
+      },
+      {
+        "file": "images/hero/day-vertical-940.avif",
+        "width": 940,
+        "height": 1410,
+        "bytes": 72098
+      },
+      {
+        "file": "images/hero/day-vertical-940.webp",
+        "width": 940,
+        "height": 1410,
+        "bytes": 114778
+      },
+      {
+        "file": "images/hero/day-vertical-1024.avif",
+        "width": 1024,
+        "height": 1536,
+        "bytes": 81904
+      },
+      {
+        "file": "images/hero/day-vertical-1024.webp",
+        "width": 1024,
+        "height": 1536,
+        "bytes": 130670
+      }
+    ]
+  },
+  "day-verical2": {
+    "source": "docs/assets/raw/day-verical2.png",
+    "sourceBytes": 2188640,
+    "width": 1024,
+    "height": 1536,
+    "color": "#85909f",
+    "widths": [
+      640,
+      940,
+      1024
+    ],
+    "files": [
+      {
+        "file": "images/hero/day-verical2-640.avif",
+        "width": 640,
+        "height": 960,
+        "bytes": 54877
+      },
+      {
+        "file": "images/hero/day-verical2-640.webp",
+        "width": 640,
+        "height": 960,
+        "bytes": 90126
+      },
+      {
+        "file": "images/hero/day-verical2-940.avif",
+        "width": 940,
+        "height": 1410,
+        "bytes": 102547
+      },
+      {
+        "file": "images/hero/day-verical2-940.webp",
+        "width": 940,
+        "height": 1410,
+        "bytes": 168536
+      },
+      {
+        "file": "images/hero/day-verical2-1024.avif",
+        "width": 1024,
+        "height": 1536,
+        "bytes": 117064
+      },
+      {
+        "file": "images/hero/day-verical2-1024.webp",
+        "width": 1024,
+        "height": 1536,
+        "bytes": 192712
+      }
+    ]
+  },
+  "night-vert": {
+    "source": "docs/assets/raw/night-vert.png",
+    "sourceBytes": 1922744,
+    "width": 1024,
+    "height": 1535,
+    "color": "#303c45",
+    "widths": [
+      640,
+      940,
+      1024
+    ],
+    "files": [
+      {
+        "file": "images/hero/night-vert-640.avif",
+        "width": 640,
+        "height": 959,
+        "bytes": 38335
+      },
+      {
+        "file": "images/hero/night-vert-640.webp",
+        "width": 640,
+        "height": 959,
+        "bytes": 62372
+      },
+      {
+        "file": "images/hero/night-vert-940.avif",
+        "width": 940,
+        "height": 1409,
+        "bytes": 70213
+      },
+      {
+        "file": "images/hero/night-vert-940.webp",
+        "width": 940,
+        "height": 1409,
+        "bytes": 112034
+      },
+      {
+        "file": "images/hero/night-vert-1024.avif",
+        "width": 1024,
+        "height": 1535,
+        "bytes": 79562
+      },
+      {
+        "file": "images/hero/night-vert-1024.webp",
+        "width": 1024,
+        "height": 1535,
+        "bytes": 127608
+      }
+    ]
+  },
+  "horizontal-night-final": {
+    "source": "docs/assets/raw/horizontal-night-final.png",
+    "sourceBytes": 1975012,
+    "width": 1694,
+    "height": 929,
+    "color": "#544c47",
+    "widths": [
+      1280,
+      1694
+    ],
+    "files": [
+      {
+        "file": "images/hero/horizontal-night-final-1280.avif",
+        "width": 1280,
+        "height": 702,
+        "bytes": 72898
+      },
+      {
+        "file": "images/hero/horizontal-night-final-1280.webp",
+        "width": 1280,
+        "height": 702,
+        "bytes": 113736
+      },
+      {
+        "file": "images/hero/horizontal-night-final-1694.avif",
+        "width": 1694,
+        "height": 929,
+        "bytes": 107729
+      },
+      {
+        "file": "images/hero/horizontal-night-final-1694.webp",
+        "width": 1694,
+        "height": 929,
+        "bytes": 166222
+      }
+    ]
+  },
+  "night-horizontal-final": {
+    "source": "docs/assets/raw/night-horizontal-final.png",
+    "sourceBytes": 2036901,
+    "width": 1693,
+    "height": 929,
+    "color": "#4b4745",
+    "widths": [
+      1280,
+      1693
+    ],
+    "files": [
+      {
+        "file": "images/hero/night-horizontal-final-1280.avif",
+        "width": 1280,
+        "height": 702,
+        "bytes": 75576
+      },
+      {
+        "file": "images/hero/night-horizontal-final-1280.webp",
+        "width": 1280,
+        "height": 702,
+        "bytes": 122672
+      },
+      {
+        "file": "images/hero/night-horizontal-final-1693.avif",
+        "width": 1693,
+        "height": 929,
+        "bytes": 111941
+      },
+      {
+        "file": "images/hero/night-horizontal-final-1693.webp",
+        "width": 1693,
+        "height": 929,
+        "bytes": 179630
+      }
+    ]
+  },
+  "ajde-molim-te": {
+    "source": "docs/assets/raw/ajde molim te.png",
+    "sourceBytes": 1920093,
+    "width": 1693,
+    "height": 929,
+    "color": "#484246",
+    "widths": [
+      1280,
+      1693
+    ],
+    "files": [
+      {
+        "file": "images/hero/ajde-molim-te-1280.avif",
+        "width": 1280,
+        "height": 702,
+        "bytes": 65098
+      },
+      {
+        "file": "images/hero/ajde-molim-te-1280.webp",
+        "width": 1280,
+        "height": 702,
+        "bytes": 103722
+      },
+      {
+        "file": "images/hero/ajde-molim-te-1693.avif",
+        "width": 1693,
+        "height": 929,
+        "bytes": 95163
+      },
+      {
+        "file": "images/hero/ajde-molim-te-1693.webp",
+        "width": 1693,
+        "height": 929,
+        "bytes": 149648
+      }
+    ]
+  },
+  "pokusaj2222": {
+    "source": "docs/assets/raw/pokusaj2222.jpeg",
+    "sourceBytes": 645947,
+    "width": 1400,
+    "height": 768,
+    "color": "#3f2e22",
+    "widths": [
+      1280,
+      1400
+    ],
+    "files": [
+      {
+        "file": "images/hero/pokusaj2222-1280.avif",
+        "width": 1280,
+        "height": 702,
+        "bytes": 48941
+      },
+      {
+        "file": "images/hero/pokusaj2222-1280.webp",
+        "width": 1280,
+        "height": 702,
+        "bytes": 72630
+      },
+      {
+        "file": "images/hero/pokusaj2222-1400.avif",
+        "width": 1400,
+        "height": 768,
+        "bytes": 55793
+      },
+      {
+        "file": "images/hero/pokusaj2222-1400.webp",
+        "width": 1400,
+        "height": 768,
+        "bytes": 83496
+      }
+    ]
+  }
+}

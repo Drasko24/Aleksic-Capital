@@ -1,16 +1,19 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { siteUrl } from '@/config/agency';
 import { getCity } from '@/data/locations';
 import { messages } from '@/i18n';
-import { formatArea, formatPrice, formatPricePerSquareMetre, plural } from '@/lib/format';
+import { listingContactActions, type ContactAction } from '@/lib/contact';
+import { formatArea, formatNumber, formatPricePerSquareMetre } from '@/lib/format';
 import type { PropertySummary } from '@/lib/properties/types';
-import { Icon } from '../ui/Icon';
+import { BrandIcon } from '../ui/BrandIcon';
+import { Icon, type IconName } from '../ui/Icon';
 import { SaveButton } from './SaveButton';
 import styles from './PropertyCard.module.css';
 
 interface PropertyCardProps {
   property: PropertySummary;
-  /** Show "Prodaja"/"Izdavanje" when the list mixes transaction types. */
+  /** Show "Prodaja"/"Izdavanje" on the photo when the list mixes transaction types. */
   showTransaction?: boolean;
   /** Above-the-fold cards may load eagerly. */
   priority?: boolean;
@@ -18,6 +21,14 @@ interface PropertyCardProps {
   headingLevel?: 'h2' | 'h3';
 }
 
+const actionIcon: Record<ContactAction['kind'], IconName> = { phone: 'phone', email: 'mail', whatsapp: 'message' } // whatsapp uses BrandIcon;
+
+/**
+ * Listing card: photograph (4:3) with offer type and save action, then title,
+ * location, key characteristics, price and a row of contact actions.
+ * Only data that exists is shown; contact actions come from verified agency channels,
+ * otherwise the card links to the inquiry form on the detail page.
+ */
 export function PropertyCard({
   property,
   showTransaction = false,
@@ -26,9 +37,11 @@ export function PropertyCard({
   headingLevel: Heading = 'h3',
 }: PropertyCardProps) {
   const city = getCity(property.location.city);
-  const place = [city?.name, property.location.district].filter(Boolean).join(' · ');
+  const place = [property.location.district, city?.name].filter(Boolean).join(', ');
   const perSquare = formatPricePerSquareMetre(property.price, property.area);
   const statusLabel = property.status !== 'available' ? messages.property.status[property.status] : null;
+  const href = `/nekretnine/${property.slug}`;
+  const actions = listingContactActions({ title: property.title, url: `${siteUrl}${href}` });
 
   return (
     <article className={styles.card}>
@@ -50,42 +63,85 @@ export function PropertyCard({
           {property.isDemo && <span className={styles.label}>{messages.property.demoLabel}</span>}
           {statusLabel && <span className={`${styles.label} ${styles.status}`}>{statusLabel}</span>}
         </div>
+        {showTransaction && <span className={styles.transaction}>{messages.transaction[property.transaction]}</span>}
         <SaveButton propertyId={property.id} title={property.title} className={styles.save} />
       </div>
 
       <div className={styles.body}>
-        <p className={styles.meta}>
-          <span>{place}</span>
-          {showTransaction && <span className={styles.transaction}>{messages.transaction[property.transaction]}</span>}
-        </p>
         <Heading className={styles.title}>
-          <Link href={`/nekretnine/${property.slug}`} className={styles.link}>
+          <Link href={href} className={styles.link}>
             {property.title}
           </Link>
         </Heading>
+        {place && (
+          <p className={styles.place}>
+            <Icon name="map-pin" size={16} />
+            <span className={styles.placeText}>{place}</span>
+          </p>
+        )}
         <ul role="list" className={styles.facts} aria-label="Osnovni podaci">
           <li>
             <Icon name="area" size={16} />
             <span className="tabular">{formatArea(property.area)}</span>
           </li>
-          {property.structure === 'studio' ? (
+          <li>
+            <Icon name="bed" size={16} />
+            {messages.structure[property.structure]}
+          </li>
+          {property.bathrooms !== undefined && (
             <li>
-              <Icon name="bed" size={16} />
-              {messages.structure.studio}
+              <Icon name="bath" size={16} />
+              <span>
+                <span className="tabular">{property.bathrooms}</span> kup.
+                <span className="visually-hidden"> (kupatila)</span>
+              </span>
             </li>
-          ) : (
-            property.bedrooms !== undefined && (
-              <li>
-                <Icon name="bed" size={16} />
-                {property.bedrooms} {plural(property.bedrooms, messages.property.bedroomsShort)}
-              </li>
-            )
           )}
         </ul>
         <p className={styles.price}>
-          <span className="tabular">{formatPrice(property.price)}</span>
+          {property.price ? (
+            <span className={`${styles.amount} tabular`}>
+              {formatNumber(property.price.amount)} €
+              {property.price.period === 'month' && (
+                <span className={styles.period}>{messages.property.perMonthSuffix}</span>
+              )}
+            </span>
+          ) : (
+            <span className={styles.amount}>{messages.property.priceOnRequest}</span>
+          )}
           {perSquare && <span className={`${styles.perSquare} tabular`}>{perSquare}</span>}
         </p>
+      </div>
+
+      <div className={styles.actions}>
+        {actions.length > 0 ? (
+          actions.map((a) => (
+            <a
+              key={a.kind}
+              href={a.href}
+              className={styles.action}
+              {...(a.external && { target: '_blank', rel: 'noopener noreferrer' })}
+            >
+              {a.kind === 'whatsapp' ? (
+                <BrandIcon name="whatsapp" size={16} />
+              ) : (
+                <Icon name={actionIcon[a.kind]} size={16} />
+              )}
+              {a.label}
+            </a>
+          ))
+        ) : (
+          <>
+            <Link href={`${href}#upit`} className={styles.action}>
+              <Icon name="mail" size={16} />
+              Pošalji upit
+            </Link>
+            <Link href={href} className={styles.action} tabIndex={-1} aria-hidden="true">
+              Detalji
+              <Icon name="arrow-right" size={16} />
+            </Link>
+          </>
+        )}
       </div>
     </article>
   );

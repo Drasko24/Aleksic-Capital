@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { demoProperties } from '@/data/fixtures/properties';
-import { countActiveFilters, matchesFilters, parseFilters, serializeFilters, sortProperties } from './filters';
+import { catalogHref, countActiveFilters, filtersForScope, matchesFilters, parseFilters, serializeFilters, sortProperties } from './filters';
 
 const cities = ['podgorica', 'budva', 'tivat', 'bar'];
 
@@ -72,5 +72,34 @@ describe('sortProperties', () => {
     expect(asc).toEqual([...asc].sort((a, b) => a - b));
     const desc = sortProperties(sale, 'price-desc').map((p) => p.price!.amount);
     expect(desc).toEqual([...desc].sort((a, b) => b - a));
+  });
+});
+
+describe('scope, neighbourhood, type, floor and bathroom filters', () => {
+  const base = parseFilters({}, cities);
+
+  it('round-trips the new params and drops a neighbourhood without a city', () => {
+    const params = new URLSearchParams('grad=podgorica&naselje=Zabjelo&tip=penthouse&spratOd=0&spratDo=4&kupatila=2');
+    const filters = parseFilters(params, cities);
+    expect(filters).toMatchObject({ city: 'podgorica', district: 'Zabjelo', kind: 'penthouse', floorMin: 0, floorMax: 4, bathroomsMin: 2 });
+    expect(parseFilters(serializeFilters(filters), cities)).toEqual(filters);
+    expect(parseFilters({ naselje: 'Zabjelo' }, cities).district).toBeUndefined();
+    expect(parseFilters({ grad: 'bar', naselje: '<script>' }, cities).district).toBeUndefined();
+  });
+
+  it('filters by neighbourhood, type, floor and bathrooms', () => {
+    const ids = (f: Partial<typeof base>) => demoProperties.filter((p) => matchesFilters(p, { ...base, ...f })).map((p) => p.id);
+    expect(ids({ city: 'podgorica', district: 'Zabjelo' })).toEqual(['demo-01']);
+    expect(ids({ kind: 'penthouse' }).length).toBe(1);
+    expect(demoProperties.filter((p) => (p.bathrooms ?? 0) >= 2).map((p) => p.id)).toEqual(ids({ bathroomsMin: 2 }));
+    expect(ids({ floorMax: 1 }).every((id) => (demoProperties.find((p) => p.id === id)!.floor ?? 99) <= 1)).toBe(true);
+  });
+
+  it('ignores price ranges in the mixed "all" scope', () => {
+    const withPrice = { ...base, priceMax: 1000 };
+    expect(filtersForScope(withPrice, 'all').priceMax).toBeUndefined();
+    expect(filtersForScope(withPrice, 'rent').priceMax).toBe(1000);
+    expect(catalogHref('all', withPrice)).toBe('/nekretnine');
+    expect(catalogHref('rent', withPrice)).toBe('/izdavanje?cijenaDo=1000');
   });
 });

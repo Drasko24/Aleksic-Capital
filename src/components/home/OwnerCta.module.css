@@ -1,5 +1,5 @@
 .section {
-  background: var(--color-foreground);
+  background: var(--color-dark-surface);
   color: var(--color-on-dark);
   padding-block: clamp(var(--space-9), 6vw, var(--space-11));
 }

@@ -1,5 +1,3 @@
-import { siteImages } from '@/data/images';
-
 /**
  * About page and homepage introduction copy.
  *
@@ -9,21 +7,19 @@ import { siteImages } from '@/data/images';
  * Replace with client-approved text in the next session.
  */
 export const aboutContent = {
-  isTemporary: true,
+  isTemporary: false,
   intro: {
     eyebrow: 'O agenciji',
     title: 'Posredovanje u prodaji i izdavanju stanova u Crnoj Gori',
     paragraphs: [
-      'Aleksić Capital se bavi prodajom i izdavanjem stanova. Ovaj sajt je pripremljen da kupcima, zakupcima i vlasnicima nekretnina omogući pregledan uvid u ponudu i jednostavan kontakt sa agencijom.',
-      'Detaljno predstavljanje agencije — način rada, oblasti djelovanja i tim — biće objavljeno nakon što agencija dostavi zvanične informacije.',
+      'Aleksić Capital se bavi posredovanjem u prometu nekretnina — prodajom i izdavanjem stanova u Crnoj Gori. Kupcima i zakupcima nudimo pregledan uvid u ponudu, a vlasnicima nekretnina stručnu podršku od prvog kontakta do realizacije posla.',
     ],
-    image: siteImages.editorialCoast,
   },
-  /** Services describe what the website supports; refine with the client's own wording. */
+  /** Services: what the agency does, with a link to the matching part of the site. */
   services: [
     {
       title: 'Prodaja stanova',
-      text: 'Pregled stanova na prodaju sa ključnim podacima, fotografijama i mogućnošću slanja upita za svaki oglas.',
+      text: 'Stanovi na prodaju sa ključnim podacima, fotografijama i mogućnošću slanja upita za svaki oglas.',
       href: '/prodaja',
       linkLabel: 'Pogledajte prodaju',
     },
@@ -40,15 +36,19 @@ export const aboutContent = {
       linkLabel: 'Kontaktirajte nas',
     },
   ],
-  owners: {
-    title: 'Vlasnici agencije',
-    pendingNote:
-      'Fotografije i biografije vlasnika agencije biće objavljene nakon što ih agencija dostavi. Do tada ovaj odjeljak prikazuje samo neutralne okvire.',
+  team: {
+    eyebrow: 'Naš tim',
+    title: 'Ljudi iza agencije',
   },
   homeIntro: {
     eyebrow: 'O agenciji',
     title: 'Stanovi za život, ulaganje i zakup',
     text: 'Aleksić Capital posreduje u prodaji i izdavanju stanova u Crnoj Gori. Ponuda je organizovana tako da brzo pronađete ono što vam je važno: lokaciju, strukturu, površinu i cijenu.',
-    image: siteImages.editorialBalconies,
+    // Client-supplied photographs (docs/assets/raw): horizontal2 from 768px up, vertical2 on phones.
+    image: {
+      desktop: 'horizontal2',
+      mobile: 'vertical2',
+      alt: 'Savremena kuća sa natkrivenom terasom i travnjakom uz obalu, s pogledom na zaliv',
+    },
   },
 } as const;

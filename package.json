@@ -10,7 +10,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "images:optimize": "node scripts/optimize-images.mjs"
+    "images:optimize": "node scripts/optimize-images.mjs",
+    "images:hero": "node scripts/optimize-hero-images.mjs",
+    "images:logo": "node scripts/prepare-logo.mjs"
   },
   "dependencies": {
     "next": "^16.4.6",

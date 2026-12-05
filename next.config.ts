@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
     qualities: [70, 75, 80],
   },
   poweredByHeader: false,
+  // Dev only: lets another device on the LAN load the dev server's JavaScript.
+  allowedDevOrigins: ['192.168.100.7'],
 };
 
 export default nextConfig;

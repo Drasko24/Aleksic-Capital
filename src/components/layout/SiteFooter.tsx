@@ -16,14 +16,14 @@ const agencyLinks = [
 ];
 
 export function SiteFooter() {
-  const { phone, email, address } = agency.contact;
+  const { phones, email, address } = agency.contact;
   const year = new Date().getFullYear();
 
   return (
     <footer className={styles.footer}>
       <div className={`container ${styles.grid}`}>
         <div className={styles.identity}>
-          <Wordmark />
+          <Wordmark size="footer" tone="light" />
           <p className={styles.tagline}>Prodaja i izdavanje stanova u Crnoj Gori.</p>
         </div>
 
@@ -56,13 +56,13 @@ export function SiteFooter() {
         <div className={styles.column}>
           <h2 className={styles.heading}>Kontakt</h2>
           <ul role="list">
-            {phone && (
-              <li>
-                <a href={`tel:${phone.replace(/\s/g, '')}`} className={styles.link}>
-                  {phone}
+            {phones.map((p) => (
+              <li key={p}>
+                <a href={`tel:${p.replace(/\s/g, '')}`} className={styles.link}>
+                  {p}
                 </a>
               </li>
-            )}
+            ))}
             {email && (
               <li>
                 <a href={`mailto:${email}`} className={styles.link}>

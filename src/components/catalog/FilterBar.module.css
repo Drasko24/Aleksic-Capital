@@ -1,71 +1,276 @@
-.bar {
-  display: flex;
-  align-items: flex-end;
-  gap: var(--space-4);
+/* Catalog filter band: full-width white strip between hairlines, controls on one row
+ * (desktop) — individually outlined, 44px, 3px corners. */
+
+.band {
+  background: var(--color-surface);
+  border-block: 1px solid var(--color-border);
+  padding-block: var(--space-3);
 }
 
-.quick {
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.scopes {
+  flex: 1 1 100%;
+}
+
+.inline {
   display: none;
 }
 
+.control {
+  position: relative;
+  min-width: 0;
+}
+
+.select,
+.input {
+  width: 100%;
+  height: 2.75rem;
+  padding: 0 0.875rem;
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-control);
+  background-color: var(--color-surface);
+  color: var(--color-foreground);
+  font: inherit;
+  font-size: 0.9375rem;
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+
+.select {
+  padding-right: 2.25rem;
+  appearance: none;
+  background-image: var(--icon-select-chevron);
+  background-size: 18px;
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.input::placeholder {
+  color: var(--color-muted-foreground);
+}
+
+.select:hover:not(:disabled),
+.input:hover:not(:disabled) {
+  border-color: var(--color-foreground);
+}
+
+.select:focus-visible,
+.input:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 1px;
+  border-color: var(--color-foreground);
+}
+
+.select:disabled,
+.input:disabled {
+  border-color: var(--color-border);
+  background-color: var(--color-background);
+  color: var(--color-disabled-fg);
+  cursor: not-allowed;
+}
+
+.input:disabled::placeholder {
+  color: var(--color-disabled-fg);
+}
+
+.more,
 .drawerButton {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  flex: 1;
-  min-height: var(--control-height);
-  padding: 0 var(--space-4);
+  height: 2.75rem;
+  padding: 0 1rem;
   border: 1px solid var(--color-control-border);
   border-radius: var(--radius-control);
   background: var(--color-surface);
+  color: var(--color-foreground);
+  font: inherit;
   font-size: 0.9375rem;
   font-weight: 600;
   white-space: nowrap;
+  cursor: pointer;
   transition:
     border-color var(--duration-fast) var(--ease-out),
     background-color var(--duration-fast) var(--ease-out);
 }
 
+.more:hover,
 .drawerButton:hover {
   border-color: var(--color-foreground);
 }
 
-.drawerLabelDesktop {
-  display: none;
+.more[aria-expanded='true'] {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
 }
 
-.count {
+.drawerButton {
+  flex: 0 0 auto;
+}
+
+.badge {
   display: inline-grid;
   place-items: center;
   min-width: 1.375rem;
   height: 1.375rem;
   padding: 0 0.35rem;
-  border-radius: 999px;
+  border-radius: 2px;
   background: var(--color-accent);
   color: var(--color-on-accent);
   font-size: 0.75rem;
   font-weight: 700;
 }
 
-@media (min-width: 1024px) {
-  .quick {
-    display: grid;
-    flex: 1;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-4);
+.hint {
+  display: none;
+  margin-top: var(--space-2);
+  font-size: var(--text-meta);
+  color: var(--color-muted-foreground);
+}
+
+/* Additional filters (desktop, expandable) */
+
+.moreRow {
+  display: none;
+}
+
+.group {
+  display: block;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* Labels and legends share one layout so every control in the row lines up. */
+.groupLabel {
+  display: block;
+  float: left;
+  width: 100%;
+  margin-bottom: var(--space-2);
+  padding: 0;
+  line-height: 1.4;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-muted-foreground);
+}
+
+.group > select,
+.pair,
+.checks {
+  clear: both;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+
+.checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-5);
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.check input {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  accent-color: var(--color-foreground);
+  cursor: pointer;
+}
+
+@media (max-width: 1023px) {
+  .scopes {
+    flex: 1 1 auto;
+  }
+}
+
+@media (max-width: 479px) {
+  .scopes {
+    flex-basis: 100%;
   }
   .drawerButton {
+    flex: 1 1 100%;
+  }
+}
+
+@media (min-width: 1024px) {
+  .band {
+    padding-block: var(--space-4);
+  }
+  .row {
+    flex-wrap: nowrap;
+  }
+  .scopes {
     flex: 0 0 auto;
-    background: transparent;
   }
-  .drawerButton:hover {
-    background: var(--color-secondary-hover);
+  .inline {
+    display: flex;
+    flex: 1;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: var(--space-3);
   }
-  .drawerLabelMobile {
+  .control {
+    flex: 1 1 8rem;
+  }
+  .price {
+    flex: 0 1 6.5rem;
+  }
+  .more {
+    flex: 0 0 auto;
+  }
+  .drawerButton {
     display: none;
   }
-  .drawerLabelDesktop {
-    display: inline;
+  .hint {
+    display: block;
+  }
+  .moreRow {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-4) var(--space-5);
+    margin-top: var(--space-4);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-border);
+  }
+  .moreRow[hidden] {
+    display: none;
+  }
+  .amenities {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Small desktops: offer type on its own line, all quick filters on the next. */
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .row {
+    flex-wrap: wrap;
+  }
+  .inline {
+    flex: 1 1 100%;
+    flex-wrap: nowrap;
   }
 }

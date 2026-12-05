@@ -56,4 +56,11 @@ export const siteImages = {
     'editorial/facade-rhythm.webp',
     'Ritam betonskih balkona na savremenoj stambenoj zgradi',
   ),
+  /** Client-supplied photograph (docs/assets/raw/horizontal3.jpeg), optimized by `npm run images:hero`. */
+  owners: {
+    src: '/images/hero/horizontal3-2560.webp',
+    width: 2560,
+    height: 1463,
+    alt: 'Savremena porodična kuća od drveta, stakla i kamena okružena uređenim vrtom',
+  },
 } as const;

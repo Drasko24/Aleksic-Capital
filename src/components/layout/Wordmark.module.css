@@ -26,8 +26,59 @@
   color: var(--color-on-dark);
 }
 
+.inherit {
+  color: inherit;
+}
+
 @media (min-width: 1024px) {
   .primary {
     font-size: 2rem;
+  }
+}
+
+/* Official logo: alpha mask painted with currentColor (see scripts/prepare-logo.mjs). */
+.logo {
+  display: block;
+  flex: none;
+  aspect-ratio: var(--logo-ratio);
+  color: var(--color-foreground);
+  background-color: currentColor;
+  -webkit-mask: var(--logo-src) center / contain no-repeat;
+  mask: var(--logo-src) center / contain no-repeat;
+}
+
+/* Tone overrides must follow .logo, which sets the default (dark) colour. */
+.logo.light {
+  color: var(--color-on-dark);
+}
+
+.logo.inherit {
+  color: inherit;
+}
+
+/* Header: fits the 72px / 88px bar; the header shrinks it via --logo-height when compact. */
+.header {
+  height: var(--logo-height, 3.5rem);
+  transition: height var(--logo-transition, 0s);
+}
+
+.footer {
+  height: 6.5rem;
+}
+
+@media (min-width: 1024px) {
+  .header {
+    height: var(--logo-height, 4.25rem);
+  }
+
+  .footer {
+    height: 7.5rem;
+  }
+}
+
+@media (forced-colors: active) {
+  .logo {
+    forced-color-adjust: none;
+    background-color: CanvasText;
   }
 }

@@ -1,181 +1,258 @@
-.wrapper {
-  position: relative;
-  z-index: 1;
-  padding-top: var(--space-6);
-}
+/* Homepage search panel — one unified component.
+ * Mobile/tablet: transaction selector row → 2×2 field grid → full-width button.
+ * Desktop (≥1024px): a single row: selector | Grad | Naselje | Tip | Cijena do | button.
+ * Fields are separated by hairlines only; no individually outlined inputs. */
 
-.strip {
+.panel {
+  --sep: var(--color-hover-wash);
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  border: 1px solid var(--color-control-border);
-  border-radius: var(--radius-control);
+  width: 100%;
+  max-width: 74rem;
+  margin-inline: auto;
+  border-radius: 3px;
   background: var(--color-surface);
+  color: var(--color-foreground);
+  /* Faint functional lift where the panel crosses from the photo onto the page. */
+  box-shadow: 0 14px 36px -18px rgb(20 22 19 / 0.38);
+  text-align: left;
 }
+
+/* Transaction selector ----------------------------------------------------- */
 
 .transaction {
   grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  margin: 0;
-  padding: var(--space-2);
-  border: 0;
-  border-bottom: 1px solid var(--color-border);
-  gap: var(--space-1);
-}
-
-.segment {
-  position: relative;
-  display: grid;
-  cursor: pointer;
-}
-
-.segment input {
-  position: absolute;
-  opacity: 0;
-  inset: 0;
-  margin: 0;
-  cursor: pointer;
-}
-
-.segment span {
-  display: grid;
-  place-items: center;
-  min-height: 2.75rem;
-  padding: 0 var(--space-4);
-  border-radius: 2px;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: var(--color-muted-foreground);
-  transition:
-    background-color var(--duration) var(--ease-out),
-    color var(--duration) var(--ease-out);
-}
-
-.segment:hover span {
-  color: var(--color-foreground);
-  background: var(--color-background);
-}
-
-.segment input:checked + span {
-  background: var(--color-foreground);
-  color: var(--color-on-dark);
-}
-
-.segment input:focus-visible + span {
-  outline: 2px solid var(--color-focus-ring);
-  outline-offset: 2px;
-}
-
-.cell {
-  position: relative;
-  display: grid;
-  align-content: center;
-  padding: var(--space-3) var(--space-4) var(--space-2);
-  border-bottom: 1px solid var(--color-border);
   min-width: 0;
+  margin: 0;
+  padding: 0.625rem;
+  border: 0;
+  border-bottom: 1px solid var(--sep);
 }
 
-.cell:nth-of-type(odd) {
-  border-right: 1px solid var(--color-border);
+/* Shared segmented styles (ui/segmented.module.css); only sizes are tuned here. */
+.segments label span {
+  height: 2.5rem;
 }
 
-.cell:first-of-type {
-  grid-column: 1 / -1;
-  border-right: 0;
+/* Fields: small uppercase label above the value, chevron on the right ------- */
+
+.field {
+  position: relative;
+  min-width: 0;
+  height: 4rem;
+  border-bottom: 1px solid var(--sep);
+}
+
+.field:nth-of-type(odd) {
+  border-right: 1px solid var(--sep);
 }
 
 .label {
-  font-size: 0.75rem;
+  position: absolute;
+  top: 0.75rem;
+  left: 0.875rem;
+  right: 2.25rem;
+  overflow: hidden;
+  font-size: 0.6875rem;
   font-weight: 600;
+  letter-spacing: 0.12em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  white-space: nowrap;
   color: var(--color-muted-foreground);
+  pointer-events: none;
 }
 
+/* The select covers the whole cell, so any click on the field opens it. */
 .select {
+  display: block;
   width: 100%;
-  min-height: 2.25rem;
-  padding: 0 1.75rem 0 0;
+  height: 100%;
+  margin: 0;
+  padding: 1.6rem 2.25rem 0.5rem 0.875rem;
   border: 0;
-  background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23252824' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9.5 6 6 6-6'/%3E%3C/svg%3E") no-repeat right center;
-  appearance: none;
-  font-size: 1rem;
-  font-weight: 500;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-foreground);
+  font: inherit;
+  font-size: 0.9375rem;
+  line-height: 1.3;
   text-overflow: ellipsis;
+  appearance: none;
   cursor: pointer;
 }
 
+.select:hover {
+  background: rgb(32 36 33 / 0.025);
+}
+
 .select:focus-visible {
-  outline: none;
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: -2px;
 }
 
-.cell:focus-within {
-  box-shadow: inset 0 0 0 2px var(--color-focus-ring);
+.select:disabled {
+  color: var(--color-disabled-fg);
+  cursor: not-allowed;
+  background: transparent;
 }
 
-.cell:has(.select:hover) {
-  background: var(--color-background);
+.chevron {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  color: var(--color-foreground);
+  pointer-events: none;
+}
+
+.select:disabled ~ .chevron {
+  color: var(--color-disabled-fg);
+}
+
+/* Search button ------------------------------------------------------------- */
+
+.go {
+  grid-column: 1 / -1;
+  padding: 0.5rem;
 }
 
 .submit {
-  grid-column: 1 / -1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
-  min-height: 3.25rem;
-  margin: var(--space-2);
+  gap: 0.5rem;
+  width: 100%;
+  height: 3.375rem;
+  padding: 0 1.375rem;
   border: 0;
   border-radius: 2px;
-  background: var(--color-foreground);
-  color: var(--color-on-dark);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font: inherit;
   font-size: 0.9375rem;
   font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
   transition: background-color var(--duration) var(--ease-out);
 }
 
 .submit:hover {
-  background: var(--color-primary-hover);
+  background: var(--color-accent-dark);
+  color: var(--color-on-accent-dark);
 }
 
-.submit svg {
+.submit:focus-visible {
+  outline: 2px solid var(--color-foreground);
+  outline-offset: 2px;
+}
+
+.count {
+  font-weight: 400;
+  opacity: 0.82;
+}
+
+.arrow {
+  margin-left: 0.25rem;
   transition: transform var(--duration) var(--ease-out);
 }
 
-.submit:hover svg {
+.submit:hover .arrow {
   transform: translateX(3px);
 }
 
+@media (min-width: 640px) {
+  .label {
+    left: 1rem;
+  }
+  .select {
+    padding-left: 1rem;
+    font-size: 1rem;
+  }
+}
+
+/* Desktop: single row ------------------------------------------------------- */
+
 @media (min-width: 1024px) {
-  .wrapper {
-    margin-top: calc(-1 * var(--space-9));
-    padding-top: 0;
+  .panel {
+    grid-template-columns: auto repeat(4, minmax(0, 1fr)) auto;
   }
-
-  .strip {
-    grid-template-columns: auto repeat(3, minmax(0, 1fr)) auto;
-    align-items: stretch;
-  }
-
   .transaction {
     grid-column: auto;
-    grid-template-columns: auto auto;
-    align-content: center;
-    padding: var(--space-3);
+    display: flex;
+    align-items: center;
     border-bottom: 0;
-    border-right: 1px solid var(--color-border);
+    border-right: 1px solid var(--sep);
   }
-
-  .cell,
-  .cell:first-of-type {
-    grid-column: auto;
-    border-bottom: 0;
-    border-right: 1px solid var(--color-border);
-    padding: var(--space-3) var(--space-5);
+  .transaction {
+    padding: 0.5rem;
   }
-
+  .segments label span {
+    padding: 0 0.6875rem;
+    font-size: 0.875rem;
+  }
+  .label {
+    left: 0.75rem;
+  }
+  .select {
+    padding-left: 0.75rem;
+    padding-right: 1.75rem;
+    font-size: 0.9375rem;
+  }
+  .chevron {
+    right: 0.5rem;
+  }
   .submit {
+    padding: 0 1rem;
+  }
+  .field,
+  .field:nth-of-type(odd) {
+    height: 4.75rem;
+    border-bottom: 0;
+    border-right: 1px solid var(--sep);
+  }
+  .label {
+    top: 1rem;
+  }
+  .chevron {
+    bottom: 1.0625rem;
+  }
+  .select {
+    padding-top: 1.875rem;
+    padding-bottom: 0.625rem;
+  }
+  .go {
     grid-column: auto;
-    min-width: 10rem;
-    margin: var(--space-3);
-    min-height: auto;
+    display: flex;
+    align-items: center;
+  }
+  .submit {
+    width: auto;
+    height: 3.75rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .transaction {
+    padding: 0.625rem;
+  }
+  .segments label span {
+    padding: 0 1.125rem;
+    font-size: 0.9375rem;
+  }
+  .select {
+    font-size: 1rem;
+  }
+  .label {
+    left: 1.25rem;
+  }
+  .select {
+    padding-left: 1.25rem;
+    padding-right: 2.25rem;
+  }
+  .chevron {
+    right: 1rem;
+  }
+  .submit {
+    padding: 0 1.625rem;
   }
 }

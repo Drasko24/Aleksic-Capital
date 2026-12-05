@@ -1,5 +1,5 @@
 import type { Property, PropertySummary, TransactionType } from './types';
-import type { PropertyFilters } from './filters';
+import type { CatalogScope, FilterableProperty, PropertyFilters } from './filters';
 
 export interface PropertyPage {
   items: PropertySummary[];
@@ -15,10 +15,14 @@ export interface PropertyPage {
  * to implement this interface.
  */
 export interface PropertyRepository {
-  list(transaction: TransactionType, filters: PropertyFilters, pageSize?: number): Promise<PropertyPage>;
+  list(scope: CatalogScope, filters: PropertyFilters, pageSize?: number): Promise<PropertyPage>;
+  /** Minimal filterable fields of every listed property (search options and live counts). */
+  listFilterIndex(): Promise<FilterableProperty[]>;
   getBySlug(slug: string): Promise<Property | null>;
   listSlugs(): Promise<string[]>;
   listFeatured(limit: number): Promise<PropertySummary[]>;
+  /** Newest listed properties by publication date, skipping `excludeIds` (e.g. ones already shown as featured). */
+  listLatest(limit: number, excludeIds?: string[]): Promise<PropertySummary[]>;
   listRelated(property: Property, limit: number): Promise<PropertySummary[]>;
   listByIds(ids: string[]): Promise<PropertySummary[]>;
   countByCity(transaction?: TransactionType): Promise<Record<string, number>>;

@@ -1,7 +1,7 @@
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-8) var(--grid-gap);
+  gap: var(--space-5) var(--grid-gap);
 }
 
 @media (min-width: 640px) {
@@ -13,6 +13,6 @@
 @media (min-width: 1024px) {
   .grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    row-gap: var(--space-9);
+    row-gap: var(--grid-gap);
   }
 }
