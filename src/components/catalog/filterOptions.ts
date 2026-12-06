@@ -81,6 +81,13 @@ export function describeActiveFilters(filters: PropertyFilters, scope: CatalogSc
     });
   }
   if (filters.district) list.push({ key: 'district', label: filters.district, clear: { district: undefined } });
+  if (filters.propertyType) {
+    list.push({
+      key: 'propertyType',
+      label: messages.propertyType[filters.propertyType],
+      clear: { propertyType: undefined },
+    });
+  }
   if (filters.kind) list.push({ key: 'kind', label: messages.kind[filters.kind], clear: { kind: undefined } });
   if (scope !== 'all' && (filters.priceMin || filters.priceMax)) {
     list.push({
@@ -92,8 +99,12 @@ export function describeActiveFilters(filters: PropertyFilters, scope: CatalogSc
   if (filters.areaMin || filters.areaMax) {
     list.push({ key: 'area', label: range(filters.areaMin, filters.areaMax, 'm²'), clear: { areaMin: undefined, areaMax: undefined } });
   }
-  if (filters.structure) {
-    list.push({ key: 'structure', label: messages.structure[filters.structure], clear: { structure: undefined } });
+  for (const structure of filters.structures) {
+    list.push({
+      key: `structure-${structure}`,
+      label: messages.structure[structure],
+      clear: { structures: filters.structures.filter((x) => x !== structure) },
+    });
   }
   if (filters.furnishing) {
     list.push({ key: 'furnishing', label: messages.furnishing[filters.furnishing], clear: { furnishing: undefined } });

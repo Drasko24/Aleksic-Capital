@@ -8,7 +8,10 @@
 
 export type TransactionType = 'sale' | 'rent';
 
-export type PropertyKind = 'apartment' | 'studio' | 'penthouse' | 'duplex';
+export type PropertyKind = 'apartment' | 'studio' | 'penthouse' | 'duplex' | 'house' | 'commercial' | 'land';
+
+/** Broad property category used by the homepage search; groups the finer-grained `PropertyKind`s. */
+export type PropertyType = 'apartment' | 'house' | 'commercial' | 'land';
 
 /** Montenegrin market apartment structure (garsonjera, jednosoban, dvosoban…). */
 export type Structure = 'studio' | 'one-bedroom' | 'two-bedroom' | 'three-bedroom' | 'four-plus';
@@ -67,6 +70,19 @@ export interface PropertyLocation {
   district?: string;
   /** Optional free text, e.g. "300 m od plaže". Never a fabricated street address. */
   note?: string;
+  /** Straight-line or driving distance to the city centre, in metres. Only when verified. */
+  distanceToCenterM?: number;
+  /** Verified nearby places; shown in "Lokacija i okruženje". Never invented. */
+  nearby?: NearbyPlace[];
+}
+
+export type NearbyKind = 'school' | 'supermarket' | 'service';
+
+export interface NearbyPlace {
+  kind: NearbyKind;
+  name: string;
+  /** Distance in metres. */
+  distanceM: number;
 }
 
 export interface Property {
@@ -100,6 +116,12 @@ export interface Property {
   yearBuilt?: number;
   furnishing?: Furnishing;
   heating?: string;
+  /** Orientation of the main living area, e.g. "Jug / jugozapad". */
+  orientation?: string;
+  /** Window and door materials, e.g. "PVC, trostruko staklo". */
+  joinery?: string;
+  /** Energy efficiency class on the certificate, e.g. "B". */
+  energyClass?: string;
   parkingSpaces?: number;
   /** Rentals: deposit in euros. */
   deposit?: number;
@@ -109,6 +131,8 @@ export interface Property {
   minimumLeaseMonths?: number;
   amenities: AmenityId[];
   images: PropertyImage[];
+  /** Slug of the responsible team member (agency.team). Unset → the inquiry card shows the agency team. */
+  agentSlug?: string;
   featured?: boolean;
   /** ISO date; used for "Najnovije" sorting. */
   publishedAt: string;

@@ -1,12 +1,16 @@
 /* Homepage search panel — one unified component.
- * Mobile/tablet: transaction selector row → 2×2 field grid → full-width button.
- * Desktop (≥1024px): a single row: selector | Grad | Naselje | Tip | Cijena do | button.
- * Fields are separated by hairlines only; no individually outlined inputs. */
+ * Mobile/tablet: tabs → 2×2 grid (Grad, Naselje, Tip, button) → structure chips → price chips.
+ * Desktop (≥1024px): upper row: tabs | Grad | Naselje | Tip | button; lower row (hairline above):
+ * STRUKTURA chips left, CIJENA DO chips right.
+ * Fields are separated by hairlines only; chips use surface/border/accent tokens (6px radius). */
 
 .panel {
   --sep: var(--color-hover-wash);
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* Never let a wide chip row stretch the grid (and the page) horizontally. */
+  min-width: 0;
+  overflow: hidden;
   width: 100%;
   max-width: 74rem;
   margin-inline: auto;
@@ -24,14 +28,133 @@
   grid-column: 1 / -1;
   min-width: 0;
   margin: 0;
-  padding: 0.625rem;
+  padding: 0.5rem 0.625rem;
   border: 0;
   border-bottom: 1px solid var(--sep);
 }
 
 /* Shared segmented styles (ui/segmented.module.css); only sizes are tuned here. */
 .segments label span {
-  height: 2.5rem;
+  height: 2.25rem;
+}
+
+/* Chips ---------------------------------------------------------------------- */
+
+.chips {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  /* Mobile: last in the panel, below the Grad/Naselje/Tip/button grid. */
+  order: 1;
+  border-top: 1px solid var(--sep);
+  padding-block: 0.25rem;
+}
+
+.chipGroup {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+  padding: 0.5rem 0.625rem;
+}
+
+.chipGroup + .chipGroup {
+  padding-top: 0;
+}
+
+.chipLabel {
+  position: relative;
+  flex: none;
+  min-width: 4.5rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--color-muted-foreground);
+}
+
+/* Horizontal scrolling stays inside the row (never the page). */
+.chipRow {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 0.375rem;
+  min-width: 0;
+  padding: 2px;
+  margin: -2px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.chipRow::-webkit-scrollbar {
+  display: none;
+}
+
+.chip {
+  position: relative; /* anchors the visually-hidden hint so it cannot widen the page */
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.375rem;
+  height: 2.25rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: var(--color-foreground);
+  font: inherit;
+  font-size: 0.875rem;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--duration) var(--ease-out),
+    border-color var(--duration) var(--ease-out);
+}
+
+.chip:hover {
+  border-color: var(--color-accent);
+}
+
+.chip[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 600;
+}
+
+.chip:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.chipClose {
+  margin-right: -0.125rem;
+}
+
+.reset {
+  flex: none;
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  color: var(--color-muted-foreground);
+  font: inherit;
+  font-size: 0.8125rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.reset:hover {
+  color: var(--color-foreground);
+}
+
+.reset:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
 }
 
 /* Fields: small uppercase label above the value, chevron on the right ------- */
@@ -39,17 +162,18 @@
 .field {
   position: relative;
   min-width: 0;
-  height: 4rem;
+  height: 3.25rem;
   border-bottom: 1px solid var(--sep);
 }
 
-.field:nth-of-type(odd) {
+.fieldCity,
+.fieldType {
   border-right: 1px solid var(--sep);
 }
 
 .label {
   position: absolute;
-  top: 0.75rem;
+  top: 0.5rem;
   left: 0.875rem;
   right: 2.25rem;
   overflow: hidden;
@@ -69,7 +193,7 @@
   width: 100%;
   height: 100%;
   margin: 0;
-  padding: 1.6rem 2.25rem 0.5rem 0.875rem;
+  padding: 1.25rem 2.25rem 0.25rem 0.875rem;
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -100,7 +224,7 @@
 .chevron {
   position: absolute;
   right: 0.75rem;
-  bottom: 0.75rem;
+  bottom: 0.5rem;
   color: var(--color-foreground);
   pointer-events: none;
 }
@@ -112,8 +236,10 @@
 /* Search button ------------------------------------------------------------- */
 
 .go {
-  grid-column: 1 / -1;
-  padding: 0.5rem;
+  display: flex;
+  align-items: center;
+  height: 3.25rem;
+  padding: 0.25rem 0.375rem;
 }
 
 .submit {
@@ -122,7 +248,7 @@
   justify-content: center;
   gap: 0.5rem;
   width: 100%;
-  height: 3.375rem;
+  height: 100%;
   padding: 0 1.375rem;
   border: 0;
   border-radius: 2px;
@@ -170,21 +296,51 @@
   }
 }
 
-/* Desktop: single row ------------------------------------------------------- */
+/* Desktop ------------------------------------------------------------------- */
 
 @media (min-width: 1024px) {
   .panel {
-    grid-template-columns: auto repeat(4, minmax(0, 1fr)) auto;
+    grid-template-columns: auto repeat(3, minmax(0, 1fr)) auto;
   }
   .transaction {
-    grid-column: auto;
+    grid-column: 1;
+    grid-row: 1;
     display: flex;
     align-items: center;
+    padding: 0.5rem;
     border-bottom: 0;
     border-right: 1px solid var(--sep);
   }
-  .transaction {
+  .fieldCity {
+    grid-column: 2;
+  }
+  .fieldDistrict {
+    grid-column: 3;
+  }
+  .fieldType {
+    grid-column: 4;
+    border-right: 0;
+  }
+  .field {
+    grid-row: 1;
+    height: 4.75rem;
+    border-bottom: 0;
+  }
+  .fieldCity,
+  .fieldDistrict {
+    border-right: 1px solid var(--sep);
+  }
+  .go {
+    grid-column: 5;
+    grid-row: 1;
+    height: auto;
     padding: 0.5rem;
+  }
+  .submit {
+    width: auto;
+    min-width: 11rem; /* stable width as the result count gains/loses digits */
+    height: 3.75rem;
+    padding: 0 1rem;
   }
   .segments label span {
     padding: 0 0.6875rem;
@@ -192,42 +348,55 @@
   }
   .label {
     left: 0.75rem;
+    top: 1rem;
   }
   .select {
-    padding-left: 0.75rem;
-    padding-right: 1.75rem;
+    padding: 1.875rem 1.75rem 0.625rem 0.75rem;
     font-size: 0.9375rem;
   }
   .chevron {
     right: 0.5rem;
-  }
-  .submit {
-    padding: 0 1rem;
-  }
-  .field,
-  .field:nth-of-type(odd) {
-    height: 4.75rem;
-    border-bottom: 0;
-    border-right: 1px solid var(--sep);
-  }
-  .label {
-    top: 1rem;
-  }
-  .chevron {
     bottom: 1.0625rem;
   }
-  .select {
-    padding-top: 1.875rem;
-    padding-bottom: 0.625rem;
-  }
-  .go {
-    grid-column: auto;
+
+  /* Lower row: subtle divider, Struktura left, Cijena do right. */
+  .chips {
+    grid-column: 1 / -1;
+    grid-row: 2;
     display: flex;
     align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 0.625rem 0.75rem;
+    order: 0;
+    border-top: 1px solid var(--color-border);
+    padding-block: 0.625rem;
+    /* The chip row spans the auto-sized tabs/button columns; without this its changing
+       content width (× icons, reset link) resizes them and shifts the upper row. */
+    contain: inline-size;
   }
-  .submit {
-    width: auto;
-    height: 3.75rem;
+  .chipGroup,
+  .chipGroup + .chipGroup {
+    flex: 0 1 auto;
+    padding: 0;
+  }
+  .chipLabel {
+    min-width: 0;
+  }
+  .chipRow {
+    flex: 0 1 auto;
+    overflow: visible;
+  }
+  .chip {
+    height: 2rem;
+    padding: 0 0.625rem;
+    font-size: 0.8125rem;
+  }
+  .priceGroup {
+    margin-left: auto;
+  }
+  .reset {
+    margin-left: 0.5rem;
   }
 }
 
@@ -240,19 +409,24 @@
     font-size: 0.9375rem;
   }
   .select {
+    padding-left: 1.25rem;
+    padding-right: 2.25rem;
     font-size: 1rem;
   }
   .label {
     left: 1.25rem;
-  }
-  .select {
-    padding-left: 1.25rem;
-    padding-right: 2.25rem;
   }
   .chevron {
     right: 1rem;
   }
   .submit {
     padding: 0 1.625rem;
+  }
+  .chips {
+    padding-inline: 1.25rem;
+  }
+  .chip {
+    padding: 0 0.75rem;
+    font-size: 0.875rem;
   }
 }

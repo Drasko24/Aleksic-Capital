@@ -1,4 +1,4 @@
-import type { AmenityId, Furnishing, Property, PropertyKind, Structure, TransactionType } from './types';
+import type { AmenityId, Furnishing, Property, PropertyKind, PropertyType, Structure, TransactionType } from './types';
 
 /**
  * Catalog filter state. Serialised to URL search params so that every
@@ -9,7 +9,10 @@ export interface PropertyFilters {
   /** Neighbourhood within the selected city (ignored without a city). */
   district?: string;
   kind?: PropertyKind;
-  structure?: Structure;
+  /** Broad category (Stan, Kuća, Poslovni prostor, Plac); independent of `structure`. */
+  propertyType?: PropertyType;
+  /** Room structures, combined with OR. Not applicable to land. */
+  structures: Structure[];
   priceMin?: number;
   priceMax?: number;
   areaMin?: number;
@@ -39,6 +42,7 @@ export const PARAM = {
   city: 'grad',
   district: 'naselje',
   kind: 'tip',
+  propertyType: 'vrsta',
   structure: 'struktura',
   priceMin: 'cijenaOd',
   priceMax: 'cijenaDo',
@@ -66,7 +70,55 @@ export const KIND_SLUGS: Record<PropertyKind, string> = {
   studio: 'garsonjera',
   penthouse: 'penthouse',
   duplex: 'dupleks',
+  house: 'kuca',
+  commercial: 'poslovni-prostor',
+  land: 'plac',
 };
+
+export const PROPERTY_TYPE_SLUGS: Record<PropertyType, string> = {
+  apartment: 'stan',
+  house: 'kuca',
+  commercial: 'poslovni-prostor',
+  land: 'plac',
+};
+
+/** Which property kinds belong to each broad type. */
+export const KINDS_BY_TYPE: Record<PropertyType, PropertyKind[]> = {
+  apartment: ['apartment', 'studio', 'penthouse', 'duplex'],
+  house: ['house'],
+  commercial: ['commercial'],
+  land: ['land'],
+};
+
+/** Room structure applies to everything except land (plots have no rooms). */
+export const typeHasStructure = (type: PropertyType | undefined): boolean => typeSupports(type, 'structure');
+
+/** Filter groups that only make sense for some property types. Plots have no rooms, floors or fit-out. */
+export type TypeFeature = 'structure' | 'floor' | 'furnishing' | 'bathrooms' | 'amenities';
+
+export function typeSupports(type: PropertyType | undefined, feature: TypeFeature): boolean {
+  if (type === 'land') return false;
+  if (type === 'house' && feature === 'floor') return false;
+  return true;
+}
+
+/** Clears filters that do not apply to the selected property type (e.g. rooms for a plot). */
+export function dropInapplicable<T extends Pick<PropertyFilters, 'propertyType' | 'structures' | 'floorMin' | 'floorMax' | 'furnishing' | 'bathroomsMin' | 'amenities' | 'kind'>>(
+  filters: T,
+): T {
+  const type = filters.propertyType;
+  const next = { ...filters };
+  if (!typeSupports(type, 'structure')) next.structures = [];
+  if (!typeSupports(type, 'floor')) {
+    next.floorMin = undefined;
+    next.floorMax = undefined;
+    if (next.kind === 'penthouse') next.kind = undefined;
+  }
+  if (!typeSupports(type, 'furnishing')) next.furnishing = undefined;
+  if (!typeSupports(type, 'bathrooms')) next.bathroomsMin = undefined;
+  if (!typeSupports(type, 'amenities')) next.amenities = [];
+  return next;
+}
 
 export const FURNISHING_SLUGS: Record<Furnishing, string> = {
   furnished: 'namjesten',
@@ -105,6 +157,7 @@ const invert = <K extends string>(record: Record<K, string>) =>
 
 const STRUCTURE_BY_SLUG = invert(STRUCTURE_SLUGS);
 const KIND_BY_SLUG = invert(KIND_SLUGS);
+const TYPE_BY_SLUG = invert(PROPERTY_TYPE_SLUGS);
 const FURNISHING_BY_SLUG = invert(FURNISHING_SLUGS);
 const SORT_BY_SLUG = invert(SORT_SLUGS);
 const AMENITY_BY_SLUG = invert(AMENITY_FILTER_SLUGS);
@@ -156,13 +209,18 @@ export function parseFilters(params: SearchParamsInput, knownCities: readonly st
   let floorMin = readNonNegativeInt(params, PARAM.floorMin);
   let floorMax = readNonNegativeInt(params, PARAM.floorMax);
   if (floorMin !== undefined && floorMax !== undefined && floorMin > floorMax) [floorMin, floorMax] = [floorMax, floorMin];
+  const structures = (readParam(params, PARAM.structure) ?? '')
+    .split(',')
+    .map((slug) => STRUCTURE_BY_SLUG[slug])
+    .filter((x): x is Structure => Boolean(x));
   const validCity = city && knownCities.includes(city) ? city : undefined;
 
   return {
     city: validCity,
     district: validCity ? readDistrict(params) : undefined,
     kind: KIND_BY_SLUG[readParam(params, PARAM.kind) ?? ''],
-    structure: STRUCTURE_BY_SLUG[readParam(params, PARAM.structure) ?? ''],
+    propertyType: TYPE_BY_SLUG[readParam(params, PARAM.propertyType) ?? ''],
+    structures: [...new Set(structures)],
     priceMin,
     priceMax,
     areaMin,
@@ -183,7 +241,8 @@ export function serializeFilters(filters: Partial<PropertyFilters>): URLSearchPa
   if (filters.city) params.set(PARAM.city, filters.city);
   if (filters.city && filters.district) params.set(PARAM.district, filters.district);
   if (filters.kind) params.set(PARAM.kind, KIND_SLUGS[filters.kind]);
-  if (filters.structure) params.set(PARAM.structure, STRUCTURE_SLUGS[filters.structure]);
+  if (filters.propertyType) params.set(PARAM.propertyType, PROPERTY_TYPE_SLUGS[filters.propertyType]);
+  if (filters.structures?.length) params.set(PARAM.structure, filters.structures.map((x) => STRUCTURE_SLUGS[x]).join(','));
   if (filters.priceMin) params.set(PARAM.priceMin, String(filters.priceMin));
   if (filters.priceMax) params.set(PARAM.priceMax, String(filters.priceMax));
   if (filters.areaMin) params.set(PARAM.areaMin, String(filters.areaMin));
@@ -203,9 +262,10 @@ export function serializeFilters(filters: Partial<PropertyFilters>): URLSearchPa
 /** Number of active narrowing filters (sort and page excluded). */
 export function countActiveFilters(filters: PropertyFilters): number {
   return (
-    [filters.city, filters.district, filters.kind, filters.structure, filters.furnishing, filters.bathroomsMin].filter(
+    [filters.city, filters.district, filters.kind, filters.propertyType, filters.furnishing, filters.bathroomsMin].filter(
       Boolean,
     ).length +
+    filters.structures.length +
     (filters.priceMin || filters.priceMax ? 1 : 0) +
     (filters.areaMin || filters.areaMax ? 1 : 0) +
     (filters.floorMin !== undefined || filters.floorMax !== undefined ? 1 : 0) +
@@ -228,11 +288,15 @@ export function matchesScope(property: Pick<Property, 'transaction'>, scope: Cat
   return scope === 'all' || property.transaction === scope;
 }
 
-export function matchesFilters(property: Omit<FilterableProperty, 'transaction'>, filters: PropertyFilters): boolean {
+export function matchesFilters(property: Omit<FilterableProperty, 'transaction'>, rawFilters: PropertyFilters): boolean {
+  const filters = dropInapplicable(rawFilters);
   if (filters.city && property.location.city !== filters.city) return false;
   if (filters.city && filters.district && property.location.district !== filters.district) return false;
   if (filters.kind && property.kind !== filters.kind) return false;
-  if (filters.structure && property.structure !== filters.structure) return false;
+  if (filters.propertyType && !KINDS_BY_TYPE[filters.propertyType].includes(property.kind)) return false;
+  if (typeHasStructure(filters.propertyType) && filters.structures.length && !filters.structures.includes(property.structure)) {
+    return false;
+  }
   if (filters.furnishing && property.furnishing !== filters.furnishing) return false;
   if (filters.bathroomsMin && (property.bathrooms ?? 0) < filters.bathroomsMin) return false;
   if (filters.floorMin !== undefined || filters.floorMax !== undefined) {

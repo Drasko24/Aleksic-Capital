@@ -38,6 +38,7 @@
 
 .lead {
   max-width: 58ch;
+  line-height: 1.7;
   font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
 }
 
@@ -69,6 +70,10 @@
   padding-top: var(--space-2);
 }
 
+.serviceText p {
+  line-height: 1.7;
+}
+
 .serviceText {
   display: grid;
   gap: var(--space-2);
@@ -94,8 +99,16 @@
   text-decoration: none;
 }
 
+.serviceLink {
+  transition: color var(--duration) var(--ease-out);
+}
+
+.serviceLink:hover {
+  color: var(--color-accent-strong);
+}
+
 .serviceLink:hover svg {
-  transform: translateX(3px);
+  transform: translateX(4px);
 }
 
 .serviceLink svg {

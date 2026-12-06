@@ -1,73 +1,72 @@
-'use client';
-
 import Image from 'next/image';
 import Link from 'next/link';
-import { useState } from 'react';
 import { ageOn, type TeamMember } from '@/config/agency';
 import { Icon } from '../ui/Icon';
 import styles from './TeamGrid.module.css';
 
-function yearsLabel(n: number): string {
-  // Ijekavian/Montenegrin: 1 godina, 2–4 godine, 5+ godina.
+/** Montenegrin plural of "godina": 1 godina, 2–4 godine, 5+ godina. */
+function yearsWord(n: number): string {
   const last = n % 10;
-  const word = n % 100 >= 11 && n % 100 <= 14 ? 'godina' : last === 1 ? 'godina' : last >= 2 && last <= 4 ? 'godine' : 'godina';
-  return `${n} ${word}`;
+  if (n % 100 >= 11 && n % 100 <= 14) return 'godina';
+  return last === 1 ? 'godina' : last >= 2 && last <= 4 ? 'godine' : 'godina';
 }
 
 /**
- * Large portraits. Pointer devices: name, age and experience slide up on hover or keyboard focus.
- * Touch devices: the first tap reveals them, a second tap opens the biography page.
+ * Team cards: a clean chest-up portrait (no overlays), then an editorial information block —
+ * name, title, short biography excerpt, a statistics row (age, experience) and "Biografija →".
+ * Values come from the team data in src/config/agency.ts; nothing is added.
  */
 export function TeamGrid({ team }: { team: TeamMember[] }) {
-  const [openSlug, setOpenSlug] = useState<string | null>(null);
-
   return (
     <ul role="list" className={styles.grid}>
       {team.map((member) => {
-        const open = openSlug === member.slug;
+        const age = ageOn(member.birthDate);
+        const framing = member.photo.framing;
         return (
-          <li key={member.slug}>
-            <Link
-              href={`/tim/${member.slug}`}
-              className={styles.card}
-              data-open={open || undefined}
-              aria-label={`${member.name}, ${member.role} — biografija`}
-              onClick={(event) => {
-                const touch = window.matchMedia('(hover: none)').matches;
-                if (touch && !open) {
-                  event.preventDefault();
-                  setOpenSlug(member.slug);
-                }
-              }}
-              onBlur={() => setOpenSlug((current) => (current === member.slug ? null : current))}
-            >
-              <Image
-                src={member.photo.src}
-                alt={member.photo.alt}
-                fill
-                sizes="(min-width: 640px) 384px, 92vw"
-                quality={80}
-                className={styles.image}
-              />
-              <span className={styles.caption}>
-                <span className={styles.name}>{member.name}</span>
-                <span className={styles.role}>{member.role}</span>
-                <span className={styles.facts}>
-                  <span>
-                    <span className={`${styles.factValue} tabular`}>{ageOn(member.birthDate)}</span>
-                    <span className={styles.factLabel}>godine</span>
-                  </span>
-                  <span>
-                    <span className={`${styles.factValue} tabular`}>{yearsLabel(member.experienceYears)}</span>
-                    <span className={styles.factLabel}>iskustva</span>
-                  </span>
-                </span>
-                <span className={styles.more}>
+          <li key={member.slug} className={styles.item}>
+            <article className={styles.card}>
+              <div className={styles.portrait}>
+                <Image
+                  src={member.photo.src}
+                  alt={member.photo.alt}
+                  fill
+                  sizes="(min-width: 1024px) 24vw, (min-width: 640px) 24vw, 46vw"
+                  quality={80}
+                  className={styles.image}
+                  style={
+                    framing
+                      ? { transform: `scale(${framing.scale})`, transformOrigin: `${framing.x} ${framing.y}` }
+                      : undefined
+                  }
+                />
+              </div>
+
+              <div className={styles.body}>
+                <h3 className={styles.name}>
+                  <Link href={`/tim/${member.slug}`} className={styles.link}>
+                    {member.name}
+                  </Link>
+                </h3>
+                <p className={styles.role}>{member.role}</p>
+                {member.bio[0] && <p className={styles.excerpt}>{member.bio[0]}</p>}
+
+                <dl className={styles.stats}>
+                  <div className={styles.stat}>
+                    <dt className={styles.label}>{yearsWord(age)} starosti</dt>
+                    <dd className={`${styles.value} tabular`}>{age}</dd>
+                  </div>
+                  <div className={styles.stat}>
+                    <dt className={styles.label}>{yearsWord(member.experienceYears)} iskustva</dt>
+                    <dd className={`${styles.value} tabular`}>{member.experienceYears}</dd>
+                  </div>
+                </dl>
+
+                <span className={styles.more} aria-hidden="true">
                   Biografija
                   <Icon name="arrow-right" size={16} />
                 </span>
-              </span>
-            </Link>
+              </div>
+            </article>
           </li>
         );
       })}

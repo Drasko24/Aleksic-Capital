@@ -1,5 +1,5 @@
 /* Property detail: back/save → gallery → title, location, price → key facts strip →
- * description, amenities and grouped characteristics beside a sticky contact panel →
+ * description, amenities and grouped characteristics beside the contact panel →
  * similar listings. The upper part uses a narrower column for comfortable reading. */
 
 .page {
@@ -52,12 +52,18 @@
   margin-bottom: var(--space-4);
 }
 
-/* Title, location, price */
+/* Title, location, price: left = status, title, place; right = price block */
 
 .header {
   display: grid;
+  gap: var(--space-4);
+  padding-block: var(--space-5) var(--space-5);
+}
+
+.headLeft {
+  display: grid;
   gap: var(--space-3);
-  padding-block: var(--space-6) var(--space-5);
+  min-width: 0;
 }
 
 .tags {
@@ -67,69 +73,69 @@
 }
 
 .tag {
-  padding: 0.25rem 0.625rem;
-  border: 1px solid var(--color-border);
-  border-radius: 2px;
   color: var(--color-accent-strong);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
   line-height: 1.4;
   text-transform: uppercase;
 }
 
 .statusTag {
-  border-color: var(--color-primary);
-  background: var(--color-primary);
-  color: var(--color-on-primary);
+  color: var(--color-foreground);
+}
+
+.statusTag::before {
+  content: '/';
+  margin-right: var(--space-2);
+  color: var(--color-muted-foreground);
 }
 
 .title {
-  max-width: 30ch;
-  font-size: clamp(2rem, 1.55rem + 1.5vw, 3rem);
-  line-height: 1.1;
+  max-width: 24ch;
+  font-size: clamp(2rem, 1.5rem + 1.8vw, 3.25rem);
+  line-height: 1.08;
 }
 
 .place {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--space-2);
-  font-size: var(--text-body-small);
   color: var(--color-muted-foreground);
+  font-size: var(--text-body-small);
 }
 
 .place svg {
   flex: none;
+  margin-top: 0.2em;
 }
 
 .priceBlock {
   display: grid;
   gap: 0.125rem;
-  margin-top: var(--space-2);
 }
 
 .price {
   color: var(--color-accent-strong);
-  font-size: clamp(1.75rem, 1.5rem + 0.9vw, 2.375rem);
+  font-size: clamp(1.875rem, 1.5rem + 1.4vw, 2.75rem);
   font-weight: 600;
-  letter-spacing: -0.015em;
-  line-height: 1.15;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
 }
 
 .period {
   margin-left: 0.2em;
-  font-size: 0.6em;
+  font-size: 0.5em;
   font-weight: 500;
 }
 
-.perSquare,
-.reference {
-  font-size: var(--text-meta);
+.perSquare {
+  font-size: var(--text-body-small);
   color: var(--color-muted-foreground);
 }
 
 .keyFacts {
-  margin-top: var(--space-2);
+  margin-top: var(--space-1);
 }
 
 /* Content and contact */
@@ -142,7 +148,7 @@
 
 .main {
   display: grid;
-  gap: var(--space-8);
+  gap: var(--space-7);
   align-content: start;
   min-width: 0;
 }
@@ -150,6 +156,11 @@
 .block {
   display: grid;
   gap: var(--space-4);
+}
+
+.main > * + *:not(.published) {
+  padding-top: var(--space-7);
+  border-top: 1px solid var(--color-border);
 }
 
 .blockTitle {
@@ -225,17 +236,20 @@
     padding-bottom: 0;
   }
   .header {
-    padding-top: var(--space-7);
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: var(--space-8);
+    padding-top: var(--space-6);
   }
+  .priceBlock {
+    justify-items: end;
+    text-align: right;
+  }
+  /* 65 / 35 */
   .columns {
-    grid-template-columns: minmax(0, 1fr) minmax(21rem, 24rem);
-    gap: var(--space-10);
-  }
-  .aside {
-    position: relative;
-  }
-  .aside > * {
-    position: sticky;
-    top: calc(var(--header-height-compact) + var(--space-5));
+    grid-template-columns: minmax(0, 13fr) minmax(0, 7fr);
+    gap: var(--space-9);
+    /* Both columns flow with the page and align to the top; the card keeps its own height. */
+    align-items: start;
   }
 }

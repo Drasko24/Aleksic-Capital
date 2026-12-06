@@ -24,6 +24,8 @@ interface InquiryFormProps {
   submitLabel?: string;
   /** `editorial`: topic chips, outlined fields, full-width action (contact page). */
   variant?: 'default' | 'editorial';
+  /** `arrow-chip`: primary button with a gold diagonal arrow in a dark chip (property page). */
+  submitStyle?: 'default' | 'arrow-chip';
 }
 
 type Status = 'idle' | 'invalid' | 'mail-client' | 'unavailable';
@@ -41,6 +43,7 @@ const FIELD_ORDER: InquiryField[] = ['name', 'email', 'phone', 'message'];
 export function InquiryForm({ property, topics, defaultMessage,
   submitLabel = 'Pošaljite upit',
   variant = 'default',
+  submitStyle = 'default',
 }: InquiryFormProps) {
   const id = useId();
   const formRef = useRef<HTMLFormElement>(null);
@@ -241,10 +244,22 @@ export function InquiryForm({ property, topics, defaultMessage,
 
       <button
         type="submit"
-        className={editorial ? styles.submit : buttonClass({ block: true })}
+        className={
+          submitStyle === 'arrow-chip'
+            ? `${styles.submit} ${styles.arrowChip}`
+            : editorial
+              ? styles.submit
+              : buttonClass({ block: true })
+        }
       >
         {submitLabel}
-        <Icon name={editorial ? 'arrow-up-right' : 'arrow-right'} size={18} />
+        {submitStyle === 'arrow-chip' ? (
+          <span className={styles.arrowDot}>
+            <Icon name="arrow-up-right" size={16} />
+          </span>
+        ) : (
+          <Icon name={editorial ? 'arrow-up-right' : 'arrow-right'} size={18} />
+        )}
       </button>
 
       <div role="status" aria-live="polite" className={styles.statusRegion}>

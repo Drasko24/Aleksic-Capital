@@ -4,6 +4,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { createContext, useCallback, useContext, useMemo, useTransition } from 'react';
 import type { SearchFacets } from '@/lib/properties/facets';
 import {
+  dropInapplicable,
   filtersForScope,
   matchesFilters,
   matchesScope,
@@ -71,7 +72,7 @@ export function CatalogProvider({
       filters,
       facets,
       pending,
-      update: (changes) => navigate({ ...filters, page: 1, ...changes }),
+      update: (changes) => navigate(dropInapplicable({ ...filters, page: 1, ...changes })),
       reset: () => navigate({ sort: filters.sort }),
       countMatches: (candidate) => {
         const applied = filtersForScope(candidate, scope);

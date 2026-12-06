@@ -2,23 +2,17 @@
 
 import Link from 'next/link';
 import { useId, useRef, useState } from 'react';
-import { catalogHref, countActiveFilters, type CatalogScope } from '@/lib/properties/filters';
-import type { Furnishing, PropertyKind, Structure } from '@/lib/properties/types';
+import { messages } from '@/i18n';
+import { formatNumber } from '@/lib/format';
+import { catalogHref, countActiveFilters, typeSupports, type CatalogScope } from '@/lib/properties/filters';
+import type { Structure } from '@/lib/properties/types';
 import { Icon } from '../ui/Icon';
 import segmented from '../ui/segmented.module.css';
+import { ActiveFilters } from './ActiveFilters';
 import { useCatalog } from './CatalogProvider';
 import { FilterDrawer } from './FilterDrawer';
-import {
-  amenityOptions,
-  bathroomOptions,
-  cityOptions,
-  districtOptions,
-  furnishingOptions,
-  kindOptions,
-  priceUnit,
-  structureOptions,
-} from './filterOptions';
-import { NumberField } from './NumberField';
+import { cityOptions, districtOptions, structureOptions } from './filterOptions';
+import { PRICE_PRESETS, findPreset } from './filterPresets';
 import styles from './FilterBar.module.css';
 
 const SCOPES: { value: CatalogScope; label: string }[] = [
@@ -27,27 +21,34 @@ const SCOPES: { value: CatalogScope; label: string }[] = [
   { value: 'sale', label: 'Prodaja' },
 ];
 
+const rangeText = (min: number | undefined, max: number | undefined, unit: string) =>
+  min !== undefined && max !== undefined
+    ? `${formatNumber(min)}–${formatNumber(max)} ${unit}`
+    : min !== undefined
+      ? `Od ${formatNumber(min)} ${unit}`
+      : `Do ${formatNumber(max!)} ${unit}`;
+
 /**
- * Catalog filter band.
- * Desktop: one row (offer type, city, neighbourhood, type, price range, "Više filtera")
- * with an expandable row of additional filters. Every change applies immediately via the URL.
- * Mobile: offer type plus a "Filteri" button that opens the full filter sheet.
+ * Catalog filter bar.
+ * Desktop: one compact row — offer type, Grad, Naselje, Struktura, Cijena and "Svi filteri (N)" —
+ * with the active filters as removable chips beneath it. Everything else lives in the slide-over.
+ * Mobile: offer type plus a "Filteri" button that opens the bottom sheet.
+ * Every quick control applies immediately through the URL.
  */
-export function FilterBar({ totals }: { totals: Record<CatalogScope, number> }) {
+export function FilterBar() {
   const id = useId();
   const { scope, filters, facets, update } = useCatalog();
-  const advancedActive =
-    Boolean(filters.areaMin || filters.areaMax || filters.structure || filters.furnishing || filters.bathroomsMin) ||
-    filters.floorMin !== undefined ||
-    filters.floorMax !== undefined ||
-    filters.amenities.length > 0;
-  const [expanded, setExpanded] = useState(advancedActive);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const drawerButtonRef = useRef<HTMLButtonElement>(null);
   const active = countActiveFilters(scope === 'all' ? { ...filters, priceMin: undefined, priceMax: undefined } : filters);
   const districts = districtOptions(facets, filters.city);
-  const unit = priceUnit(scope);
-  const priceHint = `${id}-price-hint`;
+  const showStructure = typeSupports(filters.propertyType, 'structure');
+
+  const priceLocked = scope === 'all';
+  const presets = PRICE_PRESETS[scope === 'sale' ? 'sale' : 'rent'];
+  const hasPrice = filters.priceMin !== undefined || filters.priceMax !== undefined;
+  const pricePreset = findPreset(presets, filters.priceMin, filters.priceMax);
+  const priceValue = !hasPrice ? '' : pricePreset ? presets.indexOf(pricePreset).toString() : 'custom';
 
   return (
     <div className={styles.band}>
@@ -68,14 +69,13 @@ export function FilterBar({ totals }: { totals: Record<CatalogScope, number> }) 
                 scroll={false}
               >
                 {s.label}
-                <span className={`${segmented.count} tabular`}>{totals[s.value]}</span>
               </Link>
             ))}
           </nav>
 
-          <div className={styles.inline}>
-            <div className={styles.control}>
-              <label htmlFor={`${id}-city`} className="visually-hidden">
+          <div className={styles.fields}>
+            <div className={styles.field}>
+              <label htmlFor={`${id}-city`} className={styles.label}>
                 Grad
               </label>
               <select
@@ -91,9 +91,11 @@ export function FilterBar({ totals }: { totals: Record<CatalogScope, number> }) 
                   </option>
                 ))}
               </select>
+              <Icon name="chevron-down" size={16} className={styles.chevron} />
             </div>
-            <div className={styles.control}>
-              <label htmlFor={`${id}-district`} className="visually-hidden">
+
+            <div className={styles.field}>
+              <label htmlFor={`${id}-district`} className={styles.label}>
                 Naselje
               </label>
               <select
@@ -111,214 +113,92 @@ export function FilterBar({ totals }: { totals: Record<CatalogScope, number> }) 
                   </option>
                 ))}
               </select>
+              <Icon name="chevron-down" size={16} className={styles.chevron} />
             </div>
-            <div className={styles.control}>
-              <label htmlFor={`${id}-kind`} className="visually-hidden">
-                Tip nekretnine
+
+            {showStructure && (
+              <div className={styles.field}>
+                <label htmlFor={`${id}-structure`} className={styles.label}>
+                  Struktura
+                </label>
+                <select
+                  id={`${id}-structure`}
+                  className={styles.select}
+                  value={filters.structures.length > 1 ? 'multiple' : (filters.structures[0] ?? '')}
+                  onChange={(e) => update({ structures: e.target.value ? [e.target.value as Structure] : [] })}
+                >
+                  <option value="">Sve strukture</option>
+                  {filters.structures.length > 1 && (
+                    <option value="multiple">Više struktura ({filters.structures.length})</option>
+                  )}
+                  {structureOptions.map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {messages.structure[o.value]}
+                    </option>
+                  ))}
+                </select>
+                <Icon name="chevron-down" size={16} className={styles.chevron} />
+              </div>
+            )}
+
+            <div className={styles.field}>
+              <label htmlFor={`${id}-price`} className={styles.label}>
+                Cijena
               </label>
               <select
-                id={`${id}-kind`}
+                id={`${id}-price`}
                 className={styles.select}
-                value={filters.kind ?? ''}
-                onChange={(e) => update({ kind: (e.target.value || undefined) as PropertyKind | undefined })}
+                value={priceLocked ? '' : priceValue}
+                disabled={priceLocked}
+                title={priceLocked ? 'Izaberite Prodaja ili Izdavanje' : undefined}
+                onChange={(e) => {
+                  const preset = presets[Number(e.target.value)];
+                  update(
+                    e.target.value === '' || !preset
+                      ? { priceMin: undefined, priceMax: undefined }
+                      : { priceMin: preset.min, priceMax: preset.max },
+                  );
+                }}
               >
-                <option value="">Svi tipovi</option>
-                {kindOptions(facets).map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
+                <option value="">{priceLocked ? 'Izaberite ponudu' : 'Bilo koja'}</option>
+                {presets.map((p, i) => (
+                  <option key={p.label} value={i}>
+                    {p.label}
                   </option>
                 ))}
+                {priceValue === 'custom' && (
+                  <option value="custom" disabled>
+                    {rangeText(filters.priceMin, filters.priceMax, '€')}
+                  </option>
+                )}
               </select>
+              <Icon name="chevron-down" size={16} className={styles.chevron} />
             </div>
-            <div className={`${styles.control} ${styles.price}`}>
-              <NumberField
-                id={`${id}-price-min`}
-                label={`Cijena od (${unit})`}
-                placeholder={`od ${unit}`}
-                className={styles.input}
-                value={scope === 'all' ? undefined : filters.priceMin}
-                disabled={scope === 'all'}
-                describedBy={scope === 'all' ? priceHint : undefined}
-                onCommit={(priceMin) => update({ priceMin })}
-              />
-            </div>
-            <div className={`${styles.control} ${styles.price}`}>
-              <NumberField
-                id={`${id}-price-max`}
-                label={`Cijena do (${unit})`}
-                placeholder={`do ${unit}`}
-                className={styles.input}
-                value={scope === 'all' ? undefined : filters.priceMax}
-                disabled={scope === 'all'}
-                describedBy={scope === 'all' ? priceHint : undefined}
-                onCommit={(priceMax) => update({ priceMax })}
-              />
-            </div>
-            <button
-              type="button"
-              className={styles.more}
-              aria-expanded={expanded}
-              aria-controls={`${id}-more`}
-              onClick={() => setExpanded((v) => !v)}
-            >
-              <Icon name={expanded ? 'minus' : 'plus'} size={18} />
-              {expanded ? 'Manje filtera' : 'Više filtera'}
-            </button>
           </div>
 
           <button
             ref={drawerButtonRef}
             type="button"
-            className={styles.drawerButton}
+            className={styles.allFilters}
             aria-haspopup="dialog"
             aria-expanded={drawerOpen}
             onClick={() => setDrawerOpen(true)}
           >
-            <Icon name="sliders" size={20} />
-            Filteri
-            {active > 0 && (
-              <span className={`${styles.badge} tabular`}>
-                {active}
-                <span className="visually-hidden"> aktivnih</span>
-              </span>
-            )}
+            <Icon name="sliders" size={18} />
+            <span>
+              Svi filteri
+              {active > 0 && (
+                <>
+                  {' '}
+                  <span className="tabular">({active})</span>
+                  <span className="visually-hidden"> aktivnih</span>
+                </>
+              )}
+            </span>
           </button>
         </div>
 
-        {scope === 'all' && (
-          <p id={priceHint} className={styles.hint}>
-            Filter cijene dostupan je nakon izbora prodaje ili izdavanja, jer se kupovne i mjesečne cijene ne
-            porede.
-          </p>
-        )}
-
-        <div
-          id={`${id}-more`}
-          className={styles.moreRow}
-          role="group"
-          aria-label="Dodatni filteri"
-          hidden={!expanded}
-        >
-          <fieldset className={styles.group}>
-            <legend className={styles.groupLabel}>Površina (m²)</legend>
-            <div className={styles.pair}>
-              <NumberField
-                id={`${id}-area-min`}
-                label="Površina od (m²)"
-                placeholder="od"
-                className={styles.input}
-                value={filters.areaMin}
-                onCommit={(areaMin) => update({ areaMin })}
-              />
-              <NumberField
-                id={`${id}-area-max`}
-                label="Površina do (m²)"
-                placeholder="do"
-                className={styles.input}
-                value={filters.areaMax}
-                onCommit={(areaMax) => update({ areaMax })}
-              />
-            </div>
-          </fieldset>
-          <div className={styles.group}>
-            <label htmlFor={`${id}-structure`} className={styles.groupLabel}>
-              Broj soba
-            </label>
-            <select
-              id={`${id}-structure`}
-              className={styles.select}
-              value={filters.structure ?? ''}
-              onChange={(e) => update({ structure: (e.target.value || undefined) as Structure | undefined })}
-            >
-              <option value="">Sve strukture</option>
-              {structureOptions.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className={styles.group}>
-            <label htmlFor={`${id}-furnishing`} className={styles.groupLabel}>
-              Namještenost
-            </label>
-            <select
-              id={`${id}-furnishing`}
-              className={styles.select}
-              value={filters.furnishing ?? ''}
-              onChange={(e) => update({ furnishing: (e.target.value || undefined) as Furnishing | undefined })}
-            >
-              <option value="">Svejedno</option>
-              {furnishingOptions.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
-          </div>
-          <fieldset className={styles.group}>
-            <legend className={styles.groupLabel}>Sprat</legend>
-            <div className={styles.pair}>
-              <NumberField
-                id={`${id}-floor-min`}
-                label="Sprat od (0 = prizemlje)"
-                placeholder="od"
-                className={styles.input}
-                value={filters.floorMin}
-                allowZero
-                onCommit={(floorMin) => update({ floorMin })}
-              />
-              <NumberField
-                id={`${id}-floor-max`}
-                label="Sprat do (0 = prizemlje)"
-                placeholder="do"
-                className={styles.input}
-                value={filters.floorMax}
-                allowZero
-                onCommit={(floorMax) => update({ floorMax })}
-              />
-            </div>
-          </fieldset>
-          <div className={styles.group}>
-            <label htmlFor={`${id}-bathrooms`} className={styles.groupLabel}>
-              Kupatila
-            </label>
-            <select
-              id={`${id}-bathrooms`}
-              className={styles.select}
-              value={filters.bathroomsMin ?? ''}
-              onChange={(e) => update({ bathroomsMin: e.target.value ? Number(e.target.value) : undefined })}
-            >
-              <option value="">Svejedno</option>
-              {bathroomOptions(facets).map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
-          </div>
-          <fieldset className={`${styles.group} ${styles.amenities}`}>
-            <legend className={styles.groupLabel}>Pogodnosti</legend>
-            <div className={styles.checks}>
-              {amenityOptions.map((o) => (
-                <label key={o.value} className={styles.check}>
-                  <input
-                    type="checkbox"
-                    checked={filters.amenities.includes(o.value)}
-                    onChange={(e) =>
-                      update({
-                        amenities: e.target.checked
-                          ? [...filters.amenities, o.value]
-                          : filters.amenities.filter((a) => a !== o.value),
-                      })
-                    }
-                  />
-                  {o.label}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-        </div>
+        <ActiveFilters />
       </div>
 
       <FilterDrawer

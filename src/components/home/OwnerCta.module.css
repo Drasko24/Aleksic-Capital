@@ -32,3 +32,8 @@
     gap: var(--space-10);
   }
 }
+
+/* Night theme: same colour as the header (#0D0F12) instead of the elevated surface. */
+:global(:root[data-theme='night']) .section {
+  background: var(--color-header-bg);
+}

@@ -7,20 +7,21 @@ import { messages } from '@/i18n';
 import { formatNumber } from '@/lib/format';
 import { buildFacets } from '@/lib/properties/facets';
 import {
-  KIND_SLUGS,
   PARAM,
+  PROPERTY_TYPE_SLUGS,
+  STRUCTURE_SLUGS,
   catalogHref,
-  filtersForScope,
   matchesFilters,
   matchesScope,
+  typeHasStructure,
   type CatalogScope,
   type FilterableProperty,
   type PropertyFilters,
 } from '@/lib/properties/filters';
-import type { PropertyKind, TransactionType } from '@/lib/properties/types';
+import type { PropertyType, Structure } from '@/lib/properties/types';
 import { Icon } from '../ui/Icon';
 import segmented from '../ui/segmented.module.css';
-import { BUDGET_PRESETS } from './budget';
+import { BUDGET_CHIPS, budgetTransactionFor, type BudgetChip } from './budget';
 import styles from './SearchStrip.module.css';
 
 const SCOPES: { value: CatalogScope; label: string; param: string }[] = [
@@ -29,24 +30,45 @@ const SCOPES: { value: CatalogScope; label: string; param: string }[] = [
   { value: 'sale', label: messages.transaction.sale, param: 'prodaja' },
 ];
 
-const priceLabel = (amount: number, transaction: TransactionType) =>
-  `${formatNumber(amount)} €${transaction === 'rent' ? messages.property.perMonthSuffix : ''}`;
+const TYPES = Object.keys(PROPERTY_TYPE_SLUGS) as PropertyType[];
+
+const STRUCTURE_CHIPS: { value: Structure; label: string }[] = [
+  { value: 'studio', label: 'Garsonjera' },
+  { value: 'one-bedroom', label: 'Jednosoban' },
+  { value: 'two-bedroom', label: 'Dvosoban' },
+  { value: 'three-bedroom', label: 'Trosoban' },
+  { value: 'four-plus', label: '4+' },
+];
+
+const chipLabel = (chip: BudgetChip) => `${formatNumber(chip.amount)}${chip.bound === 'min' ? '+' : ''} €`;
+
+function Chip({ active, label, hint, onToggle }: { active: boolean; label: string; hint?: string; onToggle: () => void }) {
+  return (
+    <button type="button" className={styles.chip} aria-pressed={active} onClick={onToggle}>
+      <span aria-hidden={hint ? true : undefined}>{label}</span>
+      {hint && <span className="visually-hidden">{hint}</span>}
+      {active && <Icon name="close" size={12} className={styles.chipClose} />}
+    </button>
+  );
+}
 
 /**
- * Homepage search panel (one row on desktop, 2×2 grid on mobile).
+ * Homepage search panel.
  *
- * A GET form to /nekretnine, which forwards to /prodaja or /izdavanje (or lists both
- * for "Sve"), so it also works without JavaScript. With JavaScript the button shows
- * the live number of matching listings, computed from the same filter logic as the catalog.
+ * Desktop: upper row (tabs | Grad | Naselje | Tip | button) and a lower row with
+ * Struktura chips (multi-select, OR) and Cijena do chips (single select).
+ * Mobile: tabs → structure chips → price chips → 2×2 grid (Grad, Naselje, Tip, button).
+ *
+ * A GET form to /nekretnine, so it degrades without JavaScript. With JavaScript the button shows
+ * the live number of matching listings, computed with the same filter functions as the catalog.
+ *
+ * Filter groups combine with AND; structures combine with OR. Price chips are maximum prices,
+ * except the last chip of each list, which is a minimum. Rent and sale use different price scales:
+ * under "Sve" the rental chips are shown and filter rentals only (the search then opens /izdavanje),
+ * and switching to an incompatible tab resets the price.
  *
  * Hydration: Chrome on iOS injects `__gcruniqueid` / `__gcrchildframeremotetoken` attributes into
- * form controls (its Autofill bridge) before React hydrates. They are not part of the React tree,
- * so the controls below opt out of the attribute check with `suppressHydrationWarning` (this only
- * ignores attribute differences on that element, not its children).
- *
- * Prices: sale and rental prices use different scales. With "Sve" selected the price
- * options are grouped by offer type and choosing one switches the selector to that type,
- * so a monthly rent is never compared with a purchase price.
+ * form controls before React hydrates, so the controls opt out with `suppressHydrationWarning`.
  */
 export function SearchStrip({ index }: { index: FilterableProperty[] }) {
   const id = useId();
@@ -55,35 +77,54 @@ export function SearchStrip({ index }: { index: FilterableProperty[] }) {
   const [scope, setScope] = useState<CatalogScope>('all');
   const [city, setCity] = useState('');
   const [district, setDistrict] = useState('');
-  const [kind, setKind] = useState<PropertyKind | ''>('');
-  const [priceMax, setPriceMax] = useState<number | undefined>();
+  const [type, setType] = useState<PropertyType | ''>('');
+  const [structures, setStructures] = useState<Structure[]>([]);
+  const [price, setPrice] = useState<BudgetChip | undefined>();
 
   const districts = city ? (facets.districtsByCity[city] ?? []) : [];
+  const showStructure = typeHasStructure(type || undefined);
+  const priceTransaction = budgetTransactionFor(scope);
+  // A selected rental price narrows "Sve" to rentals.
+  const effectiveScope: CatalogScope = scope === 'all' && price ? 'rent' : scope;
+
   const filters: PropertyFilters = {
     city: city || undefined,
     district: district || undefined,
-    kind: kind || undefined,
-    priceMax,
+    propertyType: type || undefined,
+    structures: showStructure ? structures : [],
+    priceMax: price?.bound === 'max' ? price.amount : undefined,
+    priceMin: price?.bound === 'min' ? price.amount : undefined,
     amenities: [],
     sort: 'newest',
     page: 1,
   };
-  const applied = filtersForScope(filters, scope);
-  const count = index.filter((p) => matchesScope(p, scope) && matchesFilters(p, applied)).length;
+  const count = index.filter((p) => matchesScope(p, effectiveScope) && matchesFilters(p, filters)).length;
+  const dirty = scope !== 'all' || Boolean(city || district || type || structures.length || price);
 
   const changeScope = (next: CatalogScope) => {
-    if (next !== scope) setPriceMax(undefined);
+    if (budgetTransactionFor(next) !== priceTransaction) setPrice(undefined);
     setScope(next);
   };
 
-  const changePrice = (value: string) => {
-    if (!value) return setPriceMax(undefined);
-    const [transaction, amount] = value.includes(':') ? value.split(':') : [scope, value];
-    if (transaction === 'sale' || transaction === 'rent') setScope(transaction);
-    setPriceMax(Number(amount));
+  const changeType = (next: PropertyType | '') => {
+    setType(next);
+    if (!typeHasStructure(next || undefined)) setStructures([]);
   };
 
-  const priceValue = priceMax ? (scope === 'all' ? '' : String(priceMax)) : '';
+  const toggleStructure = (value: Structure) =>
+    setStructures((current) => (current.includes(value) ? current.filter((s) => s !== value) : [...current, value]));
+
+  const togglePrice = (chip: BudgetChip) =>
+    setPrice((current) => (current?.amount === chip.amount && current.bound === chip.bound ? undefined : chip));
+
+  const reset = () => {
+    setScope('all');
+    setCity('');
+    setDistrict('');
+    setType('');
+    setStructures([]);
+    setPrice(undefined);
+  };
 
   return (
     <form
@@ -94,7 +135,7 @@ export function SearchStrip({ index }: { index: FilterableProperty[] }) {
       aria-label="Pretraga nekretnina"
       onSubmit={(event) => {
         event.preventDefault();
-        router.push(catalogHref(scope, filters));
+        router.push(catalogHref(effectiveScope, filters));
       }}
     >
       <fieldset className={styles.transaction}>
@@ -116,7 +157,50 @@ export function SearchStrip({ index }: { index: FilterableProperty[] }) {
         </div>
       </fieldset>
 
-      <div className={styles.field}>
+      <div className={styles.chips}>
+        {showStructure && (
+          <div className={styles.chipGroup} role="group" aria-labelledby={`${id}-structure`}>
+            <span id={`${id}-structure`} className={styles.chipLabel}>
+              Struktura
+            </span>
+            <div className={styles.chipRow}>
+              {STRUCTURE_CHIPS.map((chip) => (
+                <Chip
+                  key={chip.value}
+                  active={structures.includes(chip.value)}
+                  label={chip.label}
+                  hint={chip.value === 'four-plus' ? messages.structure[chip.value] : undefined}
+                  onToggle={() => toggleStructure(chip.value)}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+        <div className={`${styles.chipGroup} ${styles.priceGroup}`} role="group" aria-labelledby={`${id}-price`}>
+          <span id={`${id}-price`} className={styles.chipLabel}>
+            Cijena do
+            {priceTransaction === 'rent' && <span className="visually-hidden"> (mjesečno)</span>}
+          </span>
+          <div className={styles.chipRow}>
+            {BUDGET_CHIPS[priceTransaction].map((chip) => (
+              <Chip
+                key={`${chip.bound}${chip.amount}`}
+                active={price?.amount === chip.amount && price.bound === chip.bound}
+                label={chipLabel(chip)}
+                hint={chip.bound === 'min' ? `od ${formatNumber(chip.amount)} €` : undefined}
+                onToggle={() => togglePrice(chip)}
+              />
+            ))}
+          </div>
+          {dirty && (
+            <button type="button" className={styles.reset} onClick={reset}>
+              Poništi filtere
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className={`${styles.field} ${styles.fieldCity}`}>
         <label htmlFor={`${id}-city`} className={styles.label}>
           Grad
         </label>
@@ -141,7 +225,7 @@ export function SearchStrip({ index }: { index: FilterableProperty[] }) {
         <Icon name="chevron-down" size={18} className={styles.chevron} />
       </div>
 
-      <div className={styles.field}>
+      <div className={`${styles.field} ${styles.fieldDistrict}`}>
         <label htmlFor={`${id}-district`} className={styles.label}>
           Naselje
         </label>
@@ -170,64 +254,31 @@ export function SearchStrip({ index }: { index: FilterableProperty[] }) {
         <Icon name="chevron-down" size={18} className={styles.chevron} />
       </div>
 
-      <div className={styles.field}>
-        <label htmlFor={`${id}-kind`} className={styles.label}>
+      <div className={`${styles.field} ${styles.fieldType}`}>
+        <label htmlFor={`${id}-type`} className={styles.label}>
           Tip
         </label>
         <select
           suppressHydrationWarning
-          id={`${id}-kind`}
-          name={PARAM.kind}
+          id={`${id}-type`}
+          name={PARAM.propertyType}
           className={styles.select}
-          value={kind ? KIND_SLUGS[kind] : ''}
-          onChange={(e) => {
-            const next = (Object.keys(KIND_SLUGS) as PropertyKind[]).find((k) => KIND_SLUGS[k] === e.target.value);
-            setKind(next ?? '');
-          }}
+          value={type ? PROPERTY_TYPE_SLUGS[type] : ''}
+          onChange={(e) => changeType(TYPES.find((t) => PROPERTY_TYPE_SLUGS[t] === e.target.value) ?? '')}
         >
           <option value="">Svi tipovi</option>
-          {facets.kinds.map((k) => (
-            <option key={k} value={KIND_SLUGS[k]}>
-              {messages.kind[k]}
+          {TYPES.map((t) => (
+            <option key={t} value={PROPERTY_TYPE_SLUGS[t]}>
+              {messages.propertyType[t]}
             </option>
           ))}
         </select>
         <Icon name="chevron-down" size={18} className={styles.chevron} />
       </div>
 
-      <div className={styles.field}>
-        <label htmlFor={`${id}-price`} className={styles.label}>
-          Cijena do
-        </label>
-        <select
-          suppressHydrationWarning
-          id={`${id}-price`}
-          name={PARAM.priceMax}
-          className={styles.select}
-          value={priceValue}
-          onChange={(e) => changePrice(e.target.value)}
-        >
-          <option value="">Bilo koja</option>
-          {scope === 'all' ? (
-            (['sale', 'rent'] as const).map((t) => (
-              <optgroup key={t} label={t === 'sale' ? 'Prodaja' : 'Izdavanje (mjesečno)'}>
-                {BUDGET_PRESETS[t].map((amount) => (
-                  <option key={amount} value={`${t}:${amount}`}>
-                    {priceLabel(amount, t)}
-                  </option>
-                ))}
-              </optgroup>
-            ))
-          ) : (
-            BUDGET_PRESETS[scope].map((amount) => (
-              <option key={amount} value={amount}>
-                {priceLabel(amount, scope)}
-              </option>
-            ))
-          )}
-        </select>
-        <Icon name="chevron-down" size={18} className={styles.chevron} />
-      </div>
+      {showStructure && structures.length > 0 && (
+        <input type="hidden" name={PARAM.structure} value={structures.map((s) => STRUCTURE_SLUGS[s]).join(',')} />
+      )}
 
       <div className={styles.go}>
         <button type="submit" className={styles.submit}>

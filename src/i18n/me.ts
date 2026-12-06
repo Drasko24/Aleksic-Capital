@@ -1,4 +1,4 @@
-import type { AmenityId, Furnishing, PropertyKind, Structure, TransactionType } from '@/lib/properties/types';
+import type { AmenityId, Furnishing, PropertyKind, PropertyType, Structure, TransactionType } from '@/lib/properties/types';
 import type { SortOption } from '@/lib/properties/filters';
 
 /** Montenegrin (Latin script, Ijekavian) UI dictionary. */
@@ -38,7 +38,16 @@ export const me = {
     studio: 'Garsonjera',
     penthouse: 'Penthouse',
     duplex: 'Dupleks',
+    house: 'Kuća',
+    commercial: 'Poslovni prostor',
+    land: 'Plac',
   } satisfies Record<PropertyKind, string>,
+  propertyType: {
+    apartment: 'Stan',
+    house: 'Kuća',
+    commercial: 'Poslovni prostor',
+    land: 'Plac',
+  } satisfies Record<PropertyType, string>,
   furnishing: {
     furnished: 'Namješten',
     'semi-furnished': 'Polunamješten',
@@ -78,6 +87,9 @@ export const me = {
     yearBuilt: 'Godina izgradnje',
     furnishing: 'Namještenost',
     heating: 'Grijanje',
+    orientation: 'Orijentacija',
+    joinery: 'Stolarija',
+    energyClass: 'Energetski razred',
     parking: 'Parking',
     deposit: 'Depozit',
     availableFrom: 'Useljivo od',

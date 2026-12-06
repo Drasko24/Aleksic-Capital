@@ -1,13 +1,18 @@
 import type { Fact, FactGroup } from '@/lib/properties/facts';
+import { Icon } from '../ui/Icon';
 import styles from './KeyFacts.module.css';
 
+/** Primary specification strip: one horizontal run of icon + label + value cells. */
 export function KeyFacts({ facts }: { facts: Fact[] }) {
   return (
     <dl className={styles.facts}>
       {facts.map((fact) => (
         <div key={fact.label} className={styles.fact}>
-          <dt className={styles.label}>{fact.label}</dt>
-          <dd className={`${styles.value} tabular`}>{fact.value}</dd>
+          {fact.icon && <Icon name={fact.icon} size={22} className={styles.icon} />}
+          <div className={styles.text}>
+            <dt className={styles.label}>{fact.label}</dt>
+            <dd className={`${styles.value} tabular`}>{fact.value}</dd>
+          </div>
         </div>
       ))}
     </dl>

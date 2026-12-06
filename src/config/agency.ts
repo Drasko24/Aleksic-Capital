@@ -21,7 +21,14 @@ export interface TeamMember {
   /** Paragraphs of biography supplied by the client. */
   bio: string[];
   /** Portrait under /public/images/team/, supplied by the client. */
-  photo: { src: string; width: number; height: number; alt: string };
+  photo: {
+    src: string;
+    width: number;
+    height: number;
+    alt: string;
+    /** Chest-up framing for the About page cards: zoom around the face so heads have the same scale. */
+    framing?: { scale: number; x: string; y: string };
+  };
 }
 
 export interface AgencyConfig {
@@ -74,6 +81,7 @@ const teamMembers: TeamMember[] = [
       width: 1086,
       height: 1448,
       alt: 'Portret: Ivan Aleksić, specijalista građanskog prava',
+      framing: { scale: 1.3, x: '53%', y: '14%' },
     },
   },
   {
@@ -94,6 +102,7 @@ const teamMembers: TeamMember[] = [
       width: 1086,
       height: 1448,
       alt: 'Portret: Ivan Aleksić, diplomirani pravnik',
+      framing: { scale: 1, x: '46%', y: '20%' },
     },
   },
 ];

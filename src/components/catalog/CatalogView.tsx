@@ -16,7 +16,6 @@ import { PropertyGrid } from '../property/PropertyGrid';
 import { buttonClass } from '../ui/button';
 import { DemoNotice } from '../ui/DemoNotice';
 import { Icon } from '../ui/Icon';
-import { ActiveFilters } from './ActiveFilters';
 import { CatalogProvider } from './CatalogProvider';
 import { FilterBar } from './FilterBar';
 import { Pagination } from './Pagination';
@@ -38,21 +37,14 @@ export const catalogCopy: Record<CatalogScope, { title: string; intro: string }>
   },
 };
 
-const listingForms = ['oglas', 'oglasa', 'oglasa'] as const;
-
 /** Shared catalog for /nekretnine (all), /prodaja and /izdavanje. All state lives in URL params. */
 export async function CatalogView({ scope, searchParams }: { scope: CatalogScope; searchParams: SearchParamsInput }) {
   const filters = parseFilters(searchParams, cityIds);
-  const [result, totals, index] = await Promise.all([
-    propertyRepository.list(scope, filters),
-    propertyRepository.countByTransaction(),
-    propertyRepository.listFilterIndex(),
-  ]);
+  const [result, index] = await Promise.all([propertyRepository.list(scope, filters), propertyRepository.listFilterIndex()]);
   const facets = buildFacets(index);
   const basePath = scopePath(scope);
   const city = filters.city ? getCity(filters.city) : undefined;
   const copy = catalogCopy[scope];
-  const scopeTotals = { all: totals.sale + totals.rent, sale: totals.sale, rent: totals.rent };
 
   return (
     <CatalogProvider scope={scope} filters={filters} facets={facets} index={index}>
@@ -74,26 +66,19 @@ export async function CatalogView({ scope, searchParams }: { scope: CatalogScope
               </h1>
               <p className={styles.intro}>{copy.intro}</p>
             </div>
-            <p className={styles.total}>
-              <span className={`${styles.totalNumber} tabular`}>{scopeTotals[scope]}</span>{' '}
-              {plural(scopeTotals[scope], listingForms)}
-            </p>
           </div>
         </div>
       </section>
 
-      <FilterBar totals={scopeTotals} />
+      <FilterBar />
 
       <section className={styles.results} aria-labelledby="results-count">
         <div className="container">
           <div className={styles.toolbar}>
-            <div className={styles.summary}>
-              <p id="results-count" className={styles.count} role="status">
-                <strong className="tabular">{result.total}</strong>{' '}
-                {plural(result.total, ['nekretnina', 'nekretnine', 'nekretnina'])}
-              </p>
-              <ActiveFilters />
-            </div>
+            <p id="results-count" className={styles.count} role="status">
+              <strong className="tabular">{result.total}</strong>{' '}
+              {plural(result.total, ['nekretnina', 'nekretnine', 'nekretnina'])}
+            </p>
             <SortSelect />
           </div>
 
@@ -111,6 +96,7 @@ export async function CatalogView({ scope, searchParams }: { scope: CatalogScope
                 priorityCount={3}
                 headingLevel="h2"
                 showTransaction
+                variant="editorial"
               />
             ) : (
               <div className={styles.empty}>

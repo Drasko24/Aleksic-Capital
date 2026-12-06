@@ -5,6 +5,7 @@ import { AmenityList } from '@/components/property/AmenityList';
 import { ContactPanel } from '@/components/property/ContactPanel';
 import { Gallery } from '@/components/property/Gallery';
 import { FactGroups, KeyFacts } from '@/components/property/KeyFacts';
+import { LocationSection } from '@/components/property/LocationSection';
 import { MobileContactBar } from '@/components/property/MobileContactBar';
 import { PropertyGrid } from '@/components/property/PropertyGrid';
 import { SaveButton } from '@/components/property/SaveButton';
@@ -54,6 +55,7 @@ export default async function PropertyPage({ params }: Params) {
   const backPath = transactionPath(property.transaction);
   const statusLabel = property.status !== 'available' ? messages.property.status[property.status] : null;
   const amenities = property.amenities;
+  const factGroups = detailedFactGroups(property);
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -92,16 +94,20 @@ export default async function PropertyPage({ params }: Params) {
         <Gallery images={property.images} title={property.title} place={place} />
 
         <header className={styles.header}>
-          <p className={styles.tags}>
-            <span className={styles.tag}>{messages.transaction[property.transaction]}</span>
-            {statusLabel && <span className={`${styles.tag} ${styles.statusTag}`}>{statusLabel}</span>}
-          </p>
-          <h1 className={styles.title}>{property.title}</h1>
-          <p className={styles.place}>
-            <Icon name="map-pin" size={16} />
-            {place}
-            {property.location.note && <> — {property.location.note}</>}
-          </p>
+          <div className={styles.headLeft}>
+            <p className={styles.tags}>
+              <span className={styles.tag}>{messages.transaction[property.transaction]}</span>
+              {statusLabel && <span className={`${styles.tag} ${styles.statusTag}`}>{statusLabel}</span>}
+            </p>
+            <h1 className={styles.title}>{property.title}</h1>
+            <p className={styles.place}>
+              <Icon name="map-pin" size={16} />
+              <span>
+                {place}
+                {property.location.note && <> — {property.location.note}</>}
+              </span>
+            </p>
+          </div>
           <div className={styles.priceBlock}>
             {property.price ? (
               <p className={`${styles.price} tabular`}>
@@ -114,11 +120,6 @@ export default async function PropertyPage({ params }: Params) {
               <p className={styles.price}>{messages.property.priceOnRequest}</p>
             )}
             {perSquare && <p className={`${styles.perSquare} tabular`}>{perSquare}</p>}
-            {property.reference && (
-              <p className={styles.reference}>
-                {messages.property.reference}: <span className="tabular">{property.reference}</span>
-              </p>
-            )}
           </div>
         </header>
 
@@ -148,14 +149,26 @@ export default async function PropertyPage({ params }: Params) {
               </section>
             )}
 
-            <section aria-labelledby="karakteristike" className={styles.block}>
-              <h2 id="karakteristike" className={styles.blockTitle}>
-                Detaljne karakteristike
-              </h2>
-              <FactGroups groups={detailedFactGroups(property)} />
-            </section>
+            {factGroups.length > 0 && (
+              <section aria-labelledby="karakteristike" className={styles.block}>
+                <h2 id="karakteristike" className={styles.blockTitle}>
+                  Detaljne karakteristike
+                </h2>
+                <FactGroups groups={factGroups} />
+              </section>
+            )}
 
-            <p className={styles.published}>Objavljeno {formatDate(property.publishedAt)}</p>
+            <LocationSection property={property} place={place} />
+
+            <p className={styles.published}>
+              Objavljeno {formatDate(property.publishedAt)}
+              {property.reference && (
+                <>
+                  {' · '}
+                  {messages.property.reference}: <span className="tabular">{property.reference}</span>
+                </>
+              )}
+            </p>
           </div>
 
           <div className={styles.aside}>

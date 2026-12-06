@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { messages } from '@/i18n';
 import { plural } from '@/lib/format';
 import type { PropertyImage } from '@/lib/properties/types';
@@ -15,25 +15,41 @@ interface GalleryProps {
   place?: string;
 }
 
+/** Desktop = bento grid (matches the CSS breakpoint in Gallery.module.css). */
+const DESKTOP_QUERY = '(min-width: 1024px)';
+const subscribeDesktop = (notify: () => void) => {
+  const query = window.matchMedia(DESKTOP_QUERY);
+  query.addEventListener('change', notify);
+  return () => query.removeEventListener('change', notify);
+};
+const BENTO_MAX = 5;
+
 /**
- * Property gallery.
- * - One large photograph: native swipe (scroll-snap) on touch, arrow buttons and
- *   ←/→ keys on desktop; location and counter over its lower edge.
- * - Thumbnail strip below selects a photograph.
- * - Clicking the photograph or "Sve fotografije" opens the lightbox: modal <dialog>,
- *   swipe + arrow keys + buttons, focus returns to the trigger.
+ * Property gallery — ONE list of photographs, two presentations (so each photograph is a single
+ * <img> and is requested once; the first one is the prioritised LCP image everywhere).
+ * - Below 1024px: the list is a swipeable scroll-snap track with a counter and a
+ *   "Sve fotografije" button.
+ * - From 1024px: the same list becomes an asymmetric 1 + 4 bento grid (60/40, 8px gaps); photographs
+ *   beyond the fifth are hidden and never duplicated. "Sve fotografije (N)" sits on the last tile.
+ * - Any photograph opens the lightbox at that photograph: modal <dialog>, swipe + arrow keys +
+ *   buttons, focus returns to the trigger.
  */
 export function Gallery({ images, title, place }: GalleryProps) {
   const trackRef = useRef<HTMLUListElement>(null);
-  const thumbsRef = useRef<HTMLUListElement>(null);
   const [slide, setSlide] = useState(0);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
+  const desktop = useSyncExternalStore(
+    subscribeDesktop,
+    () => window.matchMedia(DESKTOP_QUERY).matches,
+    () => false,
+  );
   const count = images.length;
+  const shown = Math.min(count, BENTO_MAX);
   const illustrative = images.some((img) => img.illustrative);
 
   // Target of a programmatic (smooth) scroll: intermediate scroll positions are ignored until
-  // it is reached, so the counter and the selected thumbnail never flicker back.
+  // it is reached, so the counter never flickers back.
   const targetRef = useRef<number | null>(null);
   const settleTimer = useRef<number | undefined>(undefined);
 
@@ -62,17 +78,6 @@ export function Gallery({ images, title, place }: GalleryProps) {
     [count],
   );
 
-  // Keep the active thumbnail visible inside its strip (without scrolling the page).
-  useEffect(() => {
-    const strip = thumbsRef.current;
-    const thumb = strip?.children[slide] as HTMLElement | undefined;
-    if (!strip || !thumb) return;
-    const left = thumb.offsetLeft - strip.offsetLeft;
-    if (left < strip.scrollLeft || left + thumb.offsetWidth > strip.scrollLeft + strip.clientWidth) {
-      strip.scrollTo({ left: left - strip.clientWidth / 2 + thumb.offsetWidth / 2 });
-    }
-  }, [slide]);
-
   const open = (index: number, trigger: HTMLElement) => {
     triggerRef.current = trigger;
     setLightboxIndex(index);
@@ -83,13 +88,14 @@ export function Gallery({ images, title, place }: GalleryProps) {
   }
 
   return (
-    <div className={styles.gallery}>
+    <div className={styles.gallery} data-count={shown}>
       <div
         className={styles.stage}
         role="group"
         aria-roledescription="galerija"
         aria-label={`Galerija: ${title}`}
         onKeyDown={(e) => {
+          if (desktop) return;
           if (e.key === 'ArrowRight') {
             e.preventDefault();
             goTo(slide + 1);
@@ -100,27 +106,56 @@ export function Gallery({ images, title, place }: GalleryProps) {
         }}
       >
         <ul ref={trackRef} role="list" className={styles.track} onScroll={onTrackScroll}>
-          {images.map((image, index) => (
-            <li key={image.src} className={styles.item} aria-hidden={index !== slide || undefined}>
-              <button
-                type="button"
-                className={styles.open}
-                tabIndex={index === slide ? 0 : -1}
-                onClick={(e) => open(index, e.currentTarget)}
-                aria-label={`Uvećaj fotografiju ${index + 1} od ${count}: ${image.alt}`}
+          {images.map((image, index) => {
+            const hiddenOnDesktop = index >= BENTO_MAX;
+            // Slides that are off-screen in the phone track stay out of the tab order and the
+            // accessibility tree; in the desktop grid every visible tile is reachable.
+            const inactive = desktop ? hiddenOnDesktop : index !== slide;
+            return (
+              <li
+                key={image.src}
+                className={styles.item}
+                data-extra={hiddenOnDesktop || undefined}
+                aria-hidden={inactive || undefined}
               >
-                <Image
-                  src={image.src}
-                  alt={image.alt}
-                  fill
-                  priority={index === 0}
-                  quality={80}
-                  sizes="(min-width: 1280px) 1200px, 100vw"
-                  className={styles.image}
-                />
-              </button>
-            </li>
-          ))}
+                <button
+                  type="button"
+                  className={styles.open}
+                  tabIndex={inactive ? -1 : 0}
+                  onClick={(e) => open(index, e.currentTarget)}
+                  aria-label={`Uvećaj fotografiju ${index + 1} od ${count}: ${image.alt}`}
+                >
+                  <Image
+                    src={image.src}
+                    alt={image.alt}
+                    fill
+                    priority={index === 0}
+                    quality={index === 0 ? 80 : 70}
+                    sizes={
+                      index === 0
+                        ? '(min-width: 1280px) 780px, (min-width: 1024px) 60vw, 100vw'
+                        : '(min-width: 1280px) 390px, (min-width: 1024px) 20vw, 100vw'
+                    }
+                    className={styles.image}
+                  />
+                </button>
+                {index === 0 && place && <p className={styles.bentoPlace}>{place}</p>}
+                {index === shown - 1 && count > 1 && (
+                  <button
+                    type="button"
+                    className={styles.bentoAll}
+                    tabIndex={desktop ? 0 : -1}
+                    onClick={(e) => open(index, e.currentTarget)}
+                  >
+                    <Icon name="expand" size={16} />
+                    <span>
+                      Sve fotografije <span className="tabular">({count})</span>
+                    </span>
+                  </button>
+                )}
+              </li>
+            );
+          })}
         </ul>
 
         {illustrative && <p className={styles.illustrative}>{messages.property.illustrativePhotos}</p>}
@@ -153,24 +188,6 @@ export function Gallery({ images, title, place }: GalleryProps) {
           </button>
         </div>
       </div>
-
-      {count > 1 && (
-        <ul ref={thumbsRef} role="list" className={styles.thumbs} aria-label="Izbor fotografije">
-          {images.map((image, index) => (
-            <li key={image.src}>
-              <button
-                type="button"
-                className={styles.thumb}
-                aria-current={index === slide}
-                aria-label={`Prikaži fotografiju ${index + 1} od ${count}`}
-                onClick={() => goTo(index)}
-              >
-                <Image src={image.src} alt="" fill sizes="112px" quality={60} className={styles.image} />
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
 
       <Lightbox
         images={images}

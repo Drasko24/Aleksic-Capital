@@ -8,9 +8,10 @@ interface PropertyGridProps {
   /** Number of leading cards to load eagerly (above the fold). */
   priorityCount?: number;
   headingLevel?: 'h2' | 'h3';
+  variant?: 'editorial';
 }
 
-export function PropertyGrid({ properties, showTransaction, priorityCount = 0, headingLevel }: PropertyGridProps) {
+export function PropertyGrid({ properties, showTransaction, priorityCount = 0, headingLevel, variant }: PropertyGridProps) {
   return (
     <ul role="list" className={styles.grid}>
       {properties.map((property, index) => (
@@ -20,6 +21,7 @@ export function PropertyGrid({ properties, showTransaction, priorityCount = 0, h
             showTransaction={showTransaction}
             priority={index < priorityCount}
             headingLevel={headingLevel}
+            variant={variant}
           />
         </li>
       ))}

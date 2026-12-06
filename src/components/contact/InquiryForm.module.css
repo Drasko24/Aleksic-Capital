@@ -167,3 +167,22 @@
   outline: 2px solid var(--color-focus-ring);
   outline-offset: 3px;
 }
+
+/* Property page: bronze/gold primary button with a gold diagonal arrow on a dark chip. */
+.arrowChip {
+  padding-right: var(--space-3);
+}
+
+.arrowDot {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--color-dark-surface);
+  color: var(--color-accent-on-dark);
+}
+
+.arrowChip:hover svg {
+  transform: translate(2px, -2px);
+}

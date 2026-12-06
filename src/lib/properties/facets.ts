@@ -12,7 +12,7 @@ export interface SearchFacets {
   maxBathrooms: number;
 }
 
-const KIND_ORDER: PropertyKind[] = ['apartment', 'studio', 'penthouse', 'duplex'];
+const KIND_ORDER: PropertyKind[] = ['apartment', 'studio', 'penthouse', 'duplex', 'house', 'commercial', 'land'];
 const collator = new Intl.Collator('sr-Latn-ME');
 
 /** Derives filter options from actual listings — never offers an option no listing has. */

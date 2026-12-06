@@ -12,7 +12,7 @@ describe('parseFilters / serializeFilters', () => {
     const filters = parseFilters(params, cities);
     expect(filters).toMatchObject({
       city: 'budva',
-      structure: 'two-bedroom',
+      structures: ['two-bedroom'],
       priceMin: 100000,
       priceMax: 300000,
       areaMin: 50,
@@ -26,7 +26,7 @@ describe('parseFilters / serializeFilters', () => {
 
   it('ignores unknown or malicious values', () => {
     const filters = parseFilters({ grad: 'paris', struktura: '<script>', cijenaDo: '-5', sortiranje: 'x', strana: 'abc' }, cities);
-    expect(filters).toEqual({ amenities: [], sort: 'newest', page: 1, city: undefined, structure: undefined, priceMin: undefined, priceMax: undefined, areaMin: undefined, areaMax: undefined, furnishing: undefined });
+    expect(filters).toEqual({ amenities: [], sort: 'newest', page: 1, city: undefined, structures: [], propertyType: undefined, priceMin: undefined, priceMax: undefined, areaMin: undefined, areaMax: undefined, furnishing: undefined });
   });
 
   it('swaps inverted ranges', () => {
@@ -48,8 +48,21 @@ describe('matchesFilters', () => {
   const sale = demoProperties.filter((p) => p.transaction === 'sale');
 
   it('filters by city and structure', () => {
-    const result = sale.filter((p) => matchesFilters(p, { ...base, city: 'podgorica', structure: 'one-bedroom' }));
+    const result = sale.filter((p) => matchesFilters(p, { ...base, city: 'podgorica', structures: ['one-bedroom'] }));
     expect(result.map((p) => p.id)).toEqual(['demo-06']);
+  });
+
+  it('combines structures with OR and ignores them for land', () => {
+    const multi = sale.filter((p) => matchesFilters(p, { ...base, structures: ['studio', 'one-bedroom'] }));
+    expect(multi.length).toBeGreaterThan(sale.filter((p) => matchesFilters(p, { ...base, structures: ['studio'] })).length);
+    expect(multi.every((p) => ['studio', 'one-bedroom'].includes(p.structure))).toBe(true);
+    expect(sale.some((p) => matchesFilters(p, { ...base, propertyType: 'house' }))).toBe(false);
+    expect(sale.filter((p) => matchesFilters(p, { ...base, propertyType: 'apartment' }))).toHaveLength(sale.length);
+  });
+
+  it('round-trips structures and property type', () => {
+    const query = serializeFilters({ ...base, propertyType: 'apartment', structures: ['studio', 'four-plus'] }).toString();
+    expect(parseFilters(new URLSearchParams(query), cities)).toMatchObject({ propertyType: 'apartment', structures: ['studio', 'four-plus'] });
   });
 
   it('treats balcony as satisfying the terrace filter', () => {

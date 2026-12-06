@@ -19,6 +19,8 @@ interface PropertyCardProps {
   priority?: boolean;
   sizes?: string;
   headingLevel?: 'h2' | 'h3';
+  /** Catalog presentation: surface card with location above a serif title, then facts and price. */
+  variant?: 'editorial';
 }
 
 const actionIcon: Record<ContactAction['kind'], IconName> = { phone: 'phone', email: 'mail', whatsapp: 'message' } // whatsapp uses BrandIcon;
@@ -35,6 +37,7 @@ export function PropertyCard({
   priority = false,
   sizes = '(min-width: 1024px) 31vw, (min-width: 640px) 46vw, 92vw',
   headingLevel: Heading = 'h3',
+  variant,
 }: PropertyCardProps) {
   const city = getCity(property.location.city);
   const place = [property.location.district, city?.name].filter(Boolean).join(', ');
@@ -44,7 +47,7 @@ export function PropertyCard({
   const actions = listingContactActions({ title: property.title, url: `${siteUrl}${href}` });
 
   return (
-    <article className={styles.card}>
+    <article className={`${styles.card} ${variant === 'editorial' ? styles.editorial : ''}`}>
       <div className={styles.media}>
         {property.cover ? (
           <Image

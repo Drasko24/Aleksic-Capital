@@ -1,10 +1,12 @@
 import { messages } from '@/i18n';
+import type { IconName } from '@/components/ui/Icon';
 import { formatArea, formatDate, formatNumber, plural } from '../format';
 import type { Property } from './types';
 
 export interface Fact {
   label: string;
   value: string;
+  icon?: IconName;
 }
 
 const m = messages.property;
@@ -15,21 +17,21 @@ function floorLabel(p: Property): string | null {
   return p.totalFloors ? `${level} od ${p.totalFloors}` : level;
 }
 
-/** Up to six essential characteristics for the compact key-facts grid. Unknown facts are omitted. */
+/**
+ * The primary specification strip: area, structure, floor, furnishing, plus bedrooms and
+ * bathrooms when known. Unknown facts are omitted. These values are NOT repeated in
+ * `detailedFactGroups`.
+ */
 export function keyFacts(p: Property): Fact[] {
   const facts: (Fact | null)[] = [
-    { label: m.area, value: formatArea(p.area) },
-    { label: m.structure, value: messages.structure[p.structure] },
-    p.bedrooms !== undefined ? { label: m.bedrooms, value: String(p.bedrooms) } : null,
-    p.bathrooms !== undefined ? { label: m.bathrooms, value: String(p.bathrooms) } : null,
-    floorLabel(p) ? { label: m.floor, value: floorLabel(p)! } : null,
-    p.transaction === 'rent' && p.furnishing
-      ? { label: m.furnishing, value: messages.furnishing[p.furnishing] }
-      : p.yearBuilt
-        ? { label: m.yearBuilt, value: String(p.yearBuilt) }
-        : null,
+    { label: m.area, value: formatArea(p.area), icon: 'area' },
+    { label: m.structure, value: messages.structure[p.structure], icon: 'rooms' },
+    floorLabel(p) ? { label: m.floor, value: floorLabel(p)!, icon: 'layers' } : null,
+    p.furnishing ? { label: m.furnishing, value: messages.furnishing[p.furnishing], icon: 'sofa' } : null,
+    p.bedrooms !== undefined ? { label: m.bedrooms, value: String(p.bedrooms), icon: 'bed' } : null,
+    p.bathrooms !== undefined ? { label: m.bathrooms, value: String(p.bathrooms), icon: 'bath' } : null,
   ];
-  return facts.filter((f): f is Fact => f !== null).slice(0, 6);
+  return facts.filter((f): f is Fact => f !== null);
 }
 
 export interface FactGroup {
@@ -38,8 +40,8 @@ export interface FactGroup {
 }
 
 /**
- * Detailed characteristics grouped for the "Detaljne karakteristike" section.
- * Only known facts are listed; empty groups are dropped.
+ * Additional characteristics for "Detaljne karakteristike": only what the primary strip does not
+ * already show, and only what the listing data actually contains.
  */
 export function detailedFactGroups(p: Property): FactGroup[] {
   const groups: { title: string; facts: (Fact | null)[] }[] = [
@@ -47,26 +49,17 @@ export function detailedFactGroups(p: Property): FactGroup[] {
       title: 'Osnovni podaci',
       facts: [
         { label: 'Vrsta nekretnine', value: messages.kind[p.kind] },
-        { label: 'Ponuda', value: messages.transaction[p.transaction] },
         p.reference ? { label: m.reference, value: p.reference } : null,
         p.yearBuilt ? { label: m.yearBuilt, value: String(p.yearBuilt) } : null,
+        p.energyClass ? { label: m.energyClass, value: p.energyClass } : null,
       ],
     },
     {
-      title: 'Prostor',
+      title: 'Prostor i instalacije',
       facts: [
-        { label: m.area, value: formatArea(p.area) },
         p.terraceArea ? { label: m.terrace, value: formatArea(p.terraceArea) } : null,
-        { label: m.structure, value: messages.structure[p.structure] },
-        p.bedrooms !== undefined ? { label: m.bedrooms, value: String(p.bedrooms) } : null,
-        p.bathrooms !== undefined ? { label: m.bathrooms, value: String(p.bathrooms) } : null,
-        floorLabel(p) ? { label: m.floor, value: floorLabel(p)! } : null,
-      ],
-    },
-    {
-      title: 'Opremljenost i instalacije',
-      facts: [
-        p.furnishing ? { label: m.furnishing, value: messages.furnishing[p.furnishing] } : null,
+        p.orientation ? { label: m.orientation, value: p.orientation } : null,
+        p.joinery ? { label: m.joinery, value: p.joinery } : null,
         p.heating ? { label: m.heating, value: p.heating } : null,
         p.parkingSpaces
           ? { label: m.parking, value: `${p.parkingSpaces} ${plural(p.parkingSpaces, ['mjesto', 'mjesta', 'mjesta'])}` }

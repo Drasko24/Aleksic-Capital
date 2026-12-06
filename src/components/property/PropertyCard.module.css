@@ -259,3 +259,42 @@
   outline: 2px solid var(--color-focus-ring);
   outline-offset: -2px;
 }
+
+/* Editorial variant (catalog): same surface card as the homepage (white/dark surface, 1px border,
+ * 6px corners) so listings stand apart from the page background; text hierarchy is
+ * location (small caps) → serif title → facts → price. */
+.editorial .body {
+  padding: var(--space-4);
+  gap: var(--space-1);
+}
+
+.editorial .place {
+  order: -1;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-muted-foreground);
+}
+
+.editorial .place svg {
+  display: none;
+}
+
+.editorial .title {
+  min-height: 2.5em;
+  margin-top: var(--space-1);
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 1.15rem + 0.35vw, 1.5rem);
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.editorial .facts {
+  margin-top: var(--space-1);
+}
+
+.editorial .price {
+  padding-top: var(--space-2);
+}
+
