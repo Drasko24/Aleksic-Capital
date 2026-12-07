@@ -1,0 +1,54 @@
+import 'server-only';
+import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
+import * as schema from '@/db/schema';
+
+// Audit log (plan §5): događaj, akter i entitet; detalji su samo bezbjedne primitivne vrijednosti.
+// Lozinke, tokeni, kolačići, tajne i emailovi NE ulaze: ključevi se odbacuju po imenu, a stringovi koji liče na
+// email ili dugi token po vrijednosti. Čitanje loga i čišćenje su van ac_app uloge (samo INSERT).
+type Db = PostgresJsDatabase<typeof schema>;
+
+export type AuditAction =
+  | 'auth.login.succeeded'
+  | 'auth.login.failed'
+  | 'auth.logout'
+  | 'auth.password.changed'
+  | 'auth.password.reset'
+  | 'auth.sessions.revoked'
+  | 'user.created'
+  | 'user.deactivated'
+  | 'user.activated';
+
+const SENSITIVE_KEY = /pass|pwd|token|secret|cookie|authorization|email|hash|otp|code|session[-_]?id/i;
+const EMAIL_VALUE = /[^\s@]+@[^\s@]+\.[^\s@]+/;
+const TOKEN_VALUE = /^[A-Za-z0-9_\-+/=.]{32,}$/;
+
+export function sanitizeDetails(details: Record<string, unknown> | undefined): Record<string, string | number | boolean | null> {
+  const out: Record<string, string | number | boolean | null> = {};
+  for (const [key, value] of Object.entries(details ?? {})) {
+    if (SENSITIVE_KEY.test(key)) continue;
+    if (value === null || typeof value === 'number' || typeof value === 'boolean') out[key] = value;
+    else if (typeof value === 'string') {
+      if (EMAIL_VALUE.test(value) || TOKEN_VALUE.test(value)) continue;
+      out[key] = value.slice(0, 200);
+    }
+  }
+  return out;
+}
+
+export interface AuditEvent {
+  action: AuditAction;
+  actorId?: string | null;
+  entity?: string;
+  entityId?: string;
+  details?: Record<string, unknown>;
+}
+
+export async function audit(db: Db, event: AuditEvent): Promise<void> {
+  await db.insert(schema.auditLog).values({
+    action: event.action,
+    actorId: event.actorId ?? null,
+    entity: event.entity ?? null,
+    entityId: event.entityId ?? null,
+    details: sanitizeDetails(event.details),
+  });
+}
