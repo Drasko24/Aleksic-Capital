@@ -96,6 +96,7 @@ Mobilni prvo, postojeći design tokeni, crnogorski (latinica, ijekavica). Lista 
 - Serijalizacija: `Date` → string; contract test fixture vs DB pokriva razlike.
 - **Invalidacija:** sve mutacije oglasa i fotografija (redosljed, naslovna, brisanje, izmjene, objava, arhiva, dostupnost, cijena, istaknuti) idu kroz Server Actions sa `updateTag`. Route Handler (upload) koristi `revalidateTag`; ako prvi sljedeći javni zahtjev vidi stare podatke, koristi se dokumentovana opcija za trenutno isticanje. **Acceptance:** prvi javni zahtjev poslije mutacije vraća novu verziju (katalog, detalj, početna, `/api/nekretnine`, sitemap).
 - **Dokaz „build bez baze“** (faza 3): `next build` uz zaustavljen db kontejner (`docker compose stop db`) ili uz `DATABASE_URL` na nedostupan host. Sam uspješan `next build` nije dokaz, jer Next učitava `.env`.
+- **Test ruta** `POST /api/test-helpers/invalidate` (faza 3) postoji samo za testove i vraća 404 bez `AC_TEST_HELPERS=1` i `AC_TEST_TOKEN` (testirano na produkcijskom buildu). **Uklanja se u fazi 5**, kad testovi pređu na prave Server Actions.
 - `next build` prolazi bez baze (`generateStaticParams` ne smije tražiti bazu; sitemap dinamičan). Novi oglasi su vidljivi bez builda.
 - Javni query layer ima `publication='published'` ugrađen u svaku funkciju. Draft i archived nisu dostupni u katalogu, detalju, sitemapu ni API-ju. Sold/rented zadržavaju postojeće ponašanje. Admin stranice i privatni podaci: `no-store`.
 
