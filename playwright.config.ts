@@ -11,6 +11,12 @@ export default defineConfig({
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
     { name: 'mobile', use: { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 }, hasTouch: true } },
   ],
-  // Requires a production build: `npm run build` first.
-  webServer: { command: `npx next start -p ${port}`, port, reuseExistingServer: true },
+  // Gradi i služi iz vlastitog distDir-a (.next-e2e), nikad iz .next dev servera; server se uvijek pokreće iznova.
+  webServer: {
+    command: `npx next build && npx next start -p ${port}`,
+    env: { NEXT_DIST_DIR: '.next-e2e' },
+    port,
+    reuseExistingServer: false,
+    timeout: 300_000,
+  },
 });
