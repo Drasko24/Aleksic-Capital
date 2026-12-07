@@ -5,7 +5,7 @@ Grana `backend`. Pun izlaz provjera je u `docs/plans/raw/phase-1-*.txt`.
 ## Popravka migracije (commit `fix(db)`)
 - **Uzrok:** `0001_constraints_and_audit` je počinjao sa `ALTER TABLE ... ALTER CONSTRAINT ... DEFERRABLE` nad UNIQUE ograničenjem. PostgreSQL to dozvoljava samo za strane ključeve. Migrator radi sve u jednoj transakciji, pa se vraćao i `0000_init`. `drizzle-kit migrate` je tu grešku gutao: pravio je tabelu `__drizzle_migrations`, prijavljivao uspjeh i nije primijenio ništa. Direktan poziv `drizzle-orm` migratora je pokazao pravu grešku.
 - **Isključeno:** journal je ispravan (2 entry-ja, oba .sql postoje), `out` i migrations folder su ista putanja (`./drizzle`; `scripts/migrate.mjs` ne postoji, migrira se kroz `drizzle-kit migrate`), a konekcija ide na očekivanu bazu kao `ac_owner`.
-- **Popravka:** migracije su regenerisane (`drizzle-kit generate`, pa `generate --custom --name constraints_and_audit`). Baze su bile prazne, pa zamjena nije diralala ništa primijenjeno. Custom SQL sada radi `DROP CONSTRAINT` + `ADD CONSTRAINT ... UNIQUE ... DEFERRABLE INITIALLY DEFERRED`. Ostatak 0001 je nepromijenjen. Journal nije ručno uređivan.
+- **Popravka:** migracije su regenerisane (`drizzle-kit generate`, pa `generate --custom --name constraints_and_audit`). Baze su bile prazne, pa zamjena nije dirala ništa primijenjeno. Custom SQL sada radi `DROP CONSTRAINT` + `ADD CONSTRAINT ... UNIQUE ... DEFERRABLE INITIALLY DEFERRED`. Ostatak 0001 je nepromijenjen. Journal nije ručno uređivan.
 - **Dokaz** (`phase-1-migrate-test.txt`, `phase-1-migrate-dev.txt`): od nule na `aleksic_capital_test` i na dev bazi `__drizzle_migrations` ima 2 reda (= 2 entry-ja), svih 9 tabela je u `public`, a drugo pokretanje ne mijenja ništa. Na dev bazi je migrirano preko `npm run db:migrate`, na test bazi preko `drizzle-orm` migratora (jer skript čita `MIGRATE_DATABASE_URL`, tj. dev).
 
 ## Isporučeno
@@ -17,7 +17,7 @@ Grana `backend`. Pun izlaz provjera je u `docs/plans/raw/phase-1-*.txt`.
 ## Provjere koje su stvarno izvršene
 | Provjera | Rezultat |
 |---|---|
-| `npm run test:db` (test baza, 6 fajlova) | 47/47 prošlo |
+| `npm run test:db` (test baza, 7 fajlova) | 49/49 prošlo |
 | `npx vitest run` (postojeći unit) | 19/19 prošlo |
 | `npx tsc --noEmit` | exit 0 |
 | `npm run lint` | bez grešaka |
