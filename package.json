@@ -12,22 +12,35 @@
     "test:e2e": "playwright test",
     "images:optimize": "node scripts/optimize-images.mjs",
     "images:hero": "node scripts/optimize-hero-images.mjs",
-    "images:logo": "node scripts/prepare-logo.mjs"
+    "images:logo": "node scripts/prepare-logo.mjs",
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "test:db": "vitest run --config vitest.db.config.ts",
+    "spike:auth": "node spikes/auth-next/run.mjs"
   },
   "dependencies": {
+    "better-auth": "^1.7.29",
+    "drizzle-orm": "^0.45.4",
     "next": "^16.4.6",
+    "nodemailer": "^10.6.4",
+    "postgres": "^3.4.10",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "server-only": "^0.0.1"
+    "server-only": "^0.0.1",
+    "sharp": "^0.35.6",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",
     "@types/node": "^22.20.7",
+    "@types/nodemailer": "^8.0.2",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "drizzle-kit": "^0.31.11",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.4.6",
-    "sharp": "^0.35.6",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"
   }

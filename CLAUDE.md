@@ -1,7 +1,7 @@
 # Aleksic Capital — Project Instructions
 
 ## Mission and scope
-Build a distinctive, responsive real estate agency website for apartment sales and rentals in Montenegro. Prioritize frontend quality, property discovery and maintainability. The initial phase uses demonstration data; database, administration, authentication, deployment and advanced security hardening are deferred until explicitly requested. Maintain basic secure development practices throughout.
+Build a distinctive, responsive real estate agency website for apartment sales and rentals in Montenegro. Prioritize frontend quality, property discovery and maintainability. The public site uses demonstration data until real listings are entered. The backend (PostgreSQL, authentication, admin panel) is approved and follows `docs/plans/backend-admin.md`; DEV only. Deployment and production infrastructure remain deferred until explicitly requested. Maintain secure development practices throughout.
 
 ## Source of truth
 - Read `docs/design-system.md` before creating or modifying UI.
@@ -43,4 +43,11 @@ Follow the Contemporary Architectural Editorial direction in `docs/design-system
 - Respect reduced motion and keyboard navigation. Do not claim visual verification if browser tooling is unavailable.
 
 ## Boundaries
-Do not deploy, push commits, modify production infrastructure, introduce paid services or add backend integrations without explicit authorization. Do not expose secrets. Do not overwrite unrelated user changes. Do not bypass permissions or licensing restrictions to obtain assets.
+Do not deploy, push commits, commit, modify production infrastructure, introduce paid services or access a production server or database without explicit authorization. Backend work is limited to what `docs/plans/backend-admin.md` approves, phase by phase. Do not expose secrets. Do not overwrite unrelated user changes. Do not bypass permissions or licensing restrictions to obtain assets.
+
+## Backend, auth and admin (`docs/plans/backend-admin.md`)
+- Authorization is deny-by-default and always checked server-side in every protected page, Server Action and Route Handler. `proxy.ts` is a UX redirect only, never the authorization layer.
+- Schema changes: edit the schema, `drizzle-kit generate`, review the SQL, then `migrate`. An applied migration is never edited; a new migration is the fix. `drizzle-kit push` only on a disposable local database.
+- Never read real `.env` files or print secrets. Document variables in `.env.example` (names and fake values only).
+- Git: backend implementation happens only on the `backend` branch (created from `dev`); `dev` stays untouched until a merge is approved. One commit per completed and verified step. No push, merge or deploy without explicit approval. No unrelated refactoring.
+- Every implementation phase ships with its tests and acceptance criteria; do not report a test as passed unless it was run.
