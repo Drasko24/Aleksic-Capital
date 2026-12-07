@@ -17,6 +17,7 @@
     "db:down": "docker compose down",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node scripts/migrate.mjs",
+    "db:seed": "node --conditions=react-server --import tsx scripts/seed-demo.ts",
     "test:db": "vitest run --config vitest.db.config.ts",
     "spike:auth": "node spikes/auth-next/run.mjs"
   },
@@ -41,6 +42,7 @@
     "drizzle-kit": "^0.31.11",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.4.6",
+    "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"
   }
