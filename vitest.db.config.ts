@@ -13,7 +13,7 @@ export default defineConfig({
     },
   },
   test: {
-    include: ['tests/db/**/*.test.ts'],
+    include: ['tests/db/**/*.test.ts', 'tests/server/**/*.test.ts'],
     environment: 'node',
     fileParallelism: false,
     testTimeout: 20_000,
