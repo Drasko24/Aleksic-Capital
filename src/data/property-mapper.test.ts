@@ -45,7 +45,7 @@ describe('rowToProperty', () => {
       credit: null, illustrative: false, createdAt: new Date(),
     });
     const p = rowToProperty(base, [img(1, 'b'), img(0, 'a')]);
-    expect(p.images.map((i) => i.src)).toEqual(['/media/properties/x1/a', '/media/properties/x1/b']);
+    expect(p.images.map((i) => i.src)).toEqual(['/media/properties/x1/a?mw=10', '/media/properties/x1/b?mw=10']);
     expect(imageRowToImage(img(0, 'a'))).not.toHaveProperty('credit');
   });
 

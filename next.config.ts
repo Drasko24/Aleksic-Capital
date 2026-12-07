@@ -5,6 +5,9 @@ const isProd = process.env.NODE_ENV === 'production';
 
 const nextConfig: NextConfig = {
   images: {
+    // /media/<ključ>?mw=<w> → postojeća WebP varijanta; ostalo kroz Next optimizer (src/lib/media.ts).
+    loader: 'custom',
+    loaderFile: './src/lib/media.ts',
     formats: ['image/avif', 'image/webp'],
     deviceSizes: [390, 640, 768, 1024, 1280, 1440, 1920, 2560],
     imageSizes: [96, 160, 240, 320, 480],

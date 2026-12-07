@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { variantWidths } from "@/lib/media";
 import { createLimiter, ImageError, type ImageVariant, MAX_FILE_BYTES, processImage, QueueFullError } from "@/lib/server/images";
 import { deleteVariants, newStorageKey, parseVariantPath, readVariant, saveVariants } from "@/lib/server/storage";
 
@@ -45,6 +46,13 @@ describe("processImage", () => {
   it("manja slika ne dobija veće varijante; ispod 480 ostaje izvorna širina", async () => {
     expect((await processImage(await jpeg(1000, 700))).variants.map((v) => v.width)).toEqual([480, 960]);
     expect((await processImage(await jpeg(300, 200))).variants.map((v) => v.width)).toEqual([300]);
+  });
+
+  it("granični slučajevi širine: obrada daje tačno variantWidths(izvorna) (jedinstven izvor za loader)", async () => {
+    for (const w of [100, 479, 480, 481, 959, 960, 1200]) {
+      const r = await processImage(await jpeg(w, Math.max(1, Math.round(w / 2))));
+      expect(r.variants.map((v) => v.width), String(w)).toEqual(variantWidths(w));
+    }
   });
 
   it("PNG i WebP ulaz su dozvoljeni", async () => {

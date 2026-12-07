@@ -1,8 +1,10 @@
 import 'server-only';
 import sharp, { type Metadata, type OutputInfo } from 'sharp';
+import { IMAGE_WIDTHS, variantWidths } from '@/lib/media';
+
+export { IMAGE_WIDTHS };
 
 // Pravila obrade iz docs/plans/backend-admin.md §7 i §15.B.
-export const IMAGE_WIDTHS = [480, 960, 1440, 1920, 2560] as const;
 export const MAX_FILE_BYTES = 15 * 1024 * 1024;
 export const MAX_INPUT_PIXELS = 64_000_000; // ~64 MP; pokriva skoro 50 MP fotografije
 export const MAX_QUEUE = 4;
@@ -89,8 +91,7 @@ export async function processImage(input: Buffer): Promise<ProcessedImage> {
   }
 
   const { width, height, channels } = decoded.info;
-  const widths: number[] = IMAGE_WIDTHS.filter((w) => w <= width);
-  if (widths.length === 0) widths.push(width); // manja od 480: samo izvorna širina
+  const widths = variantWidths(width); // uži od 480 px: jedna varijanta u izvornoj širini
 
   const variants: ImageVariant[] = [];
   for (const w of widths) {

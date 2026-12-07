@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { mediaSrc } from '@/lib/media';
 import type { property as propertyTable, propertyImage as imageTable } from '@/db/schema';
 import type { AmenityId, Property, PropertyImage } from '@/lib/properties/types';
 
@@ -13,9 +14,7 @@ const NearbySchema = z.array(
   }),
 );
 
-/** Javni URL osnove fotografije; varijante su `<src>-<w>.webp` (bira ih loader, faza 3). */
-export const mediaSrc = (storageKey: string) => `/media/${storageKey}`;
-
+export { mediaSrc };
 /** Cijene su u bazi u centima; javni model ima cijele eure. Ne-cijeli eur znači pokvaren zapis. */
 export function centsToEuro(cents: number): number {
   if (!Number.isSafeInteger(cents) || cents % 100 !== 0) {
@@ -36,7 +35,7 @@ function opt<K extends string, V>(key: K, value: V | null | undefined): { [P in 
 
 export function imageRowToImage(row: ImageRow): PropertyImage {
   return {
-    src: mediaSrc(row.storageKey),
+    src: mediaSrc(row.storageKey, row.width),
     width: row.width,
     height: row.height,
     alt: row.alt,
