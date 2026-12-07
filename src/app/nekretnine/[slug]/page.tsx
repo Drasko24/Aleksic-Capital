@@ -22,9 +22,9 @@ import styles from './page.module.css';
 
 type Params = { params: Promise<{ slug: string }> };
 
-export async function generateStaticParams() {
-  const slugs = await propertyRepository.listSlugs();
-  return slugs.map((slug) => ({ slug }));
+// Build ne smije tražiti bazu: detalji se renderuju na zahtjev i keširaju kroz tagove (property:<slug>, catalog).
+export function generateStaticParams() {
+  return [];
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {

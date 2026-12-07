@@ -12,6 +12,7 @@ import { demoProperties } from '@/data/fixtures/properties';
 import { cityIds } from '@/data/locations';
 import { seedDemo } from '@/data/seed-demo';
 import { parseFilters } from '@/lib/properties/filters';
+import { toIndexEntry } from '@/lib/properties/repository';
 import { createListRepository } from '@/lib/properties/list-repository';
 import type { Property, PropertySummary } from '@/lib/properties/types';
 import { testUrls } from './guard';
@@ -24,10 +25,10 @@ const db = drizzle(appClient, { schema });
 const uploads = mkdtempSync(path.join(tmpdir(), 'ac-contract-uploads-'));
 process.env.UPLOADS_DIR = uploads;
 
-const fixtures = createListRepository(() => demoProperties);
+const fixtures = createListRepository(() => demoProperties.map(toIndexEntry));
 const fromDb = createDbPropertyRepository(() => db, { includeDemo: true });
 
-const MEDIA_SRC = /^\/media\/properties\/demo-\d+\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const MEDIA_SRC = /^\/media\/properties\/demo-\d+\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\?mw=(480|960|1440|1920|2560)$/;
 type WithImages = Pick<Property, 'images'>;
 /** Izdvaja `src` (provjerava se posebno): fixture ima /images/...?v=, baza /media/<ključ>. */
 function normalize<T extends Property | PropertySummary>(p: T): T {
