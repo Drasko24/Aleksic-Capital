@@ -51,7 +51,7 @@ Selectable with the moon/sun toggle in the header (default: day). Same semantic 
 | Role | Token | Night value |
 |---|---|---|
 | Main background | `--color-background` | #0C1420 |
-| Secondary background (also permanently dark bands: footer, owners, location panels via `--color-dark-surface`) | `--color-surface-secondary` | #131F2D |
+| Secondary background (also permanently dark bands: footer, owners via `--color-dark-surface`) | `--color-surface-secondary` | #131F2D |
 | Cards, elevated surfaces | `--color-surface` | #1B2938 |
 | Primary text | `--color-foreground` / `--color-on-dark` | #F7F5F0 |
 | Secondary text | `--color-muted-foreground` | #A5ADB7 |
@@ -101,9 +101,6 @@ Asymmetric split: approximately 40–45% text and 55–60% architectural image. 
 ### PropertyCard
 Image-led, no heavy outer container or shadow. Consistent 4:3 image ratio as starting point. Location, meaningful title, area, bedrooms and price; transaction type when needed. Example title: “Dvosoban stan u Central Pointu”. No comma-separated data dump. Use local currency formatting (e.g. 185.000 €, 650 €/mj.) and m². Use a semantic primary link with a separate save button; do not nest interactive elements. Only show status labels supported by data. Three columns desktop, two where tablet width permits, one small mobile. No autoplay or repeated contact buttons on every card.
 
-### Location panels
-Four tall photographic panels (approximately 2:3) on desktop when supported by data. Name, actual result count if available and directional arrow over lower image area. Entire panel is a link to filtered catalog. Initial subtle darkening; hover/focus restores natural brightness, image scale 1 to 1.035, slight text/arrow movement, 350–500ms transition. Keep text legible in every state. Mobile: adapt to a two-column or single-column layout according to legibility; no hover-dependent content. No blur or white overlay cards.
-
 ### Property gallery and detail
 Show title, location and price before the gallery. Desktop: large main image plus supporting images; mobile: swipe gallery. Provide photo count, view-all, keyboard navigation, accessible fullscreen dialog and focus restoration. Do not darken property photos decoratively. Essential characteristics in a compact grid with separators; amenities in a clean list, not colored pills. Description and contact panel form a two-column desktop layout; the contact panel is not sticky. Mobile contact bar may appear on detail pages only, without covering content. Related properties reuse PropertyCard.
 
@@ -117,7 +114,7 @@ Layout only; colours come from the shared tokens in both themes. A centred 1280p
 About: authentic or clearly illustrative image plus concrete text; no generic trust/quality icon cards. Owner CTA: graphite surface, restrained heading, one contact action. Footer: identity, useful navigation, verified contact/social links and legal details when supplied. Avoid fake statistics and oversized empty areas.
 
 ## 6. Page compositions
-- Homepage: header → split hero → compact search → featured properties (up to six) → popular locations → agency introduction → owner CTA → footer.
+- Homepage: header → split hero → compact search → featured properties (up to six) → latest listings → agency introduction → owner CTA → footer.
 - Catalog: title and context → compact filters and advanced filter access → count/sort → property grid → pagination/load more → footer.
 - Detail: back/save/share → title/price → gallery → key facts → description/amenities and contact → related listings → footer.
 - About, Contact and Saved: same typography, spacing, buttons and navigation; meaningful empty states and no fabricated agency facts.
@@ -128,7 +125,7 @@ No actual property photos are available yet. Claude may source licensed stock ph
 Suggested local asset structure (adapt to framework): `assets/images/hero/`, `properties/`, `locations/`, `editorial/`, `placeholders/`. Keep image metadata and references in the data layer. Record downloaded image provenance in `docs/image-sources.md`. Verify usage rights individually; use Unsplash, Pexels or Wikimedia Commons when suitable. No competitor scraping or unverified image hotlinks. Optimize WebP/AVIF, responsive variants, explicit dimensions and meaningful alt text. Hero should not be lazy-loaded; below-fold images may be. Use neutral aspect-ratio-preserving placeholders when sourcing fails. Do not invent photos of real listings.
 
 ## 8. Motion and accessibility
-Default UI transitions 150–250ms; location panels 350–500ms. Animate opacity/transform selectively; avoid layout shifts, scroll hijacking, autoplay and excessive parallax. Respect prefers-reduced-motion. Provide keyboard focus, labeled controls, semantic landmarks, accessible dialog behavior, readable contrast and touch targets. Never rely solely on color or hover for information.
+Default UI transitions 150–250ms. Animate opacity/transform selectively; avoid layout shifts, scroll hijacking, autoplay and excessive parallax. Respect prefers-reduced-motion. Provide keyboard focus, labeled controls, semantic landmarks, accessible dialog behavior, readable contrast and touch targets. Never rely solely on color or hover for information.
 
 ## 9. Responsive QA
 Review actual browser screenshots at 390, 768, 1024, 1440 and 1920px; verify 320px usability. Check header, hero composition, typography, search density, image crops, card alignment, gallery, contact panel, filters, focus and overflow. Test hover and touch behavior separately. Correct visual weaknesses before declaring UI complete. Record tooling limitations.
@@ -145,7 +142,6 @@ Approved values above are unchanged. These notes record how they were implemente
 
 **Documented exceptions**
 - Small dark labels on photographs ("Ilustrativna fotografija", gallery counter) use a 66–72% graphite fill for legibility — functional, not decorative.
-- Location panels use the functional bottom scrim (`--scrim-bottom`) plus brightness(0.8) at rest; hover/focus restores brightness(1).
 - "Demo oglas" and status ("Rezervisano") card labels are data-driven and are the only badges used.
 - Hero/editorial imagery is stock and labelled "Ilustrativna fotografija" until authentic photography is supplied.
 
@@ -175,3 +171,5 @@ Approved values above are unchanged. These notes record how they were implemente
 - **Statistics row:** age and years of experience, computed/read from the team data. Large serif numerals, small uppercase labels in `--color-muted-foreground`, a `--color-border` hairline above the row and a single vertical hairline between the two statistics. No shadows or additional borders.
 - **Behaviour:** the whole card links to `/tim/[slug]` (stretched link on the name, visible focus ring on the card). Two columns from 1024px inside a centred grid 60% of the container width, stacked full-width below; equal card heights with the stats/action row aligned to the bottom. Hover scales the photograph 1.03 and moves the arrow (hover-capable devices only; disabled for reduced motion).
 - **Data note:** both team members are named "Ivan Aleksić"; they differ in slug, role, birth date, experience, biography and photograph and are treated as two distinct people.
+
+> The homepage "Popularne lokacije" photo panels were removed deliberately (December 2026, commit 9355265). A city is now chosen in the homepage search or the catalog filters; `LocationPanels` and its scrim rules no longer exist.

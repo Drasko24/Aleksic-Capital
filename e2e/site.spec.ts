@@ -55,10 +55,18 @@ test('homepage search never mixes rental and sale prices', async ({ page }) => {
   await expect(page.locator('#results-count')).toContainText('2');
 });
 
-test('location panel links to a filtered catalog', async ({ page }) => {
+test('homepage city search leads to a sale catalog with only that city', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: /Tivat/ }).first().click();
+  const search = page.getByRole('search', { name: 'Pretraga nekretnina' });
+  await search.getByRole('radio', { name: 'Prodaja' }).check();
+  await search.getByLabel('Grad').selectOption('tivat');
+  await search.getByRole('button', { name: /Pretraži/ }).click();
   await expect(page).toHaveURL(/\/prodaja\?grad=tivat/);
+  // Demo sales in Tivat: one available and one reserved listing (the rental in Tivat is not a sale).
+  await expect(page.locator('#results-count')).toContainText('2');
+  const cards = page.locator('article');
+  await expect(cards).toHaveCount(2);
+  for (const card of await cards.all()) await expect(card).toContainText('Tivat');
 });
 
 test('all-properties catalog: offer type, additional filters and filter tags', async ({ page }) => {

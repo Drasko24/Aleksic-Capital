@@ -9,7 +9,7 @@ Implemented and verified locally (production build, `next start`):
 
 | Area | Status |
 |---|---|
-| Homepage | Split hero → compact search strip → featured listings (6) → popular locations (4 photo panels, live counts) → agency intro → owner CTA → footer |
+| Homepage | Split hero → compact search strip → featured listings (6) → latest listings (3) → agency intro → owner CTA → footer |
 | Catalog `/prodaja`, `/izdavanje` | Shared implementation; quick filters (city, structure, max price) + accessible filter drawer (price/area ranges, furnishing, amenities); sorting; result count; reset; empty state; pagination (9/page). All state in URL params |
 | Detail `/nekretnine/[slug]` | Back/share/save → title, location, price, €/m² → gallery (desktop mosaic, mobile swipe, fullscreen dialog with keyboard + focus restoration) → key facts → description, characteristics, amenities → sticky inquiry panel → related listings; mobile contact bar that hides over the form; statically generated; 404 for unknown slugs |
 | Saved `/sacuvano` | localStorage, synced across components/tabs, header counter, empty state, "remove all" |
@@ -45,7 +45,7 @@ Lighthouse/performance audit, cross-browser (only Chromium).
 | Hero headline/lead | `src/components/home/Hero.tsx` | Draft headline from design system |
 | Demo listings (14: 10 sale, 4 rent) | `src/data/fixtures/properties.ts` | All `isDemo: true`, slugs start with `demo-` |
 | Real listings | `src/data/listings/index.ts` | Empty array; template in `_example.ts` |
-| Cities / location panels | `src/data/locations.ts` | Podgorica, Budva, Tivat, Bar |
+| Cities (filters, search, city photos) | `src/data/locations.ts` | Podgorica, Budva, Tivat, Bar |
 | Image registry + provenance | `src/data/images/index.ts`, `provenance.json` | |
 | Stock photos | `public/images/{hero,editorial,locations,properties/demo-*}` | Sources: `docs/image-sources.md` |
 | UI strings | `src/i18n/me.ts` | |
@@ -166,3 +166,7 @@ No layout, typography or component changes. Screenshots: `docs/screenshots/palet
 - `ContactSection`: rows (Kancelarija, Radno vrijeme, Telefon, E-mail, Kompanija), social icons and WhatsApp /
   Viber / map buttons render only from `src/config/agency.ts`. The OpenStreetMap embed (muted with a CSS filter,
   attribution included) appears only when `agency.contact.coordinates` is set — currently null.
+
+## 11. Location panels removed
+
+The homepage "popular locations" panels no longer exist (removed in the demo commit 9355265; `LocationPanels.tsx` deleted as dead code). A city is picked in the homepage search (`Grad`) or the catalog filters and leads to `/prodaja?grad=<city>`; covered by the Playwright test "homepage city search leads to a sale catalog with only that city".
