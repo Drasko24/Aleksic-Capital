@@ -52,8 +52,8 @@ describe("scripts/migrate.mjs", () => {
     expect(r.status).not.toBe(0);
     expect(r.out).toContain("Migracija nije uspjela");
     expect(await journalCount()).toBe(before);
-    const [{ t }] = await owner`SELECT to_regclass('public.p2test_migrate_marker') AS t`;
-    expect(t).toBeNull();
+    const rows = await owner`SELECT to_regclass('public.p2test_migrate_marker') AS t`;
+    expect(rows[0]?.t).toBeNull();
   });
 
   it("bez MIGRATE_DATABASE_URL: exit 1", () => {

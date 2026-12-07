@@ -16,7 +16,7 @@
     "db:up": "docker compose up -d",
     "db:down": "docker compose down",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate",
+    "db:migrate": "node scripts/migrate.mjs",
     "test:db": "vitest run --config vitest.db.config.ts",
     "spike:auth": "node spikes/auth-next/run.mjs"
   },
