@@ -1,6 +1,7 @@
-// Faza 3: javni sajt kroz stvaran `next start` (build mora postojati: npm run build) nad *_test bazom.
+// Faza 3/4: javni sajt kroz stvaran `next start` nad *_test bazom, iz VLASTITOG distDir-a (.next-test), koji test sam gradi.
+// Test nikad ne dijeli keš (Data Cache, route cache) sa dev serverom.
 // Pokriva /media kroz Next server, izolaciju draft/archived, keš sa invalidacijom i veličinu indeksa.
-import { type ChildProcess, spawn } from 'node:child_process';
+import { type ChildProcess, execFileSync, spawn } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -39,12 +40,15 @@ async function invalidate(slugs: string[] = []) {
   });
   expect(r.status).toBe(200);
 }
-// Data Cache je na disku (.next/cache) i preživljava restart; test počinje i završava bez njega, da ne vidi tuđe podatke.
-const FETCH_CACHE = path.resolve('.next/cache/fetch-cache');
+const DIST = '.next-test';
 const clean = () => owner`DELETE FROM property WHERE id LIKE 'demo-%' OR id LIKE 'p3http-%'`;
 
 beforeAll(async () => {
-  rmSync(FETCH_CACHE, { recursive: true, force: true });
+  rmSync(DIST, { recursive: true, force: true });
+  execFileSync(process.execPath, ['node_modules/next/dist/bin/next', 'build'], {
+    env: { ...process.env, NEXT_DIST_DIR: DIST, DATABASE_URL: '', NODE_ENV: 'production' },
+    stdio: 'ignore',
+  });
   await clean();
   await seedDemo(drizzle(appClient, { schema }), { ids: ['demo-01'] });
   await insert(ids.draft, 'draft');
@@ -58,6 +62,7 @@ beforeAll(async () => {
       UPLOADS_DIR: uploads,
       AC_TEST_HELPERS: '1',
       AC_TEST_TOKEN: TOKEN,
+      NEXT_DIST_DIR: DIST,
       NODE_ENV: 'production',
     },
   });
@@ -70,14 +75,14 @@ beforeAll(async () => {
     await new Promise((r) => setTimeout(r, 500));
   }
   throw new Error('next start nije podignut:\n' + log);
-}, 60_000);
+}, 300_000);
 
 afterAll(async () => {
   if (process.env.SHOW_SERVER_LOG) console.log(log);
   server?.kill('SIGTERM');
   await clean();
   await new Promise((r) => setTimeout(r, 300));
-  rmSync(FETCH_CACHE, { recursive: true, force: true });
+  rmSync(DIST, { recursive: true, force: true });
   await owner.end();
   await appClient.end();
   rmSync(uploads, { recursive: true, force: true });
@@ -209,8 +214,47 @@ describe('keš: prvi javni zahtjev poslije mutacije vraća novu verziju', () => 
     expect(await text('/prodaja')).not.toContain(slug(ids.pub));
   });
 
+  it('oporavak: published → archived (404) → published → prvi zahtjev 200', async () => {
+    await owner`UPDATE property SET publication = 'published', published_at = now() WHERE id = ${ids.pub}`;
+    await invalidate([slug(ids.pub)]);
+    expect((await get(detail)).status).toBe(200);
+    await owner`UPDATE property SET publication = 'archived' WHERE id = ${ids.pub}`;
+    await invalidate([slug(ids.pub)]);
+    expect((await get(detail)).status).toBe(404);
+    await owner`UPDATE property SET publication = 'published' WHERE id = ${ids.pub}`;
+    await invalidate([slug(ids.pub)]);
+    const back = await get(detail);
+    expect(back.status).toBe(200);
+    expect(await back.text()).toContain(title('v2'));
+    expect(await text('/sitemap.xml')).toContain(slug(ids.pub));
+  });
+
   it('helper je zatvoren bez tokena', async () => {
     const r = await fetch(`${BASE}/api/test-helpers/invalidate`, { method: 'POST' });
     expect(r.status).toBe(404);
+  });
+});
+
+describe('test helper u produkcijskom buildu bez test varijabli', () => {
+  it('bez AC_TEST_HELPERS i AC_TEST_TOKEN vraća 404 čak i uz „pogođen“ token', async () => {
+    const port = PORT + 1;
+    const env = { ...process.env, DATABASE_URL: appUrl, UPLOADS_DIR: uploads, NEXT_DIST_DIR: DIST, NODE_ENV: 'production' } as NodeJS.ProcessEnv;
+    delete env.AC_TEST_HELPERS;
+    delete env.AC_TEST_TOKEN;
+    const bare: ChildProcess = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-p', String(port), '-H', '127.0.0.1'], { env });
+    try {
+      for (let i = 0; i < 60; i++) {
+        try {
+          if ((await fetch(`http://127.0.0.1:${port}/robots.txt`)).ok) break;
+        } catch {}
+        await new Promise((r) => setTimeout(r, 500));
+      }
+      for (const headers of [{} as Record<string, string>, { 'x-test-token': TOKEN }, { 'x-test-token': '' }]) {
+        const r = await fetch(`http://127.0.0.1:${port}/api/test-helpers/invalidate`, { method: 'POST', headers });
+        expect(r.status).toBe(404);
+      }
+    } finally {
+      bare.kill('SIGTERM');
+    }
   });
 });
