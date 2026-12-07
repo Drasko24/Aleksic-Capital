@@ -1,0 +1,48 @@
+== run 1
+NOTICE schema "drizzle" already exists, skipping
+NOTICE relation "__drizzle_migrations" already exists, skipping
+OK
+Result(1) [
+  {
+    db: 'aleksic_capital_test',
+    usr: 'ac_owner',
+    sp: '"$user", public'
+  }
+]
+Result(1) [ { n: 2 } ]
+Result(10) [
+  { table_schema: 'drizzle', table_name: '__drizzle_migrations' },
+  { table_schema: 'public', table_name: 'account' },
+  { table_schema: 'public', table_name: 'admin_invitation' },
+  { table_schema: 'public', table_name: 'audit_log' },
+  { table_schema: 'public', table_name: 'property' },
+  { table_schema: 'public', table_name: 'property_image' },
+  { table_schema: 'public', table_name: 'rate_limit' },
+  { table_schema: 'public', table_name: 'session' },
+  { table_schema: 'public', table_name: 'user' },
+  { table_schema: 'public', table_name: 'verification' }
+]
+== run 2
+NOTICE schema "drizzle" already exists, skipping
+NOTICE relation "__drizzle_migrations" already exists, skipping
+OK
+Result(1) [
+  {
+    db: 'aleksic_capital_test',
+    usr: 'ac_owner',
+    sp: '"$user", public'
+  }
+]
+Result(1) [ { n: 2 } ]
+Result(10) [
+  { table_schema: 'drizzle', table_name: '__drizzle_migrations' },
+  { table_schema: 'public', table_name: 'account' },
+  { table_schema: 'public', table_name: 'admin_invitation' },
+  { table_schema: 'public', table_name: 'audit_log' },
+  { table_schema: 'public', table_name: 'property' },
+  { table_schema: 'public', table_name: 'property_image' },
+  { table_schema: 'public', table_name: 'rate_limit' },
+  { table_schema: 'public', table_name: 'session' },
+  { table_schema: 'public', table_name: 'user' },
+  { table_schema: 'public', table_name: 'verification' }
+]
