@@ -138,3 +138,28 @@ vitest (`src/**/*.test.ts`) ostaje. `vitest.db.config.ts` + `tests/db/**` (`--no
 - iPhone test upload-a (faza 6) zavisi od fizičkog uređaja.
 - Dugoročno: AVIF nije planiran, original se ne čuva (ne može se kasnije izvući veća rezolucija).
 - Draft fotografije su javno dostupne po URL-u (§2.5), prihvaćeno.
+
+## 15. Dopune poslije odobrenja faze 0 (decembar 2026)
+
+Dopune važe uz §5 i §7; gdje se razlikuju, važi ovaj odjeljak.
+
+### A. Better Auth
+- `better-auth` je zakucan na tačno `1.7.28` (bez caret), commit `9220db9`. Nadogradnja je zaseban korak sa ponovnim pokretanjem auth testova.
+- Test internalAdapter toka (kreiranje owner-a i prihvatanje pozivnice kroz `internalAdapter.createUser` + `linkAccount`) ulazi u suite odmah, u fazi koja uvodi `auth.ts` (faza 4). Do tada ga pokriva spike `npm run spike:auth`.
+- Zavisnost od internog API-ja (`auth.$context`, `internalAdapter`, `password.hash`) izolovana je u jednom modulu `src/lib/server/auth-internal.ts`. Ostatak koda zove samo njegove funkcije (`createCredentialUser`, `revokeUserSessions`), pa nadogradnja mijenja jedno mjesto.
+- Kreiranje korisnika i credential naloga mora biti atomično: ili jedna DB transakcija (ako adapter prihvata transakcioni klijent), ili kompenzacija (brisanje korisnika ako `linkAccount` pukne) uz test koji prekida drugi korak.
+- Javna registracija ostaje isključena (`disableSignUp: true`). Cijeli auth se ne implementira u fazi 1.
+
+### B. Obrada fotografija
+- Najviše jedna istovremena obrada po procesu, uz ograničen red čekanja. `sharp.concurrency(1)` i `sharp.cache(false)`.
+- Pun red vraća HTTP 503 sa `Retry-After`. Prijem se odbija prije učitavanja cijelog tijela gdje je tehnički moguće (provjera `Content-Length` i slot u redu prije `request.formData()`).
+- Dekodiranje jednom (`rotate()` → raw bez metapodataka), sve širine se izvode iz tog međurezultata, jedan WebP enkod po varijanti.
+- Mjeri se memorija raw pristupa (RSS prije, vrh, vrijeme) na 12 MP i skoro 50 MP fotografiji. Ako je značajan problem, alternativa se predstavlja prije izmjene odobrenog pristupa.
+- Prihvatanje buduće faze uploada (6): pet paralelnih uploada od 12 MP, bez 5xx osim očekivanog 503, bez OOM, vrh RSS dokumentovan.
+- U fazi 1 limiter i pipeline se testiraju direktno.
+
+### C. HIBP
+Provjera lozinke se mokuje u testovima za slučajeve: kompromitovana, čista, nedostupan servis, timeout, neispravan odgovor, isključena provjera. Stvaran mrežni poziv se verifikuje u auth fazi.
+
+### D. Secure cookie i `TRUSTED_PROXIES`
+Testiraju se kroz lokalni Caddy sa `tls internal` u auth fazi. To je samo lokalni test, ne produkciona infrastruktura.
