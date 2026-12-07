@@ -22,6 +22,10 @@ import styles from './page.module.css';
 
 type Params = { params: Promise<{ slug: string }> };
 
+// Bez Full Route Cache-a: Next ga zapisuje na disk (uklj. 404 stranice) i servira poslije restarta i bez obzira na bazu.
+// Podaci su ionako u Data Cache-u sa tagovima (catalog, property:<slug>), pa invalidacija važi i za 404.
+export const dynamic = 'force-dynamic';
+
 // Build ne smije tražiti bazu: detalji se renderuju na zahtjev i keširaju kroz tagove (property:<slug>, catalog).
 export function generateStaticParams() {
   return [];

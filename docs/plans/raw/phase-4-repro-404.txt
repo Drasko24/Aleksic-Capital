@@ -1,0 +1,4 @@
+# Isti .next, nova verzija koda (force-dynamic detalj + namespace u kljucevima)
+TEST_DATABASE_URL (X ne postoji): detalj X -> 404
+DATABASE_URL (X sold): detalj X -> 200
+# find .next -name '*repro-x*': 0 zapisa (route cache nema 404 za X)
