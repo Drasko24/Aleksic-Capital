@@ -22,7 +22,7 @@ Oznake: **[KOD]** potvrđeno u AleksicCapital kodu, **[ODLUKA]** odobreno, **[PR
 2. `unstable_cache` + tagovi u postojećoj konfiguraciji. **Ne** uključivati `cacheComponents`.
 3. Upload: samo WebP. AVIF se ne implementira.
 4. Original se ne čuva. Master je najveća varijanta (do 2560 px), visok kvalitet, bez upscale-a.
-5. Fotografije su javno dostupne po nasumičnom UUID ključu, bez DB provjere, u DEV i kasnije u produkciji. `/media` handler samo validira ključ, servira fajl i šalje immutable keš. **UUID nije autorizacija:** svako ko zna URL vidi fotografiju bez obzira na status oglasa. Svjesno prihvaćen kompromis.
+5. Fotografije su javno dostupne po nasumičnom UUID ključu, bez DB provjere, u DEV i kasnije u produkciji. `/media` handler samo validira ključ, servira fajl i šalje immutable keš. **UUID nije autorizacija:** svako ko zna URL vidi fotografiju bez obzira na status oglasa. Svjesno prihvaćen kompromis. **ZATVORENO:** `/media` ne provjerava status objave i to se ne otvara ponovo.
 6. Slug se zaključava nakon prve objave.
 7. Zadržati demo podatke, `is_demo`, `DemoNotice`, URL-ove, SEO i „Sačuvano“. Hero, lokacije i tim ostaju statični.
 8. PK je `text`; fixture ID-jevi se čuvaju; novi zapisi `crypto.randomUUID()`.
@@ -95,6 +95,7 @@ Mobilni prvo, postojeći design tokeni, crnogorski (latinica, ijekavica). Lista 
 - `getPublishedIndex()` (`unstable_cache`, tag `catalog`) vraća samo ono što trebaju kartice, filteri i sortiranje; bez opisa i punih galerija. Detalj ide kroz zaseban query (`property:<slug>`). Provjeriti limit veličine unosa u Data Cache; test mjeri serijalizovanu veličinu indeksa za 500 reprezentativnih oglasa.
 - Serijalizacija: `Date` → string; contract test fixture vs DB pokriva razlike.
 - **Invalidacija:** sve mutacije oglasa i fotografija (redosljed, naslovna, brisanje, izmjene, objava, arhiva, dostupnost, cijena, istaknuti) idu kroz Server Actions sa `updateTag`. Route Handler (upload) koristi `revalidateTag`; ako prvi sljedeći javni zahtjev vidi stare podatke, koristi se dokumentovana opcija za trenutno isticanje. **Acceptance:** prvi javni zahtjev poslije mutacije vraća novu verziju (katalog, detalj, početna, `/api/nekretnine`, sitemap).
+- **Dokaz „build bez baze“** (faza 3): `next build` uz zaustavljen db kontejner (`docker compose stop db`) ili uz `DATABASE_URL` na nedostupan host. Sam uspješan `next build` nije dokaz, jer Next učitava `.env`.
 - `next build` prolazi bez baze (`generateStaticParams` ne smije tražiti bazu; sitemap dinamičan). Novi oglasi su vidljivi bez builda.
 - Javni query layer ima `publication='published'` ugrađen u svaku funkciju. Draft i archived nisu dostupni u katalogu, detalju, sitemapu ni API-ju. Sold/rented zadržavaju postojeće ponašanje. Admin stranice i privatni podaci: `no-store`.
 
@@ -137,7 +138,7 @@ vitest (`src/**/*.test.ts`) ostaje. `vitest.db.config.ts` + `tests/db/**` (`--no
 
 - iPhone test upload-a (faza 6) zavisi od fizičkog uređaja.
 - Dugoročno: AVIF nije planiran, original se ne čuva (ne može se kasnije izvući veća rezolucija).
-- Draft fotografije su javno dostupne po URL-u (§2.5), prihvaćeno.
+- Draft fotografije su javno dostupne po URL-u (§2.5), prihvaćeno i zatvoreno.
 
 ## 15. Dopune poslije odobrenja faze 0 (decembar 2026)
 
