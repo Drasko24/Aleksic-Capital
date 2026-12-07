@@ -13,9 +13,11 @@ export default defineConfig({
     },
   },
   test: {
-    include: ['tests/db/**/*.test.ts', 'tests/server/**/*.test.ts'],
+    include: ['tests/db/**/*.test.ts', 'tests/server/**/*.test.ts', 'tests/auth/**/*.test.ts'],
+    globalSetup: ['tests/global-setup.ts'],
     environment: 'node',
     fileParallelism: false,
-    testTimeout: 20_000,
+    testTimeout: 30_000,
+    hookTimeout: 120_000,
   },
 });

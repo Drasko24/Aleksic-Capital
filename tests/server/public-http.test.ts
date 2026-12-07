@@ -1,7 +1,7 @@
 // Faza 3/4: javni sajt kroz stvaran `next start` nad *_test bazom, iz VLASTITOG distDir-a (.next-test), koji test sam gradi.
 // Test nikad ne dijeli keš (Data Cache, route cache) sa dev serverom.
 // Pokriva /media kroz Next server, izolaciju draft/archived, keš sa invalidacijom i veličinu indeksa.
-import { type ChildProcess, execFileSync, spawn } from 'node:child_process';
+import { type ChildProcess, spawn } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -44,11 +44,7 @@ const DIST = '.next-test';
 const clean = () => owner`DELETE FROM property WHERE id LIKE 'demo-%' OR id LIKE 'p3http-%'`;
 
 beforeAll(async () => {
-  rmSync(DIST, { recursive: true, force: true });
-  execFileSync(process.execPath, ['node_modules/next/dist/bin/next', 'build'], {
-    env: { ...process.env, NEXT_DIST_DIR: DIST, DATABASE_URL: '', NODE_ENV: 'production' },
-    stdio: 'ignore',
-  });
+  rmSync(`${DIST}/cache`, { recursive: true, force: true });
   await clean();
   await seedDemo(drizzle(appClient, { schema }), { ids: ['demo-01'] });
   await insert(ids.draft, 'draft');
@@ -82,7 +78,7 @@ afterAll(async () => {
   server?.kill('SIGTERM');
   await clean();
   await new Promise((r) => setTimeout(r, 300));
-  rmSync(DIST, { recursive: true, force: true });
+  rmSync(`${DIST}/cache`, { recursive: true, force: true });
   await owner.end();
   await appClient.end();
   rmSync(uploads, { recursive: true, force: true });

@@ -1,0 +1,54 @@
+import { type ChildProcess, spawn } from 'node:child_process';
+import { rmSync } from 'node:fs';
+import { testUrls } from '../db/guard';
+
+export const DIST = '.next-test';
+export const TEST_SECRET = 'test-secret-0123456789abcdef0123456789abcdef';
+
+export interface TestServer {
+  base: string;
+  port: number;
+  stop(): Promise<void>;
+  log(): string;
+}
+
+/** `next start` iz .next-test nad *_test bazom. Keš (Data Cache) se briše pri svakom pokretanju. */
+export async function startServer(port: number, env: Record<string, string | undefined> = {}): Promise<TestServer> {
+  rmSync(`${DIST}/cache`, { recursive: true, force: true });
+  const base = `http://127.0.0.1:${port}`;
+  const full: NodeJS.ProcessEnv = {
+    ...process.env,
+    DATABASE_URL: testUrls().app,
+    BETTER_AUTH_SECRET: TEST_SECRET,
+    BETTER_AUTH_URL: base,
+    HIBP_ENABLED: 'false',
+    NEXT_DIST_DIR: DIST,
+    NODE_ENV: 'production',
+  };
+  for (const [k, v] of Object.entries(env)) {
+    if (v === undefined) delete full[k];
+    else full[k] = v;
+  }
+  let log = '';
+  const child: ChildProcess = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-p', String(port), '-H', '127.0.0.1'], { env: full });
+  child.stdout?.on('data', (d) => (log += d));
+  child.stderr?.on('data', (d) => (log += d));
+  for (let i = 0; i < 80; i++) {
+    try {
+      if ((await fetch(`${base}/robots.txt`)).ok) break;
+    } catch {}
+    await new Promise((r) => setTimeout(r, 250));
+    if (i === 79) throw new Error('next start nije podignut:\n' + log);
+  }
+  return {
+    base,
+    port,
+    log: () => log,
+    stop: () =>
+      new Promise<void>((resolve) => {
+        child.once('exit', () => resolve());
+        child.kill('SIGTERM');
+        setTimeout(() => child.kill('SIGKILL'), 3000).unref();
+      }),
+  };
+}
