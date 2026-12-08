@@ -1,10 +1,13 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { assertTestDatabase, withDatabase } from './guard';
+import { assertE2eDatabase, assertTestDatabase, e2eUrls, withDatabase } from './guard';
 
-const saved = { a: process.env.DATABASE_URL, b: process.env.MIGRATE_DATABASE_URL };
+const KEYS = ['DATABASE_URL', 'MIGRATE_DATABASE_URL', 'TEST_DATABASE_URL', 'TEST_MIGRATE_DATABASE_URL', 'E2E_DATABASE_URL', 'E2E_MIGRATE_DATABASE_URL'] as const;
+const saved = Object.fromEntries(KEYS.map((k) => [k, process.env[k]]));
 afterEach(() => {
-  process.env.DATABASE_URL = saved.a;
-  process.env.MIGRATE_DATABASE_URL = saved.b;
+  for (const k of KEYS) {
+    if (saved[k] === undefined) delete process.env[k];
+    else process.env[k] = saved[k];
+  }
 });
 
 describe('test DB guard', () => {
@@ -29,5 +32,42 @@ describe('test DB guard', () => {
   });
   it('withDatabase mijenja samo ime baze', () => {
     expect(withDatabase('postgres://u:p@localhost:5433/a_test', 'postgres')).toBe('postgres://u:p@localhost:5433/postgres');
+  });
+});
+
+describe('e2e DB guard', () => {
+  it('prihvata lokalnu *_e2e bazu', () => {
+    expect(assertE2eDatabase('postgres://u:p@localhost:5433/aleksic_capital_e2e', 'E')).toContain('_e2e');
+  });
+  it('odbija dev, test i produkcijska imena, i bazu bez sufiksa', () => {
+    for (const db of ['aleksic_capital', 'aleksic_capital_test', 'aleksic_capital_prod', 'e2e', 'aleksic_capital_e2e_old']) {
+      expect(() => assertE2eDatabase(`postgres://u:p@localhost:5433/${db}`, 'E'), db).toThrow(/_e2e/);
+    }
+  });
+  it('odbija udaljeni host čak i uz ispravno ime', () => {
+    expect(() => assertE2eDatabase('postgres://u:p@db.ovh.example:5432/aleksic_capital_e2e', 'E')).toThrow(/nije lokalan/);
+    expect(() => assertE2eDatabase('postgres://u:p@localhost.evil.com/aleksic_capital_e2e', 'E')).toThrow(/nije lokalan/);
+  });
+  it('odbija bazu koja je ista kao DATABASE_URL, MIGRATE_DATABASE_URL ili TEST_*', () => {
+    const url = 'postgres://u:p@localhost:5433/clash_e2e';
+    for (const k of ['DATABASE_URL', 'MIGRATE_DATABASE_URL', 'TEST_DATABASE_URL', 'TEST_MIGRATE_DATABASE_URL'] as const) {
+      process.env[k] = url;
+      expect(() => assertE2eDatabase('postgres://x:y@localhost:5433/clash_e2e', 'E'), k).toThrow(/ista baza/);
+      delete process.env[k];
+    }
+  });
+  it('odbija prazan URL', () => {
+    expect(() => assertE2eDatabase(undefined, 'E')).toThrow(/nije postavljen/);
+    expect(() => assertE2eDatabase('', 'E')).toThrow(/nije postavljen/);
+  });
+  it('e2eUrls izvodi *_e2e iz TEST_* i odbija eksplicitni E2E_* koji pokazuje na dev', () => {
+    process.env.TEST_DATABASE_URL = 'postgres://u:p@localhost:5433/aleksic_capital_test';
+    process.env.TEST_MIGRATE_DATABASE_URL = 'postgres://o:p@localhost:5433/aleksic_capital_test';
+    delete process.env.E2E_DATABASE_URL;
+    delete process.env.E2E_MIGRATE_DATABASE_URL;
+    expect(e2eUrls().app).toMatch(/\/aleksic_capital_e2e$/);
+    expect(e2eUrls().owner).toMatch(/\/aleksic_capital_e2e$/);
+    process.env.E2E_DATABASE_URL = 'postgres://u:p@localhost:5433/aleksic_capital';
+    expect(() => e2eUrls()).toThrow(/_e2e/);
   });
 });
