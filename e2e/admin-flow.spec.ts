@@ -10,7 +10,8 @@ const STORAGE = 'data/e2e-auth/owner.json'; // isti put kao u auth.setup.ts
 test.use({ storageState: STORAGE });
 test.describe.configure({ mode: 'serial' });
 
-const SHOTS = 'docs/plans/raw/phase-6-screens';
+// Snimci idu u ignorisani test-results; za dokumentaciju: E2E_SHOTS_DIR=docs/plans/raw/phase-6-screens
+const SHOTS = process.env.E2E_SHOTS_DIR ?? 'test-results/phase-6-screens';
 let page: Page;
 let mobile = false;
 const photo = (src: string, position = 'centre') => sharp(src).resize(1600, 1067, { fit: 'cover', position }).jpeg({ quality: 85 }).toBuffer();

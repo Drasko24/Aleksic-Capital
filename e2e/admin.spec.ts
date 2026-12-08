@@ -4,7 +4,8 @@ import { mkdirSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
 const OWNER = { email: 'e2e-owner@e2e.invalid', password: 'Zlatna-Obala-7391-kvartal' };
-const SHOTS = 'docs/plans/raw/phase-5-screens';
+// Snimci idu u ignorisani test-results; za osvježavanje dokumentacije: E2E_SHOTS_DIR=docs/plans/raw/phase-5-screens
+const SHOTS = process.env.E2E_SHOTS_DIR ?? 'test-results/phase-5-screens';
 const WIDTHS = [390, 768, 1024, 1440] as const;
 
 test.describe.configure({ mode: 'serial' });
