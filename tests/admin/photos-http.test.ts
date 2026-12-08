@@ -305,7 +305,14 @@ describe('konkurentno prekoračenje limita veličine i broja piksela', () => {
     const wide = await sharp({ create: { width: 8000, height: 6500, channels: 3, background: '#789' } }).png({ compressionLevel: 9 }).toBuffer(); // 52 MP, mali fajl
     expect(wide.length).toBeLessThan(15 * 1024 * 1024);
     const px = await withPeakRss(() => Promise.all(Array.from({ length: 4 }, () => upload(id, wide))));
-    expect(px.result.map((r) => [r.status, r.body.error])).toEqual(Array(4).fill([400, 'too_many_pixels']));
+    // Po korisniku su najviše 2 istovremena upload-a (upload-gate): ostali su 503 busy; ponovljeni redom daju 400.
+    const outcomes = px.result.map((r) => [r.status, r.body.error]);
+    for (const o of outcomes) expect([[400, 'too_many_pixels'], [503, 'busy']]).toContainEqual(o);
+    expect(outcomes.filter((o) => o[0] === 400).length).toBeGreaterThanOrEqual(2);
+    for (let i = 0; i < outcomes.filter((o) => o[0] === 503).length; i++) {
+      const again = await upload(id, wide);
+      expect([again.status, again.body.error]).toEqual([400, 'too_many_pixels']);
+    }
     expect(await images(id)).toHaveLength(0);
     expect(filesOf(id)).toEqual([]);
     mkdirSync(path.dirname(MEM_OUT), { recursive: true });
