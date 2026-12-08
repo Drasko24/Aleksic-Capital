@@ -1,0 +1,4 @@
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/auth/access-matrix.test.ts > ponašanje: Server Actions > src/app/admin/nekretnine/actions.ts#archivePropertyAction [admin]
+AssertionError: guest: expected 'undefined' to match /NEXT_REDIRECT.*\/prijava/prijava
+      Tests  1 failed | 43 skipped (44)
