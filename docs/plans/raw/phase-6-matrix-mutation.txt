@@ -1,0 +1,37 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.db.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /Users/petar/Desktop/WEBDEV/Claude Websites/AleksicCapital
+
+··x···········································
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/auth/access-matrix.test.ts > otkrivanje: svaka ruta i akcija ima deklarisan nivo > svaka Server Action je u ACTION_ACCESS i obrnuto
+AssertionError: Akcije bez nivoa: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "src/app/admin/nekretnine/photo-actions.ts#deletePhotoAction",
++ ]
+
+ ❯ tests/auth/access-matrix.test.ts:26:76
+     24|   it('svaka Server Action je u ACTION_ACCESS i obrnuto', () => {
+     25|     const found = discoverActions().map((a) => a.key);
+     26|     expect(found.filter((k) => !(k in ACTION_ACCESS)), 'Akcije bez niv…
+       |                                                                            ^
+     27|     expect(Object.keys(ACTION_ACCESS).filter((k) => !found.includes(k)…
+     28|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 45 passed (46)
+   Start at  09:53:45
+   Duration  10.91s (tests 90%, import 9%, transform 1%)
+
