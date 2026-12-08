@@ -50,6 +50,7 @@ beforeAll(async () => {
       NEXT_DIST_DIR: DIST,
       NODE_ENV: 'production',
       AC_ALLOW_LOCAL_SMTP: '1', // lokalni test produkcijskog builda koristi Mailpit (start-guard, mail.ts)
+      AC_ALLOW_NO_TRUSTED_PROXIES: '1',
     },
   });
   server.stdout?.on('data', (d) => (log += d));

@@ -151,7 +151,7 @@ describe('start-guard (NODE_ENV=production)', () => {
     const run = (extra: Record<string, string>) =>
       new Promise<{ code: number | null; out: string; killed: boolean }>((resolve) => {
         const child = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-p', extra.PORT!], {
-          env: { ...process.env, NODE_ENV: 'production', NEXT_DIST_DIR: '.next-test', DATABASE_URL: TEST_APP, BETTER_AUTH_SECRET: TEST_SECRET, BETTER_AUTH_URL: 'http://localhost:3999', ...extra },
+          env: { ...process.env, NODE_ENV: 'production', NEXT_DIST_DIR: '.next-test', DATABASE_URL: TEST_APP, BETTER_AUTH_SECRET: TEST_SECRET, BETTER_AUTH_URL: 'http://localhost:3999', AC_ALLOW_NO_TRUSTED_PROXIES: '1', ...extra },
         });
         let out = '';
         child.stdout.on('data', (d) => (out += d));

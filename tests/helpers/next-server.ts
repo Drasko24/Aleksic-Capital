@@ -32,6 +32,7 @@ export async function startServer(port: number, env: Record<string, string | und
     NEXT_DIST_DIR: DIST,
     NODE_ENV: 'production',
     AC_ALLOW_LOCAL_SMTP: '1', // lokalni test produkcijskog builda koristi Mailpit (start-guard, mail.ts)
+    AC_ALLOW_NO_TRUSTED_PROXIES: '1', // lokalni test bez proxyja (start-guard.ts); testovi koji ga trebaju prosljeđuju TRUSTED_PROXIES
   };
   // Vitest postavlja TEST/VITEST*; Better Auth bi to uzeo kao test režim (npr. IP fallback 127.0.0.1). Server mora raditi kao produkcija.
   for (const k of Object.keys(full)) if (k === 'TEST' || k.startsWith('VITEST')) delete full[k];
