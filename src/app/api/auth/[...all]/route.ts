@@ -1,5 +1,6 @@
 import { toNextJsHandler } from 'better-auth/next-js';
 import { CLIENT_IP_HEADER, getAuth } from '@/lib/server/auth';
+import { boundedRequest } from '@/lib/server/read-body';
 import { clientIpFrom, parseTrustedProxies } from '@/lib/server/client-ip';
 
 // Better Auth endpointi (prijava, odjava, reset). Rate limit po putanji koristi IP iz zaglavlja koje postavlja OVAJ
@@ -16,7 +17,10 @@ function withTrustedIp(req: Request): Request {
 }
 
 async function handle(req: Request, method: 'GET' | 'POST'): Promise<Response> {
-  const res = await toNextJsHandler(getAuth())[method](withTrustedIp(req));
+  // Isti omotač kao javni endpointi: tijelo se čita uz limit bajtova i vremena prije nego što ga vidi Better Auth.
+  const bounded = await boundedRequest(req);
+  if (bounded instanceof Response) return bounded;
+  const res = await toNextJsHandler(getAuth())[method](withTrustedIp(bounded));
   res.headers.set('Cache-Control', 'no-store');
   const retry = res.headers.get('x-retry-after');
   if (res.status === 429 && retry && !res.headers.has('retry-after')) res.headers.set('Retry-After', retry);

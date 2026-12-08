@@ -4,19 +4,17 @@ import { originError } from './authz';
 import { clientIpFrom, parseTrustedProxies } from './client-ip';
 import { consume, type Limit } from './rate-limit';
 import { getDb } from './db';
+import { boundedRequest } from './read-body';
 
 // Javni (neprijavljeni) mutirajući endpointi: pozivnica, zahtjev za reset i reset lozinke. Nema sesije, pa štite: tačan
 // Origin (CSRF), rate limit po IP-u i po emailu (u bazi), ograničenu veličinu tijela i jednak odgovor za nepostojeće stvari.
 export const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
   Response.json(body, { status, headers: { 'Cache-Control': 'no-store', ...headers } });
 
-export const MAX_BODY_BYTES = 8 * 1024;
-
+/** Tijelo je već ograničeno i pročitano u `publicPost` (boundedRequest), pa je ovdje bezbjedno parsirati. */
 export async function readJsonBody(req: Request): Promise<Record<string, unknown> | null> {
-  const declared = Number(req.headers.get('content-length'));
-  if (Number.isFinite(declared) && declared > MAX_BODY_BYTES) return null;
   const text = await req.text().catch(() => '');
-  if (!text || text.length > MAX_BODY_BYTES) return null;
+  if (!text) return null;
   try {
     const v: unknown = JSON.parse(text);
     return v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
@@ -50,7 +48,9 @@ export function publicPost(handler: (req: Request) => Promise<Response>) {
     const bad = originError(req);
     if (bad) return bad;
     try {
-      return await handler(req);
+      const bounded = await boundedRequest(req);
+      if (bounded instanceof Response) return bounded;
+      return await handler(bounded);
     } catch (e) {
       console.error('Javni endpoint nije uspio:', e instanceof Error ? e.name : 'greška');
       return json({ error: 'server_error', message: 'Došlo je do greške. Pokušajte ponovo.' }, 500);
