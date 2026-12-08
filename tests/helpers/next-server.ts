@@ -12,6 +12,8 @@ export interface TestServer {
   port: number;
   stop(): Promise<void>;
   log(): string;
+  /** PID procesa `next start` (mjerenje memorije). */
+  pid: number;
 }
 
 /**
@@ -50,6 +52,7 @@ export async function startServer(port: number, env: Record<string, string | und
   return {
     base,
     port,
+    pid: child.pid!,
     log: () => log,
     stop: () =>
       new Promise<void>((resolve) => {

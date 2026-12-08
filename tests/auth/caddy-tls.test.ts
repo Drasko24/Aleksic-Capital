@@ -142,13 +142,19 @@ describe.skipIf(!haveCaddy && !mustRun)('iza Caddy-ja (tls internal)', () => {
     }
   });
 
-  it('DOKUMENTOVANO OGRANIČENJE: Next poredi samo host Origina, pa isti host sa drugom šemom (http://localhost:8443) prolazi', async () => {
-    // Next ne provjerava šemu Origina za Server Actions. Ublaženo je time što je kolačić sesije `__Secure-` (nikad se ne šalje
-    // preko http) i SameSite=Lax; Caddy sluša samo https. Test fiksira ponašanje da promjena u Nextu ne prođe neprimijećeno.
+  it('Origin iste adrese a druge šeme (http://localhost:8443) je odbijen: Next provjerava samo host, šemu provjerava authz sloj', async () => {
+    // Next ne provjerava šemu Origina za Server Actions (isti host, druga šema prolazi). Zato adminAction/ownerAction traže
+    // tačan origin (šema + host + port) iz BETTER_AUTH_URL/TRUSTED_ORIGINS. Test fiksira da šema stvarno blokira upis.
     await env.owner`DELETE FROM rate_limit WHERE key LIKE '%|/sign-in/email' OR key LIKE 'email:%'`;
     const signed = await signIn(emailOf('caddy'), STRONG);
     const cookie = ([] as string[]).concat(signed.headers['set-cookie'] ?? []).map((c) => c.split(';')[0]).join('; ');
-    const r = await callThroughCaddy('http://localhost:8443', cookie, 'P5caddy http sema');
-    expect(r.redirect).not.toBeNull();
+    const before = await propCount();
+    const bad = await callThroughCaddy('http://localhost:8443', cookie, 'P5caddy http sema');
+    expect(bad.redirect).toBeNull();
+    expect(bad.value?.ok ?? false).toBe(false);
+    expect(await propCount()).toBe(before);
+    const good = await callThroughCaddy('https://localhost:8443', cookie, 'P5caddy https sema');
+    expect(good.redirect).not.toBeNull();
+    expect(await propCount()).toBe(before + 1);
   });
 });

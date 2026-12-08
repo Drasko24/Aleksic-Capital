@@ -159,8 +159,12 @@ describe('ponašanje: Route Handleri (admin nivo) + Origin', () => {
     const method = hnd.methods[0]!;
     it(`${method} ${hnd.pattern} [${level}]`, async () => {
       for (const a of ['guest', 'forged', 'banned', 'expired'] as const) expect((await call(method, hnd.pattern, a)).status, a).toBe(401);
-      expect((await call(method, hnd.pattern, 'admin')).status).toBe(level === 'admin' ? 501 : 403); // 501 = stigao do (probnog) handlera
-      expect((await call(method, hnd.pattern, 'owner')).status).toBe(501);
+      // „stigao do handlera“: 501 (probni handler) ili 400 (pravi handler bez parametara; autorizacija je prošla)
+      const reached = (st: number) => [400, 501].includes(st);
+      const adminStatus = (await call(method, hnd.pattern, 'admin')).status;
+      expect(level === 'admin' ? reached(adminStatus) : adminStatus === 403, `admin: ${adminStatus}`).toBe(true);
+      const ownerStatus = (await call(method, hnd.pattern, 'owner')).status;
+      expect(reached(ownerStatus), `owner: ${ownerStatus}`).toBe(true);
     });
     it(`${hnd.pattern}: Origin se provjerava prije svega ostalog`, async () => {
       for (const origin of ['http://evil.example', 'null', `${BASE}.evil.example`, 'http://127.0.0.1:9999']) {
@@ -168,7 +172,7 @@ describe('ponašanje: Route Handleri (admin nivo) + Origin', () => {
       }
       const noOrigin = await fetch(BASE + hnd.pattern, { method, headers: { cookie: cookies.admin! } });
       expect(noOrigin.status).toBe(403);
-      expect((await call(method, hnd.pattern, 'admin', { origin: BASE })).status).toBe(501);
+      expect([400, 501]).toContain((await call(method, hnd.pattern, 'admin', { origin: BASE })).status);
     });
     it(`${hnd.pattern}: nepodržane metode ne zaobilaze zaštitu`, async () => {
       for (const m of ['GET', 'PUT', 'DELETE'].filter((x) => !hnd.methods.includes(x))) {
@@ -289,8 +293,8 @@ describe('omotači adminRoute/ownerRoute/adminAction/ownerAction', () => {
 
     const act = ownerAction(async (staff) => staff.role);
     const actA = adminAction(async (staff) => staff.id);
-    const run = async (actor: Actor, a: () => Promise<unknown>) => {
-      currentHeaders = new Headers(cookies[actor] ? { cookie: cookies[actor]! } : {});
+    const run = async (actor: Actor, a: () => Promise<unknown>, origin: string | null = BASE) => {
+      currentHeaders = new Headers({ ...(cookies[actor] ? { cookie: cookies[actor]! } : {}), ...(origin ? { origin } : {}) });
       return a().then((v) => ({ v }), (e: { digest?: string; name?: string }) => ({ e }));
     };
     for (const a of ['guest', 'forged', 'banned', 'expired'] as const) {
@@ -300,6 +304,10 @@ describe('omotači adminRoute/ownerRoute/adminAction/ownerAction', () => {
     expect(((await run('admin', act)) as { e: { name: string } }).e.name).toBe('AccessDeniedError');
     expect(await run('owner', act)).toEqual({ v: 'owner' });
     expect(await run('admin', actA)).toMatchObject({ v: expect.any(String) });
+    // Origin je obavezan i za Actions (tačna šema + host + port), i za ovlaštenog korisnika
+    for (const origin of [null, 'http://evil.example', BASE.replace('http:', 'https:')]) {
+      expect(((await run('owner', act, origin)) as { e: { name: string } }).e.name, String(origin)).toBe('AccessDeniedError');
+    }
   });
 
   it('uloga dolazi samo iz baze: promjena role u bazi djeluje odmah, zahtjev ne može da je nametne', async () => {
