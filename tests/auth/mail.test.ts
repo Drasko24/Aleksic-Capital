@@ -131,8 +131,16 @@ describe('start-guard (NODE_ENV=production)', () => {
   it('prihvata pravi host; van produkcije ne smeta; lokalni test builda traži izričitu varijablu', () => {
     expect(() => mail.assertMailConfig({ NODE_ENV: 'production', SMTP_HOST: 'smtp.example.com' })).not.toThrow();
     expect(() => mail.assertMailConfig({ NODE_ENV: 'development', SMTP_HOST: 'localhost' })).not.toThrow();
-    expect(() => mail.assertMailConfig({ NODE_ENV: 'production', SMTP_HOST: 'localhost', AC_ALLOW_LOCAL_SMTP: '1' })).not.toThrow();
+    const local = { NODE_ENV: 'production', SMTP_HOST: 'localhost', AC_ALLOW_LOCAL_SMTP: '1' };
+    expect(() => mail.assertMailConfig({ ...local, BETTER_AUTH_URL: 'http://localhost:3000' })).not.toThrow();
+    expect(() => mail.assertMailConfig({ ...local, BETTER_AUTH_URL: 'http://127.0.0.1:3999' })).not.toThrow();
     expect(() => mail.assertMailConfig({ NODE_ENV: 'production', SMTP_HOST: 'localhost', AC_ALLOW_LOCAL_SMTP: 'true' })).toThrow();
+  });
+  it('AC_ALLOW_LOCAL_SMTP se IGNORIŠE kad BETTER_AUTH_URL nije localhost/127.0.0.1 (parsiranje hosta); guard radi normalno', () => {
+    const base = { NODE_ENV: 'production', SMTP_HOST: 'localhost', AC_ALLOW_LOCAL_SMTP: '1' };
+    for (const url of [undefined, '', 'nije url', 'https://aleksic-capital.me', 'http://localhost.evil.me', 'http://localhost@evil.me', 'https://evil.me/?x=localhost', 'http://127.0.0.1.evil.me'])
+      expect(() => mail.assertMailConfig({ ...base, ...(url === undefined ? {} : { BETTER_AUTH_URL: url }) }), String(url)).toThrow(/SMTP_HOST/);
+    expect(() => mail.assertMailConfig({ ...base, SMTP_HOST: 'smtp.example.com', BETTER_AUTH_URL: 'https://aleksic-capital.me' })).not.toThrow();
   });
   it('appOrigin: iz BETTER_AUTH_URL (samo origin), nikad iz zahtjeva', () => {
     expect(mail.appOrigin({ BETTER_AUTH_URL: 'https://www.primjer.me/neki/put?x=1' })).toBe('https://www.primjer.me');
@@ -165,6 +173,14 @@ describe('start-guard (NODE_ENV=production)', () => {
     expect(refused.killed, refused.out).toBe(false);
     expect(refused.code).not.toBe(0);
     expect(refused.out).toMatch(/SMTP_HOST u produkciji/);
+    // AC_ALLOW_LOCAL_SMTP=1 sa nelokalnim BETTER_AUTH_URL: varijabla se ignoriše, proces se ne pokreće
+    const ignored = await run({ PORT: '3373', SMTP_HOST: 'localhost', AC_ALLOW_LOCAL_SMTP: '1', BETTER_AUTH_URL: 'https://aleksic-capital.me' });
+    expect(ignored.killed, ignored.out).toBe(false);
+    expect(ignored.code).not.toBe(0);
+    expect(ignored.out).toMatch(/SMTP_HOST u produkciji/);
+    // ... a sa localhost URL-om ista varijabla radi
+    const allowed = await run({ PORT: '3374', SMTP_HOST: 'localhost', AC_ALLOW_LOCAL_SMTP: '1' });
+    expect(allowed.killed, allowed.out).toBe(true);
     const ok = await run({ PORT: '3372', SMTP_HOST: 'smtp.example.com', AC_ALLOW_LOCAL_SMTP: '' });
     expect(ok.killed, ok.out).toBe(true);
     expect(ok.out).not.toMatch(/SMTP_HOST u produkciji/);

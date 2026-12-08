@@ -6,13 +6,25 @@ let transporter: Transporter | undefined;
 
 const LOCAL_SMTP_HOSTS = new Set(['', 'mailpit', 'localhost', '127.0.0.1', '::1', '[::1]']);
 
+/** Host se dobija PARSIRANJEM URL-a (ne podudaranjem teksta), pa `http://localhost.evil.me` ili `http://x@evil.me` ne prolaze. */
+export function isLocalOrigin(url: string | undefined): boolean {
+  try {
+    const host = new URL(url ?? '').hostname;
+    return host === 'localhost' || host === '127.0.0.1';
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Start-guard (plan, faza 7): u produkciji (`NODE_ENV=production`) SMTP host ne smije biti prazan, `mailpit`, `localhost`
  * ni `127.0.0.1`. Lokalni test produkcijskog builda (`next start` u testovima) to izričito dozvoljava sa
- * `AC_ALLOW_LOCAL_SMTP=1`; ta varijabla se nikad ne postavlja u pravom okruženju.
+ * `AC_ALLOW_LOCAL_SMTP=1`, ali SAMO kad je host iz `BETTER_AUTH_URL` localhost ili 127.0.0.1; inače se varijabla ignoriše.
+ * Nikad se ne postavlja u pravom okruženju.
  */
 export function assertMailConfig(env: Record<string, string | undefined> = process.env): void {
-  if (env.NODE_ENV !== 'production' || env.AC_ALLOW_LOCAL_SMTP === '1') return;
+  if (env.NODE_ENV !== 'production') return;
+  if (env.AC_ALLOW_LOCAL_SMTP === '1' && isLocalOrigin(env.BETTER_AUTH_URL)) return;
   const host = (env.SMTP_HOST ?? '').trim().toLowerCase();
   if (LOCAL_SMTP_HOSTS.has(host)) {
     throw new Error('SMTP_HOST u produkciji ne smije biti prazan, mailpit, localhost ni 127.0.0.1. Postavite pravi SMTP server.');
