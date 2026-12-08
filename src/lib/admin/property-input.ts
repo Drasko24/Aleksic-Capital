@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+// zod 4 pri učitavanju proba `new Function` (JIT); pod CSP-om bez 'unsafe-eval' to je prijavljeni prekršaj. JIT nam ne treba.
+z.config({ jitless: true });
+
 // Validacija unosa admin forme oglasa (plan §6). Granice odgovaraju CHECK-ovima u src/db/schema.ts i tipovima kolona
 // (smallint, numeric(8,2), bigint u centima); loš unos daje poruke po poljima, nikad grešku servera.
 // Modul je čist (bez servera i baze), pa ga koriste i forma i testovi.

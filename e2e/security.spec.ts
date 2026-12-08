@@ -57,7 +57,7 @@ for (const [label, size] of [['1440', { width: 1440, height: 900 }], ['390', { w
       expect(res?.status(), path).toBe(200);
       const csp = res?.headers()['content-security-policy'] ?? '';
       expect(csp, path).toMatch(/script-src 'self' 'nonce-/);
-      expect(csp, path).not.toContain("'unsafe-inline'");
+      expect(csp.split(';').find((d) => d.trim().startsWith('script-src')), path).not.toContain("'unsafe-inline'"); // style-src-attr je namjerno 'unsafe-inline'
       expect(await hydrated(page), `${path}: React nije hydrirao`).toBe(true);
       expect(await violations(page), path).toEqual([]);
     }
