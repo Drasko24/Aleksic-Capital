@@ -425,3 +425,98 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* ---- Fotografije -------------------------------------------------------------------------------------------------- */
+.uploadBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+}
+.uploadBar label {
+  position: relative;
+  cursor: pointer;
+}
+.uploadBar label:focus-within {
+  outline: 2px solid var(--color-focus, var(--color-foreground));
+  outline-offset: 2px;
+}
+.disabledLabel {
+  opacity: 0.5;
+  pointer-events: none;
+}
+.uploadList {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.uploadItem {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border, var(--color-foreground));
+  min-width: 0;
+}
+.uploadName {
+  overflow-wrap: anywhere;
+  font-size: var(--text-body-small);
+}
+.uploadProgress {
+  width: 100%;
+  height: 0.5rem;
+  accent-color: var(--color-accent);
+}
+.uploadStatus {
+  margin: 0;
+  font-size: var(--text-body-small);
+}
+.uploadActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.photoGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.photoCard {
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+  min-width: 0;
+}
+.photoImg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: var(--color-surface);
+}
+.photoLabel {
+  margin: 0;
+  font-size: var(--text-body-small);
+}
+.photoActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.photoActions button {
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+}
+.uploadActions button {
+  min-height: 2.75rem;
+}
+.main {
+  display: grid;
+  gap: var(--space-7);
+  min-width: 0;
+}
