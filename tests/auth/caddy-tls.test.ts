@@ -1,5 +1,6 @@
 // Faza 4/§15.D: Secure kolačić i TRUSTED_PROXIES iza lokalnog Caddy-ja (`tls internal`), samo lokalni test.
-// Traži Docker i sliku caddy:2-alpine; bez njih se test PRESKAČE uz glasnu poruku (ne tiho prolazi).
+// Traži Docker i sliku caddy:2-alpine. Lokalno bez njih se test PRESKAČE uz glasnu poruku; uz CI=true PADA (ne preskače se).
+// U završnoj fazi 8 test je obavezan nezavisno od CI varijable (plan §12).
 import { execFileSync, spawnSync } from 'node:child_process';
 import { request } from 'node:https';
 import path from 'node:path';
@@ -9,6 +10,14 @@ import { startServer, type TestServer } from '../helpers/next-server';
 
 const haveCaddy = spawnSync('docker', ['image', 'inspect', 'caddy:2-alpine'], { stdio: 'ignore' }).status === 0;
 if (!haveCaddy) console.warn('PRESKOČENO: nema Docker slike caddy:2-alpine (docker pull caddy:2-alpine)');
+const mustRun = process.env.CI === 'true' || process.env.CI === '1';
+
+// Kad je CI postavljen a slike nema, test mora PASTI, ne tiho proći.
+describe.runIf(mustRun)('preduslov: Docker slika caddy:2-alpine', () => {
+  it('postoji (u CI-ju se test ne preskače)', () => {
+    expect(haveCaddy, 'CI=true, a Docker slika caddy:2-alpine nije dostupna (docker pull caddy:2-alpine)').toBe(true);
+  });
+});
 
 const env = connect();
 const APP_PORT = 3351;
@@ -33,7 +42,7 @@ function https(method: string, p: string, headers: Record<string, string> = {}, 
 const signIn = (email: string, password: string, extra: Record<string, string> = {}) =>
   https('POST', '/api/auth/sign-in/email', { 'content-type': 'application/json', origin: `https://localhost:${HTTPS}`, ...extra }, JSON.stringify({ email, password }));
 
-describe.skipIf(!haveCaddy)('iza Caddy-ja (tls internal)', () => {
+describe.skipIf(!haveCaddy && !mustRun)('iza Caddy-ja (tls internal)', () => {
   beforeAll(async () => {
     await cleanTestData(env);
     app = await startServer(APP_PORT, {
