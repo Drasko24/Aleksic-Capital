@@ -1,0 +1,3 @@
+Svjež next start (port 3362); zagrijavanje: 5 javnih stranica + 1 upload 12 MP.
+5 paralelnih uploada, pravi JPEG 12 MP (4000×3000), MB: 2.7, 2.8, 4.1, 1.9, 4.3; statusi: 201, 201, 201, 201, 201; trajanje 3536 ms
+RSS servera (proces + djeca): bazna linija 283 MB, vrh 395 MB, priraštaj 113 MB, 1.5 s poslije 395 MB
