@@ -37,7 +37,7 @@ const shot = async (name: string, width: number) => {
 test('lista oglasa: pretraga, filteri i paginacija rade; nema horizontalnog overflowa', async () => {
   await page.goto('/admin');
   await expect(page.getByRole('heading', { level: 1, name: 'Oglasi' })).toBeVisible();
-  await expect(page.getByText(/14 oglasa|oglasa · strana/)).toBeVisible();
+  await expect(page.getByText(/^\d+ oglasa/)).toBeVisible();
   for (const w of WIDTHS) {
     await shot('lista', w);
     await noOverflow(page);

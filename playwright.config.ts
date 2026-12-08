@@ -16,8 +16,14 @@ export default defineConfig({
   reporter: [['list']],
   use: { baseURL: `http://localhost:${port}`, trace: 'retain-on-failure' },
   projects: [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
-    { name: 'mobile', use: { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 }, hasTouch: true } },
+    // Jedna prijava (UI, mobilni viewport) → stanje sesije za admin-flow.spec.ts.
+    { name: 'setup', testMatch: /auth\.setup\.ts/, use: { ...devices['Desktop Chrome'] } },
+    { name: 'desktop', testIgnore: [/auth\.setup\.ts/, /admin-flow\.spec\.ts/], use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
+    { name: 'mobile', testIgnore: [/auth\.setup\.ts/, /admin-flow\.spec\.ts/], use: { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 }, hasTouch: true } },
+    // Admin tok objavljuje i arhivira oglase u zajedničkoj e2e bazi, pa se izvršava TEK kad završe ostali projekti
+    // (javni specovi tvrde brojeve objavljenih oglasa). Dva viewporta idu paralelno jer rade na svojim oglasima.
+    { name: 'desktop-flow', testMatch: /admin-flow\.spec\.ts/, dependencies: ['setup', 'desktop', 'mobile'], use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
+    { name: 'mobile-flow', testMatch: /admin-flow\.spec\.ts/, dependencies: ['setup', 'desktop', 'mobile'], use: { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 }, hasTouch: true } },
   ],
   // Priprema e2e bazu (guard → migrate → seed), pa gradi i služi iz vlastitog distDir-a (.next-e2e), nikad iz `.next`
   // dev servera; server se uvijek pokreće iznova. DATABASE_URL se postavlja samo za `next start` (e2e baza), dok
