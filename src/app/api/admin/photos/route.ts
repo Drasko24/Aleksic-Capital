@@ -2,6 +2,7 @@ import { adminRoute } from '@/lib/server/authz';
 import { addPhoto, precheckUpload } from '@/lib/server/admin-photos';
 import { getDb } from '@/lib/server/db';
 import { invalidateProperties } from '@/lib/server/cache-tags';
+import { readLimitedBody } from '@/lib/server/read-body';
 import { ImageError, imageLimiter, MAX_FILE_BYTES, processImage, QueueFullError } from '@/lib/server/images';
 
 // POST /api/admin/photos?propertyId=<id>&uploadId=<uuid>, tijelo = sirovi bajtovi JEDNE fotografije (plan §7, §15.B).
@@ -17,32 +18,6 @@ const BODY_TIMEOUT_MS = 120_000;
 const RETRY_AFTER_SEC = 3;
 
 const err = (status: number, error: string, message: string, headers?: Record<string, string>) => Response.json({ error, message }, { status, headers });
-
-/** Čita tijelo najviše do MAX_FILE_BYTES; veće prekida bez buffer-ovanja viška. */
-async function readBody(req: Request): Promise<Buffer | 'too_large' | 'timeout'> {
-  if (!req.body) return Buffer.alloc(0);
-  const reader = req.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let total = 0;
-  const timer = setTimeout(() => void reader.cancel('timeout').catch(() => {}), BODY_TIMEOUT_MS);
-  try {
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      total += value.byteLength;
-      if (total > MAX_FILE_BYTES) {
-        await reader.cancel('too_large').catch(() => {});
-        return 'too_large';
-      }
-      chunks.push(value);
-    }
-  } catch {
-    return 'timeout';
-  } finally {
-    clearTimeout(timer);
-  }
-  return Buffer.concat(chunks, total);
-}
 
 export const POST = adminRoute(async (req, staff) => {
   const url = new URL(req.url);
@@ -75,7 +50,7 @@ export const POST = adminRoute(async (req, staff) => {
     throw e;
   }
   try {
-    const body = await readBody(req);
+    const body = await readLimitedBody(req, MAX_FILE_BYTES, BODY_TIMEOUT_MS);
     if (body === 'too_large') return err(413, 'too_large', 'Fotografija je veća od 15 MB.');
     if (body === 'timeout') return err(408, 'timeout', 'Slanje fotografije je trajalo predugo.');
     let processed;
