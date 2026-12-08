@@ -6,6 +6,8 @@ const isProd = process.env.NODE_ENV === 'production';
 const nextConfig: NextConfig = {
   // Testovi grade i služe iz svog direktorija (NEXT_DIST_DIR), da nikad ne dijele keš s dev serverom.
   distDir: process.env.NEXT_DIST_DIR || '.next',
+  // Samo dev: `npm run dev:lan` (telefon u lokalnoj mreži) dozvoljava dev resurse sa LAN adrese. U produkciji se ne koristi.
+  ...(!isProd && process.env.LAN_IP && { allowedDevOrigins: [process.env.LAN_IP] }),
   images: {
     // /media/<ključ>?mw=<w> → postojeća WebP varijanta; ostalo kroz Next optimizer (src/lib/media.ts).
     loader: 'custom',
