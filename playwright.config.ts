@@ -14,7 +14,7 @@ export default defineConfig({
   // Gradi i služi iz vlastitog distDir-a (.next-e2e), nikad iz .next dev servera; server se uvijek pokreće iznova.
   webServer: {
     command: `npx next build && npx next start -p ${port}`,
-    env: { NEXT_DIST_DIR: '.next-e2e' },
+    env: { NEXT_DIST_DIR: '.next-e2e', BETTER_AUTH_URL: `http://localhost:${port}` },
     port,
     reuseExistingServer: false,
     timeout: 300_000,

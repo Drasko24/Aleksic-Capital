@@ -19,7 +19,9 @@
     "db:migrate": "node scripts/migrate.mjs",
     "db:seed": "node --conditions=react-server --import tsx scripts/seed-demo.ts",
     "test:db": "vitest run --config vitest.db.config.ts",
-    "spike:auth": "node spikes/auth-next/run.mjs"
+    "spike:auth": "node spikes/auth-next/run.mjs",
+    "auth:create-owner": "node --conditions=react-server --import tsx scripts/create-owner.ts",
+    "verify:hibp": "node --conditions=react-server --import tsx scripts/verify-hibp.ts"
   },
   "dependencies": {
     "better-auth": "1.7.28",

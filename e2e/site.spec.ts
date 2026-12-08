@@ -281,3 +281,28 @@ test('no horizontal overflow at 320px', async ({ page }) => {
     expect(overflow, path).toBeLessThanOrEqual(0);
   }
 });
+
+test.describe('prijava osoblja (faza 4)', () => {
+  test('gost na /admin završava na prijavi, bez sadržaja admin stranice', async ({ page }) => {
+    await page.goto('/admin');
+    await expect(page).toHaveURL(/\/prijava/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Prijava' })).toBeVisible();
+    await expect(page.getByText('Administracija')).toHaveCount(0);
+  });
+
+  test('pogrešna prijava prikazuje poruku i ne otkriva da li nalog postoji', async ({ page }) => {
+    await page.goto('/prijava');
+    await page.getByLabel('Email').fill('nepoznat@p4test.invalid');
+    await page.getByLabel('Lozinka').fill('pogresna-lozinka-1');
+    await page.getByRole('button', { name: 'Prijavi se' }).click();
+    await expect(page.locator('#sadrzaj').getByRole('alert')).toHaveText(/Neispravan email ili lozinka|Previše pokušaja/);
+    await expect(page).toHaveURL(/\/prijava/);
+  });
+
+  test('stranica prijave nema horizontalni overflow na 320 px i nije indeksirana', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 700 });
+    await page.goto('/prijava');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+  });
+});

@@ -1,0 +1,16 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /Users/petar/Desktop/WEBDEV/Claude Websites/AleksicCapital
+
+·················stdout | src/data/index-size.test.ts > veličina indeksa > 500 oglasa staje u Data Cache sa velikom rezervom, i mnogo je manja od punih oglasa
+indeks 500 oglasa: 391 KiB; puni oglasi 500: 957 KiB; po oglasu 802 B
+
+·············································
+
+ Test Files  11 passed (11)
+      Tests  62 passed (62)
+   Start at  08:09:22
+   Duration  263ms (import 59%, tests 21%, transform 15%, worker 5%)
+
