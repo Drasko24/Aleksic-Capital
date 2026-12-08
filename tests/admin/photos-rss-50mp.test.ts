@@ -1,6 +1,6 @@
 // Faza 8: RSS za upload od ~50 MP na SVJEŽEM serveru (bazna linija, vrh, priraštaj), ponovljene serije uploada sa RSS-om
 // poslije završetka obrade (curenje memorije) i konkurentno `scripts/orphans.mjs --delete` dok traje upload
-// (aktivni upload nikad nije obrisan). Izlaz: docs/plans/raw/phase-8-memory.txt.
+// (aktivni upload nikad nije obrisan). Izlaz: test-results/phase-8-memory.txt.
 import { execFileSync, execFile } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -18,7 +18,7 @@ const env = connect();
 const PORT = 3363;
 const BASE = `http://127.0.0.1:${PORT}`;
 const PREFIX = 'p8rss';
-const OUT = 'docs/plans/raw/phase-8-memory.txt';
+const OUT = 'test-results/phase-8-memory.txt';
 const RAW = ['horizontal1.jpg', 'horizontal2.jpg', 'horizontal3.jpeg', 'horizontal4.jpeg'].map((f) => path.join('docs/assets/raw', f));
 const h = makeAuth(env, {}, BASE);
 const APP_URL = testUrls().app; // guard; URL se nikad ne ispisuje

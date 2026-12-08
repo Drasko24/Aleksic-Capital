@@ -14,7 +14,7 @@ const env = connect();
 const PORT = 3362;
 const BASE = `http://127.0.0.1:${PORT}`;
 const PREFIX = 'p7rss';
-const OUT = 'docs/plans/raw/phase-7-memory.txt';
+const OUT = 'test-results/phase-7-memory.txt';
 const RAW = ['horizontal1.jpg', 'horizontal2.jpg', 'horizontal3.jpeg', 'horizontal4.jpeg'].map((f) => path.join('docs/assets/raw', f));
 const h = makeAuth(env, {}, BASE);
 

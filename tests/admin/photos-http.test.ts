@@ -2,7 +2,7 @@
 // fotografije (originali klijenta iz docs/assets/raw, smanjeni na 12 MP JPEG). Pokriva: auth/Origin (uklj. drugu šemu),
 // admission prije tijela, 14 MB prolazi / 15 MB+ ne, HEIC, idempotentnost, objava otključana + zaključana bez fotografije,
 // prvi javni zahtjev poslije uploada/redosljeda/brisanja, zabrana brisanja posljednje fotografije objavljenog oglasa,
-// audit, 5 paralelnih uploada 12 MP (statusi + peak RSS u docs/plans/raw/phase-6-memory.txt) i preljev reda (503 + Retry-After).
+// audit, 5 paralelnih uploada 12 MP (statusi + peak RSS u test-results/phase-6-memory.txt) i preljev reda (503 + Retry-After).
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -18,7 +18,7 @@ const PORT = 3361;
 const BASE = `http://127.0.0.1:${PORT}`;
 const PHOTO_ACTIONS = 'src/app/admin/nekretnine/photo-actions.ts';
 const PREFIX = 'p6http';
-const MEM_OUT = 'docs/plans/raw/phase-6-memory.txt';
+const MEM_OUT = 'test-results/phase-6-memory.txt';
 const RAW = ['horizontal1.jpg', 'horizontal2.jpg', 'horizontal3.jpeg', 'horizontal4.jpeg'].map((f) => path.join('docs/assets/raw', f));
 
 let server: TestServer;
