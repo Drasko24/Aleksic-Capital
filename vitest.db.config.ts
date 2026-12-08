@@ -13,7 +13,7 @@ export default defineConfig({
     },
   },
   test: {
-    include: ['tests/db/**/*.test.ts', 'tests/server/**/*.test.ts', 'tests/auth/**/*.test.ts', 'tests/admin/**/*.test.ts'],
+    include: ['tests/db/**/*.test.ts', 'tests/server/**/*.test.ts', 'tests/auth/**/*.test.ts', 'tests/admin/**/*.test.ts', 'tests/security/**/*.test.ts'],
     globalSetup: ['tests/global-setup.ts'],
     environment: 'node',
     fileParallelism: false,

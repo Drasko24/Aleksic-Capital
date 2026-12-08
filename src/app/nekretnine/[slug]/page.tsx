@@ -16,6 +16,7 @@ import { getCity } from '@/data/locations';
 import { propertyRepository } from '@/data/repository';
 import { messages } from '@/i18n';
 import { formatDate, formatNumber, formatPrice, formatPricePerSquareMetre } from '@/lib/format';
+import { serializeJsonLd } from '@/lib/json-ld';
 import { detailedFactGroups, keyFacts } from '@/lib/properties/facts';
 import { transactionPath } from '@/lib/properties/filters';
 import styles from './page.module.css';
@@ -79,7 +80,7 @@ export default async function PropertyPage({ params }: Params) {
   return (
     <div className={styles.page}>
       {!property.isDemo && (
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
       )}
       <div className={`container ${styles.narrow}`}>
         <div className={styles.topbar}>
