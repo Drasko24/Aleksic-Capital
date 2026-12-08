@@ -112,6 +112,78 @@ describe('reset lozinke kroz HTTP', () => {
     expect(Number(retry)).toBeGreaterThan(0);
   });
 
+  it('ista poruka, status, zaglavlja i tijelo za postojeći i nepostojeći nalog; vrijeme odgovora se razlikuje < 50 ms (20 uzoraka po grani, naizmjenično, poređenje medijana)', async () => {
+    await makeUser(h.auth, 'th-timing', 'admin');
+    const real = emailOf('th-timing');
+    const clearEmailBuckets = () => env.owner`DELETE FROM rate_limit WHERE key LIKE 'email:reset-request:%'`;
+    const sample = async (email: string) => {
+      await clearEmailBuckets();
+      const t0 = performance.now();
+      const r = await post('/api/password/request', { email });
+      const body = await r.text();
+      return { ms: performance.now() - t0, status: r.status, body, ct: r.headers.get('content-type'), cc: r.headers.get('cache-control') };
+    };
+    await sample(real); await sample(emailOf('th-timing-ghost')); // zagrijavanje
+    const a: number[] = [];
+    const b: number[] = [];
+    let ref: { status: number; body: string; ct: string | null; cc: string | null } | undefined;
+    for (let i = 0; i < 20; i++) {
+      const [x, y] = i % 2 ? [await sample(emailOf(`th-ghost-${i}`)), await sample(real)] : [await sample(real), await sample(emailOf(`th-ghost-${i}`))];
+      const [yes, no] = i % 2 ? [y, x] : [x, y];
+      a.push(yes.ms);
+      b.push(no.ms);
+      ref ??= yes;
+      for (const r of [yes, no]) expect({ status: r.status, body: r.body, ct: r.ct, cc: r.cc }).toEqual({ status: ref.status, body: ref.body, ct: ref.ct, cc: ref.cc });
+    }
+    const median = (v: number[]) => [...v].sort((p, q) => p - q)[Math.floor(v.length / 2)]!;
+    const mean = (v: number[]) => v.reduce((p, q) => p + q, 0) / v.length;
+    const note = `postojeći: medijan ${median(a).toFixed(1)} ms, prosjek ${mean(a).toFixed(1)}; nepostojeći: medijan ${median(b).toFixed(1)} ms, prosjek ${mean(b).toFixed(1)}`;
+    console.log(`TIMING reset/request (20+20 uzoraka): ${note}`);
+    expect(Math.abs(median(a) - median(b)), note).toBeLessThan(50);
+    expect(Math.abs(mean(a) - mean(b)), note).toBeLessThan(50);
+    await clearEmailBuckets();
+  }, 120_000);
+
+  it('limit po IP-u: zahtjev za reset 10/15 min (11. je 429 i za nepostojeće emailove), izvršenje reseta 20/15 min', async () => {
+    const base = `10.${77 + Math.floor(Math.random() * 100)}.${Math.floor(Math.random() * 250)}`; // nasumična podmreža: ip: ključevi su hešovani pa ih cleanup ne hvata
+    const ip = `${base}.1`;
+    const codes: number[] = [];
+    for (let i = 0; i < 11; i++) codes.push((await post('/api/password/request', { email: emailOf(`th-ip-${i}`) }, { ip })).status);
+    expect(codes).toEqual([...Array(10).fill(200), 429]);
+    const ip2 = `${base}.2`;
+    const bogus = 'A'.repeat(43);
+    const done: number[] = [];
+    for (let i = 0; i < 21; i++) done.push((await post('/api/password/reset', { token: bogus, newPassword: STRONG }, { ip: ip2 })).status);
+    expect(done).toEqual([...Array(20).fill(400), 429]);
+    // drugi IP nije pogođen
+    expect((await post('/api/password/reset', { token: bogus, newPassword: STRONG }, { ip: `${base}.3` })).status).toBe(400);
+  });
+
+  it('originalni Better Auth reset endpointi su neupotrebljivi: nema mejla, nema reda u verification, lažiran verification red ne mijenja lozinku', async () => {
+    const u = await makeUser(h.auth, 'th-ba', 'admin');
+    const email = emailOf('th-ba');
+    await wipe(email);
+    const authPost = (path: string, body: unknown) => post(path, body);
+    const r1 = await authPost('/api/auth/request-password-reset', { email, redirectTo: `${BASE}/reset-lozinke` });
+    const r2 = await authPost('/api/auth/forget-password', { email, redirectTo: `${BASE}/reset-lozinke` });
+    for (const r of [r1, r2]) expect(r.status, 'treba odbijanje (4xx/404)').toBeGreaterThanOrEqual(400);
+    await new Promise((r) => setTimeout(r, 800));
+    const inbox = ((await (await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`)).json()) as { messages: unknown[] }).messages;
+    expect(inbox).toHaveLength(0);
+    expect(await env.owner`SELECT 1 FROM verification WHERE identifier LIKE 'reset-password:%' AND value = ${u.id}`).toHaveLength(0);
+    // napadač koji bi mogao upisati verification red (pretpostavka najgoreg): endpoint ipak ne smije promijeniti lozinku
+    await env.owner`INSERT INTO verification (id, identifier, value, expires_at) VALUES ('ba-forged', 'reset-password:forgedtoken123', ${u.id}, now() + interval '1 hour')`;
+    const r3 = await authPost('/api/auth/reset-password', { newPassword: 'Napadac-Lozinka-4471-zima', token: 'forgedtoken123' });
+    const r4 = await fetch(`${BASE}/api/auth/reset-password/forgedtoken123?callbackURL=${encodeURIComponent(BASE)}`, { redirect: 'manual', headers: { 'x-forwarded-for': freshIp() } });
+    expect(r3.status).toBeGreaterThanOrEqual(400);
+    expect(r4.status).toBe(404);
+    expect(r3.status).toBe(404);
+    for (const r of [r1, r2]) expect(r.status).toBe(404);
+    await env.owner`DELETE FROM verification WHERE id = 'ba-forged'`;
+    expect((await signIn(h, email, STRONG)).res.status).toBe(200);
+    expect((await signIn(h, email, 'Napadac-Lozinka-4471-zima')).res.status).toBe(401);
+  });
+
   it('SMTP nedostupan: jasna poruka (503), aplikacija radi dalje, bez reda u bazi', async () => {
     const dBase = `http://127.0.0.1:${PORT + 1}`;
     await makeUser(h.auth, 'th-smtp', 'admin');

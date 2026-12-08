@@ -108,6 +108,8 @@ export function createAuth(opts: AuthOptions) {
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
         const body = (ctx.body ?? {}) as Record<string, unknown>;
+        // Reset lozinke je vlastiti tok (team.ts). Originalne rute se odbijaju bez obzira na stanje baze (npr. zaostao `verification` red).
+        if (/^\/(request-password-reset|forget-password|reset-password)(\/|$)/.test(ctx.path ?? '')) throw new APIError('NOT_FOUND', { message: 'Not found' });
         switch (ctx.path) {
           case '/sign-in/email': {
             if (typeof body.email === 'string') {
