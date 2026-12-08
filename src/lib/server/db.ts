@@ -28,3 +28,9 @@ export async function closeDb() {
   g.__acDb = undefined;
   await current?.client.end({ timeout: 5 });
 }
+
+/** Sirovi klijent istog pool-a (cleanup traži rezervisanu konekciju za advisory lock). */
+export function getSql() {
+  getDb();
+  return g.__acDb!.client;
+}
