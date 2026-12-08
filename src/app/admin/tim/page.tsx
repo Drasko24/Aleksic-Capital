@@ -77,7 +77,7 @@ export default async function TeamPage() {
                 </p>
               </div>
               {m.id !== me.id && (
-                <div className={tim.controls}>
+                <div className={tim.memberControls}>
                   <RoleForm action={changeRoleAction} id={m.id} role={m.role} name={m.name} />
                   {m.banned ? (
                     <RowButton action={activateMemberAction} id={m.id} label="Aktiviraj" ariaLabel={`Aktiviraj nalog: ${m.name}`} />

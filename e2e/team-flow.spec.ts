@@ -141,7 +141,16 @@ test('novi član: prijava kao administrator, nema Tim/Audit, /admin/tim je 404; 
 test('deaktivacija gasi sesiju novog člana i blokira prijavu; aktivacija vraća pristup', async () => {
   await owner.goto('/admin/tim');
   await expect(owner.getByText(email)).toBeVisible();
-  await press(owner.getByRole('button', { name: `Deaktiviraj nalog: ${NAME}` }));
+  const deact = owner.getByRole('button', { name: `Deaktiviraj nalog: ${NAME}` });
+  if (!mobile) {
+    // desktop: „Deaktiviraj“ je u istoj liniji kao „Sačuvaj ulogu“ i ne prelama tekst
+    const row = owner.locator('li', { hasText: email });
+    const [b1, b2] = [await deact.boundingBox(), await row.getByRole('button', { name: 'Sačuvaj ulogu' }).boundingBox()];
+    expect(Math.abs((b1!.y + b1!.height / 2) - (b2!.y + b2!.height / 2))).toBeLessThan(8);
+    expect(b1!.height).toBeLessThan(48);
+    await shot(owner, 'tim-clan-red');
+  }
+  await press(deact);
   await expect(owner.getByRole('status').filter({ hasText: 'Nalog je deaktiviran' })).toBeVisible();
   await member.goto('/admin');
   await expect(member).toHaveURL(/\/prijava/);

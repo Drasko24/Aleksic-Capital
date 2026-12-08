@@ -4,29 +4,13 @@ import { buttonClass } from '@/components/ui/button';
 import { requireOwner } from '@/lib/server/authz';
 import { getDb } from '@/lib/server/db';
 import { AUDIT_PAGE_SIZES, listRecentAudit } from '@/lib/server/team';
+import { AUDIT_LABELS as LABELS } from '@/lib/admin/audit-labels';
 import styles from '../admin.module.css';
 import audit from './audit.module.css';
 
 export const metadata: Metadata = { title: 'Audit', robots: { index: false, follow: false } };
 export const dynamic = 'force-dynamic';
 
-const LABELS: Record<string, string> = {
-  'auth.login.succeeded': 'Prijava',
-  'auth.login.failed': 'Neuspjela prijava',
-  'auth.logout': 'Odjava',
-  'auth.password.changed': 'Promjena lozinke',
-  'auth.password.reset_requested': 'Zahtjev za reset lozinke',
-  'auth.password.reset': 'Reset lozinke',
-  'user.created': 'Nalog kreiran',
-  'user.deactivated': 'Nalog deaktiviran',
-  'user.activated': 'Nalog aktiviran',
-  'user.role_changed': 'Uloga promijenjena',
-  'invitation.created': 'Pozivnica kreirana',
-  'invitation.resent': 'Pozivnica ponovo poslata',
-  'invitation.revoked': 'Pozivnica povučena',
-  'invitation.accepted': 'Pozivnica prihvaćena',
-  'invitation.send_failed': 'Slanje pozivnice nije uspjelo',
-};
 
 export default async function AuditPage({ searchParams }: { searchParams: Promise<{ n?: string }> }) {
   await requireOwner();

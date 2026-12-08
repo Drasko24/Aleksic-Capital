@@ -13,3 +13,20 @@
 .message {
   flex-basis: 100%;
 }
+
+/* Redak naloga: kontrole zauzimaju kolone 2–4 mreže reda, pa su rola, „Sačuvaj ulogu“ i „Deaktiviraj“ u jednoj liniji. */
+.memberControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+.memberControls button {
+  white-space: nowrap;
+}
+@media (min-width: 1024px) {
+  .memberControls {
+    grid-column: 2 / -1;
+    flex-wrap: nowrap;
+  }
+}
