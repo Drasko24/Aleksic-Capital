@@ -3,6 +3,8 @@ import { rmSync } from 'node:fs';
 import { testUrls } from '../db/guard';
 
 export const DIST = '.next-test';
+// Guard se izvršava pri učitavanju modula, prije nego što test (po potrebi) postavi DATABASE_URL na test bazu.
+const TEST_APP_URL = testUrls().app;
 export const TEST_SECRET = 'test-secret-0123456789abcdef0123456789abcdef';
 
 export interface TestServer {
@@ -18,13 +20,15 @@ export async function startServer(port: number, env: Record<string, string | und
   const base = `http://127.0.0.1:${port}`;
   const full: NodeJS.ProcessEnv = {
     ...process.env,
-    DATABASE_URL: testUrls().app,
+    DATABASE_URL: TEST_APP_URL,
     BETTER_AUTH_SECRET: TEST_SECRET,
     BETTER_AUTH_URL: base,
     HIBP_ENABLED: 'false',
     NEXT_DIST_DIR: DIST,
     NODE_ENV: 'production',
   };
+  // Vitest postavlja TEST/VITEST*; Better Auth bi to uzeo kao test režim (npr. IP fallback 127.0.0.1). Server mora raditi kao produkcija.
+  for (const k of Object.keys(full)) if (k === 'TEST' || k.startsWith('VITEST')) delete full[k];
   for (const [k, v] of Object.entries(env)) {
     if (v === undefined) delete full[k];
     else full[k] = v;

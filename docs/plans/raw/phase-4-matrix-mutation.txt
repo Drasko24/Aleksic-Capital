@@ -1,0 +1,11 @@
+     × svaka ruta iz src/app je u ROUTE_ACCESS (nova ruta bez nivoa obara test) 4ms
+     × otkrivanje stvarno hvata novu rutu i novu akciju (negativna provjera samog testa) 0ms
+     × /admin [admin] 10ms
+     × forged kolačić prolazi proxy.ts (UX), ali ga odbija stranica: proxy nije autorizacija 5ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: Rute bez nivoa pristupa u src/lib/access.ts: /admin/neka-ruta: expected [ '/admin/neka-ruta' ] to deeply equal []
+     17|     expect(missing, `Rute bez nivoa pristupa u src/lib/access.ts: ${mi…
+AssertionError: expected [ '/admin/neka-ruta', …(1) ] to deeply equal [ '/admin/nova-ruta' ]
+AssertionError: forged → /prijava (status 200): expected false to be true // Object.is equality
+AssertionError: expected false to be true // Object.is equality
+      Tests  4 failed | 31 passed (35)

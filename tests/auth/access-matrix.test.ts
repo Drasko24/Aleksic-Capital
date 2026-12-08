@@ -1,0 +1,304 @@
+// Faza 4: matrica autorizacije nivo × (stranice, Route Handleri, Server Actions).
+// 1) Otkrivanje: svaka ruta/akcija iz koda mora imati nivo u src/lib/access.ts (i obrnuto): nova ruta bez nivoa obara test.
+// 2) Ponašanje: za svaki nivo se operacija STVARNO izvršava kao gost, falsifikovan kolačić, deaktiviran, istekao,
+//    admin i owner na pokrenutom `next start` (stranice i handleri) i u procesu (akcije). Deklaracija se ne uzima na vjeru.
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { ACTION_ACCESS, ROUTE_ACCESS, type AccessLevel } from '@/lib/access';
+import { discoverActions, discoverRoutes } from '../helpers/discovery';
+import { startServer, TEST_SECRET, type TestServer } from '../helpers/next-server';
+import { cleanTestData, connect, emailOf, freshIp, makeAuth, makeUser, STRONG } from '../helpers/auth-env';
+import { testUrls } from '../db/guard';
+
+// ---- Otkrivanje --------------------------------------------------------------------------------------------------
+describe('otkrivanje: svaka ruta i akcija ima deklarisan nivo', () => {
+  const routes = discoverRoutes();
+  it('svaka ruta iz src/app je u ROUTE_ACCESS (nova ruta bez nivoa obara test)', () => {
+    const missing = routes.map((r) => r.pattern).filter((p) => !(p in ROUTE_ACCESS));
+    expect(missing, `Rute bez nivoa pristupa u src/lib/access.ts: ${missing.join(', ')}`).toEqual([]);
+  });
+  it('nijedan unos u ROUTE_ACCESS nema fajl (nema zastarjelih deklaracija)', () => {
+    const found = new Set(routes.map((r) => r.pattern));
+    const stale = Object.keys(ROUTE_ACCESS).filter((p) => !found.has(p));
+    expect(stale).toEqual([]);
+  });
+  it('svaka Server Action je u ACTION_ACCESS i obrnuto', () => {
+    const found = discoverActions().map((a) => a.key);
+    expect(found.filter((k) => !(k in ACTION_ACCESS)), 'Akcije bez nivoa').toEqual([]);
+    expect(Object.keys(ACTION_ACCESS).filter((k) => !found.includes(k))).toEqual([]);
+  });
+  it('otkrivanje stvarno hvata novu rutu i novu akciju (negativna provjera samog testa)', () => {
+    const synthetic = [...routes.map((r) => r.pattern), '/admin/nova-ruta'];
+    expect(synthetic.filter((p) => !(p in ROUTE_ACCESS))).toEqual(['/admin/nova-ruta']);
+  });
+  it('zaštićene rute su u kodu zaista omotane (statička provjera uz dinamičku ispod)', async () => {
+    const { readFileSync } = await import('node:fs');
+    for (const r of routes) {
+      const level = ROUTE_ACCESS[r.pattern];
+      const src = readFileSync(r.file, 'utf8');
+      if (r.kind === 'handler' && level === 'admin') expect(src, r.file).toMatch(/adminRoute\(/);
+      if (r.kind === 'handler' && level === 'owner') expect(src, r.file).toMatch(/ownerRoute\(/);
+      if (r.kind === 'page' && level === 'admin') expect(src, r.file).toMatch(/requireAdmin\(\)/);
+      if (r.kind === 'page' && level === 'owner') expect(src, r.file).toMatch(/requireOwner\(\)/);
+    }
+  });
+});
+
+// ---- Ponašanje: HTTP ---------------------------------------------------------------------------------------------
+const env = connect(); // guard prije promjene env-a
+process.env.DATABASE_URL = testUrls().app;
+process.env.BETTER_AUTH_SECRET = TEST_SECRET;
+process.env.HIBP_ENABLED = 'false';
+const PORT = 3321;
+const BASE = `http://127.0.0.1:${PORT}`;
+process.env.BETTER_AUTH_URL = BASE;
+
+type Actor = 'guest' | 'forged' | 'banned' | 'expired' | 'admin' | 'owner';
+const ACTORS: Actor[] = ['guest', 'forged', 'banned', 'expired', 'admin', 'owner'];
+const cookies: Partial<Record<Actor, string>> = {};
+let server: TestServer;
+const h = makeAuth(env, {}, BASE);
+
+async function login(name: string): Promise<string> {
+  const res = await fetch(`${BASE}/api/auth/sign-in/email`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', origin: BASE, 'x-forwarded-for': freshIp() },
+    body: JSON.stringify({ email: emailOf(name), password: STRONG }),
+  });
+  expect(res.status, `prijava ${name}`).toBe(200);
+  return res.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
+}
+
+beforeAll(async () => {
+  await cleanTestData(env);
+  for (const [n, role] of [['mx-admin', 'admin'], ['mx-owner', 'owner'], ['mx-banned', 'admin'], ['mx-expired', 'admin']] as const) await makeUser(h.auth, n, role);
+  server = await startServer(PORT, { TRUSTED_PROXIES: '127.0.0.1' });
+  cookies.admin = await login('mx-admin');
+  cookies.owner = await login('mx-owner');
+  cookies.banned = await login('mx-banned');
+  cookies.expired = await login('mx-expired');
+  cookies.forged = 'ac.session_token=falsifikovano.vrijednost';
+  await env.owner`UPDATE "user" SET banned = true WHERE email = ${emailOf('mx-banned')}`; // sesija preživi, korisnik je deaktiviran
+  await env.owner`UPDATE session SET created_at = now() - interval '25 hours', expires_at = now() + interval '5 hours' WHERE user_id = (SELECT id FROM "user" WHERE email = ${emailOf('mx-expired')})`;
+}, 180_000);
+afterAll(async () => {
+  await server?.stop();
+  await cleanTestData(env);
+  await env.app.end();
+  await env.owner.end();
+});
+
+const PARAMS: Record<string, string> = { '[slug]': 'ne-postoji-x', '[...path]': 'properties/x/y-480.webp', '[...all]': 'ok' };
+const fill = (pattern: string) => pattern.replace(/\[\.\.\.\w+\]|\[\w+\]/g, (m) => (pattern.includes('/tim/') && m === '[slug]' ? 'ivan-aleksic-1' : PARAMS[m]!));
+const call = (method: string, url: string, actor: Actor, extra: Record<string, string> = {}) =>
+  fetch(BASE + url, { method, redirect: 'manual', headers: { ...(cookies[actor] ? { cookie: cookies[actor]! } : {}), origin: BASE, ...extra } });
+
+describe('ponašanje: javne rute (isti ishod za sve aktere, bez prijave)', () => {
+  const routes = discoverRoutes().filter((r) => ROUTE_ACCESS[r.pattern] === 'public' && r.pattern !== '/prijava');
+  for (const r of routes) {
+    it(`${r.pattern}`, async () => {
+      const statuses = new Set<number>();
+      for (const actor of ACTORS) {
+        const res = await call(r.methods.includes('GET') ? 'GET' : r.methods[0]!, fill(r.pattern), actor);
+        expect([401, 403, 307, 308], `${actor} ${r.pattern}`).not.toContain(res.status);
+        statuses.add(res.status);
+      }
+      expect(statuses.size, `${r.pattern} ne smije zavisiti od aktera`).toBe(1);
+    });
+  }
+  it('/prijava: gost 200; prijavljen se preusmjerava na /admin; deaktiviran/istekao ostaju na prijavi', async () => {
+    expect((await call('GET', '/prijava', 'guest')).status).toBe(200);
+    for (const a of ['forged', 'banned', 'expired'] as const) expect((await call('GET', '/prijava', a)).status, a).toBe(200);
+    for (const a of ['admin', 'owner'] as const) {
+      const res = await call('GET', '/prijava', a);
+      expect(res.status).toBe(307);
+      expect(new URL(res.headers.get('location')!, BASE).pathname).toBe('/admin');
+    }
+  });
+});
+
+const redirectsToLogin = (res: Response) => res.status === 307 && new URL(res.headers.get('location')!, BASE).pathname === '/prijava';
+
+describe('ponašanje: stranice (admin i owner nivo)', () => {
+  const pages = discoverRoutes().filter((r) => r.kind === 'page' && (ROUTE_ACCESS[r.pattern] === 'admin' || ROUTE_ACCESS[r.pattern] === 'owner'));
+  it('postoje zaštićene stranice obe vrste', () => {
+    expect(new Set(pages.map((p) => ROUTE_ACCESS[p.pattern]))).toEqual(new Set(['admin', 'owner']));
+  });
+  for (const p of pages) {
+    const level = ROUTE_ACCESS[p.pattern] as AccessLevel;
+    it(`${p.pattern} [${level}]`, async () => {
+      for (const a of ['guest', 'forged', 'banned', 'expired'] as const) {
+        const res = await call('GET', p.pattern, a);
+        expect(redirectsToLogin(res), `${a} → /prijava (status ${res.status})`).toBe(true);
+      }
+      const adminRes = await call('GET', p.pattern, 'admin');
+      expect(adminRes.status).toBe(level === 'admin' ? 200 : 404);
+      const ownerRes = await call('GET', p.pattern, 'owner');
+      expect(ownerRes.status).toBe(200);
+      if (level === 'admin') expect(await adminRes.text()).toContain('Administracija');
+    });
+  }
+  it('forged kolačić prolazi proxy.ts (UX), ali ga odbija stranica: proxy nije autorizacija', async () => {
+    const res = await call('GET', '/admin', 'forged');
+    expect(redirectsToLogin(res)).toBe(true);
+    // Bez ikakvog kolačića redirect dolazi iz proxyja i nosi ?next=; sa lažnim iz stranice (bez ?next=)
+    expect(new URL((await call('GET', '/admin', 'guest')).headers.get('location')!, BASE).search).toContain('next=');
+    expect(new URL(res.headers.get('location')!, BASE).search).toBe('');
+  });
+});
+
+describe('ponašanje: Route Handleri (admin nivo) + Origin', () => {
+  const handlers = discoverRoutes().filter((r) => r.kind === 'handler' && (ROUTE_ACCESS[r.pattern] === 'admin' || ROUTE_ACCESS[r.pattern] === 'owner'));
+  for (const hnd of handlers) {
+    const level = ROUTE_ACCESS[hnd.pattern] as AccessLevel;
+    const method = hnd.methods[0]!;
+    it(`${method} ${hnd.pattern} [${level}]`, async () => {
+      for (const a of ['guest', 'forged', 'banned', 'expired'] as const) expect((await call(method, hnd.pattern, a)).status, a).toBe(401);
+      expect((await call(method, hnd.pattern, 'admin')).status).toBe(level === 'admin' ? 501 : 403); // 501 = stigao do (probnog) handlera
+      expect((await call(method, hnd.pattern, 'owner')).status).toBe(501);
+    });
+    it(`${hnd.pattern}: Origin se provjerava prije svega ostalog`, async () => {
+      for (const origin of ['http://evil.example', 'null', `${BASE}.evil.example`, 'http://127.0.0.1:9999']) {
+        expect((await call(method, hnd.pattern, 'admin', { origin })).status, origin).toBe(403);
+      }
+      const noOrigin = await fetch(BASE + hnd.pattern, { method, headers: { cookie: cookies.admin! } });
+      expect(noOrigin.status).toBe(403);
+      expect((await call(method, hnd.pattern, 'admin', { origin: BASE })).status).toBe(501);
+    });
+    it(`${hnd.pattern}: nepodržane metode ne zaobilaze zaštitu`, async () => {
+      for (const m of ['GET', 'PUT', 'DELETE'].filter((x) => !hnd.methods.includes(x))) {
+        const res = await call(m, hnd.pattern, 'guest');
+        expect([401, 403, 405], m).toContain(res.status);
+        expect(res.status, m).not.toBe(501);
+      }
+    });
+  }
+});
+
+describe('ponašanje: self-protected rute', () => {
+  it('Better Auth: javna registracija odbijena, ne kreira korisnika', async () => {
+    const res = await fetch(`${BASE}/api/auth/sign-up/email`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', origin: BASE, 'x-forwarded-for': freshIp() },
+      body: JSON.stringify({ email: emailOf('mx-signup'), password: STRONG, name: 'x', role: 'owner' }),
+    });
+    expect(res.status).toBeGreaterThanOrEqual(400);
+    expect(await env.owner`SELECT 1 FROM "user" WHERE email = ${emailOf('mx-signup')}`).toHaveLength(0);
+  });
+  it('Better Auth: get-session bez kolačića ne otkriva ništa; sa kolačićem samo vlastiti nalog', async () => {
+    expect(await (await call('GET', '/api/auth/get-session', 'guest')).json()).toBeNull();
+    const own = (await (await call('GET', '/api/auth/get-session', 'admin')).json()) as { user: { email: string } };
+    expect(own.user.email).toBe(emailOf('mx-admin'));
+  });
+  it('Better Auth: tuđe/administrativne operacije nisu izložene (nema list-users, set-role, ban)', async () => {
+    for (const p of ['/api/auth/admin/list-users', '/api/auth/admin/set-role', '/api/auth/admin/ban-user']) {
+      for (const a of ['guest', 'admin', 'owner'] as const) {
+        const res = await call(a === 'guest' ? 'GET' : 'POST', p, a);
+        expect(res.status, `${a} ${p}`).toBe(404);
+      }
+    }
+  });
+  it('test helper bez tokena: 404 za sve aktere', async () => {
+    for (const a of ACTORS) expect((await call('POST', '/api/test-helpers/invalidate', a)).status, a).toBe(404);
+  });
+});
+
+// ---- Ponašanje: Server Actions (u procesu, sa stvarnim sesijama) ------------------------------------------------------
+let currentHeaders = new Headers();
+vi.mock('next/headers', () => ({ headers: async () => currentHeaders, cookies: async () => ({}) }));
+
+describe('ponašanje: Server Actions', () => {
+  // Svaka akcija u ACTION_ACCESS MORA imati probu: kako se poziva i kako se vidi da je stvarno izvršena.
+  // `alive(headers)` = da li je sesija iza tih zaglavlja još valjana. Odjava je „izvršena“ ako je sesija aktera ugašena;
+  // za neovlaštene aktere se gleda da kontrolne (tuđe) sesije prežive: radnja se ne smije izvršiti ni kao nuspojava.
+  const PROBES: Record<string, { run: (mod: Record<string, (...a: never[]) => Promise<unknown>>) => Promise<unknown>; killsOwnSession: boolean }> = {
+    'src/app/admin/actions.ts#signOutAction': { run: (mod) => mod.signOutAction!(), killsOwnSession: true },
+  };
+  const alive = async (cookie: string) => Boolean(await h.auth.api.getSession({ headers: new Headers({ cookie }) }));
+
+  it('svaka registrovana akcija ima probu', () => {
+    expect(Object.keys(ACTION_ACCESS).filter((k) => !(k in PROBES))).toEqual([]);
+  });
+
+  for (const [key, level] of Object.entries(ACTION_ACCESS)) {
+    it(`${key} [${level}]`, async () => {
+      const [file] = key.split('#');
+      const mod = (await import(/* @vite-ignore */ `../../${file}`)) as Record<string, (...a: never[]) => Promise<unknown>>;
+      const probe = PROBES[key]!;
+      const run = async (actor: Actor) => {
+        const own = actor === 'admin' || actor === 'owner' ? await login(`mx-${actor}`) : cookies[actor];
+        const controls = [await login('mx-admin'), await login('mx-owner')];
+        currentHeaders = new Headers(own ? { cookie: own, origin: BASE } : {});
+        const err = await probe.run(mod).then(() => null, (e: Error) => e);
+        const ownAlive = own && (actor === 'admin' || actor === 'owner') ? await alive(own) : true;
+        const controlsAlive = (await Promise.all(controls.map(alive))).every(Boolean);
+        // za ovlaštenog: izvršeno ⇔ vlastita sesija ugašena; za neovlaštenog: izvršeno ⇔ ikoja kontrolna ugašena
+        const executed = actor === 'admin' || actor === 'owner' ? !ownAlive : !controlsAlive;
+        return { err, executed };
+      };
+      for (const a of ['guest', 'forged', 'banned', 'expired'] as const) {
+        const r = await run(a);
+        expect(String((r.err as { digest?: string } | null)?.digest), a).toMatch(/NEXT_REDIRECT.*\/prijava/);
+        expect(r.executed, `${a}: radnja se ne smije izvršiti`).toBe(false);
+      }
+      const allowed: Actor[] = level === 'owner' ? ['owner'] : ['admin', 'owner'];
+      for (const a of allowed) expect((await run(a)).executed, `${a}: radnja mora proći`).toBe(probe.killsOwnSession);
+      if (level === 'owner') {
+        const r = await run('admin');
+        expect((r.err as Error).name).toBe('AccessDeniedError');
+        expect(r.executed).toBe(false);
+      }
+    });
+  }
+});
+
+// ---- Omotači: nivo 'owner' (nema stvarne owner rute u fazi 4, pa se provjerava sam omotač sa stvarnim sesijama) -----------
+describe('omotači adminRoute/ownerRoute/adminAction/ownerAction', () => {
+  beforeAll(async () => {
+    cookies.admin = await login('mx-admin');
+    cookies.owner = await login('mx-owner');
+  });
+  it('owner nivo: gost 401/redirect, admin 403/AccessDenied, owner prolazi; Origin za mutacije', async () => {
+    const { adminRoute, ownerRoute, ownerAction, adminAction } = await import('@/lib/server/authz');
+    const ok = () => new Response('ok');
+    const adminR = adminRoute(ok);
+    const ownerR = ownerRoute(ok);
+    const req = (actor: Actor, method = 'POST', origin: string | null = BASE) =>
+      new Request(BASE + '/x', { method, headers: { ...(cookies[actor] ? { cookie: cookies[actor]! } : {}), ...(origin ? { origin } : {}) } });
+    for (const a of ['guest', 'forged', 'banned', 'expired'] as const) {
+      expect((await ownerR(req(a), undefined)).status, a).toBe(401);
+      expect((await adminR(req(a), undefined)).status, a).toBe(401);
+    }
+    expect((await ownerR(req('admin'), undefined)).status).toBe(403);
+    expect((await ownerR(req('owner'), undefined)).status).toBe(200);
+    expect((await adminR(req('admin'), undefined)).status).toBe(200);
+    expect((await ownerR(req('owner', 'POST', 'http://evil.example'), undefined)).status).toBe(403);
+    expect((await ownerR(req('owner', 'POST', null), undefined)).status).toBe(403);
+    expect((await ownerR(req('owner', 'GET', null), undefined)).status).toBe(200); // čitanje ne traži Origin
+    expect((await ownerR(req('owner'), undefined)).headers.get('cache-control')).toBe('no-store');
+
+    const act = ownerAction(async (staff) => staff.role);
+    const actA = adminAction(async (staff) => staff.id);
+    const run = async (actor: Actor, a: () => Promise<unknown>) => {
+      currentHeaders = new Headers(cookies[actor] ? { cookie: cookies[actor]! } : {});
+      return a().then((v) => ({ v }), (e: { digest?: string; name?: string }) => ({ e }));
+    };
+    for (const a of ['guest', 'forged', 'banned', 'expired'] as const) {
+      expect(String(((await run(a, act)) as { e: { digest?: string } }).e.digest), a).toMatch(/NEXT_REDIRECT.*prijava/);
+      expect(String(((await run(a, actA)) as { e: { digest?: string } }).e.digest), a).toMatch(/NEXT_REDIRECT.*prijava/);
+    }
+    expect(((await run('admin', act)) as { e: { name: string } }).e.name).toBe('AccessDeniedError');
+    expect(await run('owner', act)).toEqual({ v: 'owner' });
+    expect(await run('admin', actA)).toMatchObject({ v: expect.any(String) });
+  });
+
+  it('uloga dolazi samo iz baze: promjena role u bazi djeluje odmah, zahtjev ne može da je nametne', async () => {
+    const { ownerRoute } = await import('@/lib/server/authz');
+    const ownerR = ownerRoute(() => new Response('ok'));
+    const mk = () => new Request(BASE + '/x', { method: 'GET', headers: { cookie: cookies.admin!, 'x-role': 'owner', 'x-ac-role': 'owner' } });
+    expect((await ownerR(mk(), undefined)).status).toBe(403);
+    await env.owner`UPDATE "user" SET role = 'owner' WHERE email = ${emailOf('mx-admin')}`;
+    expect((await ownerR(mk(), undefined)).status).toBe(200);
+    await env.owner`UPDATE "user" SET role = 'admin' WHERE email = ${emailOf('mx-admin')}`;
+    expect((await ownerR(mk(), undefined)).status).toBe(403);
+  });
+});
