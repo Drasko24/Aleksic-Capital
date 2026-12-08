@@ -103,3 +103,23 @@ export async function activateUser(userId: string, actorId: string | null, deps?
 export async function deleteSessionByToken(token: string, deps?: InternalDeps): Promise<void> {
   await (await context(deps)).internalAdapter.deleteSession(token);
 }
+
+export type ResetByEmailResult = { ok: true; userId: string } | { ok: false; reason: 'not_found' | 'password'; message: string };
+
+/**
+ * Izlaz u nuždi (CLI `create-owner --reset-password`): postavlja novu lozinku, briše SVE sesije tog naloga i piše
+ * audit zapis (bez lozinke; `via: cli`). Politika lozinke (uključujući HIBP) važi kao i za reset mejlom.
+ */
+export async function resetPasswordByEmail(emailInput: string, password: string, deps?: InternalDeps): Promise<ResetByEmailResult> {
+  const email = normalizeEmail(emailInput);
+  const ctx = await context(deps);
+  const found = await ctx.internalAdapter.findUserByEmail(email);
+  if (!found) return { ok: false, reason: 'not_found', message: 'Nalog sa tim emailom ne postoji.' };
+  const pw = await validatePassword(password, { ...deps?.password, email });
+  if (!pw.ok) return { ok: false, reason: 'password', message: pw.message };
+  const userId = found.user.id;
+  await ctx.internalAdapter.updatePassword(userId, await ctx.password.hash(password));
+  await ctx.internalAdapter.deleteUserSessions(userId);
+  await audit(getDb(), { action: 'auth.password.reset', actorId: null, entity: 'user', entityId: userId, details: { via: 'cli' } });
+  return { ok: true, userId };
+}

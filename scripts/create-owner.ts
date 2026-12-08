@@ -1,3 +1,4 @@
+// `--reset-password`: izlaz u nuždi kad je reset mejl blokiran limitom (nova lozinka, brisanje svih sesija, audit).
 // Kreira prvog (ili dodatnog) owner-a. SAMO iz interaktivnog terminala (TTY): lozinka se unosi bez ehoa i nikad
 // ne ide u argumente, env ni log. Pokretanje: npm run auth:create-owner
 // Koristi isti put kao pozivnica (createCredentialUser: politika lozinki + HIBP, atomično, rollback).
@@ -31,6 +32,17 @@ async function main() {
   const { createCredentialUser, CreateUserError } = await import('../src/lib/server/auth-internal');
   const { closeDb } = await import('../src/lib/server/db');
   try {
+    if (process.argv.includes('--reset-password')) {
+      const { resetPasswordByEmail } = await import('../src/lib/server/auth-internal');
+      const target = (await ask('Email naloga: ', false)).trim();
+      const pw = await ask('Nova lozinka (min. 10 znakova): ', true);
+      const again2 = await ask('Ponovite lozinku: ', true);
+      if (pw !== again2) throw new CreateUserError('password', 'Lozinke se ne poklapaju.');
+      const r = await resetPasswordByEmail(target, pw);
+      if (!r.ok) throw new CreateUserError('password', r.message);
+      console.log(`Lozinka postavljena, sve sesije naloga obrisane (id ${r.userId}).`);
+      return;
+    }
     const email = (await ask('Email: ', false)).trim();
     const name = (await ask('Ime i prezime: ', false)).trim();
     const password = await ask('Lozinka (min. 10 znakova): ', true);

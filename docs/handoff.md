@@ -12,6 +12,7 @@ Grana `backend`, samo DEV. Faze 0–8 završene (izvještaji u `docs/plans/backe
 npm run db:up                 # Postgres 5433 + Mailpit 1026/8026
 npm run db:migrate            # migracije (ac_owner)
 npm run auth:create-owner     # prvi vlasnik
+npm run auth:create-owner -- --reset-password   # izlaz u nuždi (vidi ispod)
 npm run lint && npm run typecheck
 npm test                      # vitest (jedinični)
 npx vitest run -c vitest.db.config.ts   # DB/HTTP/auth testovi (traže db:up, Docker slika caddy:2-alpine)
@@ -20,6 +21,9 @@ npm run photos:orphans        # izvještaj o siročadi (dry-run); --delete uz --
 npm run build                 # radi i bez baze
 ```
 Testovi prave i brišu privremene baze `aleksic_capital_chain_test` i `aleksic_capital_upg_test` kroz `docker exec` (kontejner `aleksic-capital-dev-db-1`).
+
+## Izlaz u nuždi: reset lozinke kad je reset mejl blokiran limitom
+Ako vlasnik ne može dobiti reset mejl (limit po mejlu, SMTP problem), neko sa pristupom serveru pokrene u interaktivnom terminalu `npm run auth:create-owner -- --reset-password`. Traži email naloga i novu lozinku (bez ehoa, samo TTY; lozinka nikad kroz argumente, env ni pipe), primjenjuje politiku lozinki, **briše sve sesije tog naloga** i upisuje audit zapis `auth.password.reset` (`via: cli`, bez lozinke). Test: `tests/auth/reset-password-cli.test.ts`.
 
 ## Odloženo za infra fazu (obavezno prije produkcije)
 - **HSTS i HTTPS preusmjerenje** na edge-u (Caddy), ne u aplikaciji; aplikacija namjerno ne šalje HSTS. `upgrade-insecure-requests` takođe na edge-u.
