@@ -20,17 +20,14 @@ export function connect() {
 export type Env = ReturnType<typeof connect>;
 
 export function makeAuth(env: Env, overrides: Partial<AuthOptions> = {}, baseURL = 'http://localhost:3999') {
-  const sent: { email: string; url: string }[] = [];
   const auth = createAuth({
     db: env.db,
     baseURL,
     secret: TEST_SECRET,
-    sendResetPassword: async (email, url) => void sent.push({ email, url }),
-    smtpCheck: async () => true,
     password: { hibpEnabled: false },
     ...overrides,
   });
-  return { auth, sent, baseURL };
+  return { auth, baseURL };
 }
 
 export async function makeUser(auth: ReturnType<typeof makeAuth>['auth'], name: string, role: StaffRole, password = STRONG) {

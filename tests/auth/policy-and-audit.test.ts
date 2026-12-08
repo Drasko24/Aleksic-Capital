@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { sanitizeDetails } from '@/lib/server/audit';
 import { CreateUserError, createCredentialUser, deactivateUser } from '@/lib/server/auth-internal';
+import { completePasswordReset, requestPasswordReset } from '@/lib/server/team';
 import { cleanTestData, connect, emailOf, freshIp, makeAuth, makeUser, signIn, STRONG } from '../helpers/auth-env';
 import { testUrls } from '../db/guard';
 
@@ -65,16 +66,6 @@ describe('politika lozinki kroz stvarne tokove', () => {
     hibp = 'clean';
     expect((await post('change-password', { currentPassword: STRONG, newPassword: NEW }, a.headers)).status).toBe(200);
   });
-
-  it('reset lozinke: pwned se odbija, token ostaje neiskorišten', async () => {
-    await makeUser(h.auth, 'rstpol', 'admin');
-    await post('request-password-reset', { email: emailOf('rstpol'), redirectTo: `${h.baseURL}/prijava` });
-    const token = new URL(h.sent.find((m) => m.email === emailOf('rstpol'))!.url).pathname.split('/').pop()!;
-    hibp = 'pwned';
-    expect((await post('reset-password', { newPassword: PWNED, token })).status).toBe(400);
-    hibp = 'clean';
-    expect((await post('reset-password', { newPassword: NEW, token })).status).toBe(200);
-  });
 });
 
 describe('sanitizeDetails', () => {
@@ -111,11 +102,11 @@ describe('audit log', () => {
     const ch = await post('change-password', { currentPassword: STRONG, newPassword: NEW }, a.headers);
     expect(ch.status).toBe(200);
     const freshCookie = ch.headers.getSetCookie().map((x) => x.split(';')[0]).join('; ');
-    await post('request-password-reset', { email: emailOf('aud'), redirectTo: `${h.baseURL}/prijava` });
-    const mail = h.sent.find((m) => m.email === emailOf('aud'))!;
-    const resetToken = new URL(mail.url).pathname.split('/').pop()!;
-    const rs = await post('reset-password', { newPassword: 'Cetvrta-Obala-1146-zvijezda', token: resetToken });
-    expect(rs.status).toBe(200);
+    const mails: string[] = [];
+    await requestPasswordReset(env.db, emailOf('aud'), { send: async (_to, _s, text) => void mails.push(text), origin: h.baseURL });
+    const resetToken = /#t=([A-Za-z0-9_-]{43})/.exec(mails[0]!)![1]!;
+    const rs = await completePasswordReset(env.db, { token: resetToken, newPassword: 'Cetvrta-Obala-1146-zvijezda' }, { password: { hibpEnabled: false }, contextFor: async () => h.auth.$context });
+    expect(rs.ok).toBe(true);
     const b = await signIn(h, emailOf('aud'), 'Cetvrta-Obala-1146-zvijezda');
     const out = await post('sign-out', {}, b.headers);
     expect(out.status).toBe(200);

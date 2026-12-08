@@ -1,12 +1,27 @@
 import 'server-only';
 import nodemailer, { type Transporter } from 'nodemailer';
 
-// SMTP iz okruženja (lokalno Mailpit). Mejl se šalje samo iz server koda; sadržaj mejla se nikad ne loguje.
+// SMTP iz okruženja (lokalno Mailpit). Mejl se šalje samo iz server koda; sadržaj mejla, adrese i tokeni se nikad ne loguju.
 let transporter: Transporter | undefined;
+
+const LOCAL_SMTP_HOSTS = new Set(['', 'mailpit', 'localhost', '127.0.0.1', '::1', '[::1]']);
+
+/**
+ * Start-guard (plan, faza 7): u produkciji (`NODE_ENV=production`) SMTP host ne smije biti prazan, `mailpit`, `localhost`
+ * ni `127.0.0.1`. Lokalni test produkcijskog builda (`next start` u testovima) to izričito dozvoljava sa
+ * `AC_ALLOW_LOCAL_SMTP=1`; ta varijabla se nikad ne postavlja u pravom okruženju.
+ */
+export function assertMailConfig(env: Record<string, string | undefined> = process.env): void {
+  if (env.NODE_ENV !== 'production' || env.AC_ALLOW_LOCAL_SMTP === '1') return;
+  const host = (env.SMTP_HOST ?? '').trim().toLowerCase();
+  if (LOCAL_SMTP_HOSTS.has(host)) {
+    throw new Error('SMTP_HOST u produkciji ne smije biti prazan, mailpit, localhost ni 127.0.0.1. Postavite pravi SMTP server.');
+  }
+}
 
 function getTransporter(): Transporter {
   transporter ??= nodemailer.createTransport({
-    host: process.env.SMTP_HOST ?? 'localhost',
+    host: process.env.SMTP_HOST || 'localhost',
     port: Number(process.env.SMTP_PORT ?? 1025),
     secure: process.env.SMTP_SECURE === 'true',
     ...(process.env.SMTP_USER ? { auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS ?? '' } } : {}),
@@ -15,6 +30,25 @@ function getTransporter(): Transporter {
     socketTimeout: 5000,
   });
   return transporter;
+}
+
+/** Tačan javni origin iz `BETTER_AUTH_URL`. Linkovi u mejlovima se NIKAD ne grade iz `Host`/`Origin` zaglavlja zahtjeva. */
+export function appOrigin(env: Record<string, string | undefined> = process.env): string {
+  const url = env.BETTER_AUTH_URL;
+  if (!url) throw new Error('BETTER_AUTH_URL nije postavljen');
+  return new URL(url).origin;
+}
+
+export const invitationLink = (token: string, origin = appOrigin()) => `${origin}/pozivnica#t=${token}`;
+export const resetLink = (token: string, origin = appOrigin()) => `${origin}/reset-lozinke#t=${token}`;
+
+/** Sažetak greške slanja BEZ adrese i tokena (nodemailer poruke znaju sadržati adresu primaoca). */
+export function describeMailError(e: unknown): string {
+  const err = e as { name?: unknown; code?: unknown; responseCode?: unknown } | null;
+  const parts = [typeof err?.name === 'string' ? err.name : 'Error'];
+  if (typeof err?.code === 'string' && /^[A-Z0-9_]{2,32}$/.test(err.code)) parts.push(err.code);
+  if (typeof err?.responseCode === 'number') parts.push(String(err.responseCode));
+  return parts.join(' ');
 }
 
 export async function sendMail(to: string, subject: string, text: string): Promise<void> {
@@ -26,6 +60,16 @@ export async function sendMail(to: string, subject: string, text: string): Promi
     text,
   });
 }
+
+export const invitationMail = (link: string, inviterName: string) => ({
+  subject: 'Pozivnica za administraciju, Aleksić Capital',
+  text: `${inviterName} vas poziva da se pridružite timu Aleksić Capital.\n\nPrihvatite pozivnicu (važi 48 sati, može se iskoristiti jednom):\n\n${link}\n\nAko ne očekujete ovu poruku, zanemarite je.`,
+});
+
+export const resetMail = (link: string) => ({
+  subject: 'Reset lozinke, Aleksić Capital',
+  text: `Link za novu lozinku (važi 30 minuta, može se iskoristiti jednom):\n\n${link}\n\nAko niste tražili reset, zanemarite ovu poruku.`,
+});
 
 /** Provjera dostupnosti SMTP-a prije putanja koje šalju mejl (plan §5). */
 export async function smtpAvailable(): Promise<boolean> {

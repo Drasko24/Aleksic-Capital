@@ -144,45 +144,7 @@ describe('opoziv postojećih sesija', () => {
     expect((await signIn(h, emailOf('chg'), NEW)).res.status).toBe(200);
   });
 
-  it('reset lozinke odjavljuje SVE sesije; token je jednokratan', async () => {
-    const u = await makeUser(h.auth, 'rst', 'admin');
-    const a = await signIn(h, emailOf('rst'), STRONG);
-    const b = await signIn(h, emailOf('rst'), STRONG);
-    const req = await post('request-password-reset', { email: emailOf('rst'), redirectTo: `${h.baseURL}/prijava` }, {});
-    expect(req.status).toBe(200);
-    const mail = h.sent.find((m) => m.email === emailOf('rst'))!;
-    const token = new URL(mail.url).pathname.split('/').pop()!;
-    expect(token.length).toBeGreaterThan(10);
-
-    const done = await post('reset-password', { newPassword: NEW, token }, {});
-    expect(done.status).toBe(200);
-    expect(await h.auth.api.getSession({ headers: a.headers })).toBeNull();
-    expect(await h.auth.api.getSession({ headers: b.headers })).toBeNull();
-    expect(await sessionRows(u.id)).toHaveLength(0);
-    expect((await signIn(h, emailOf('rst'), STRONG)).res.status).toBe(401);
-    expect((await signIn(h, emailOf('rst'), NEW)).res.status).toBe(200);
-    expect((await post('reset-password', { newPassword: 'Treca-Obala-8841-more', token }, {})).status).toBeGreaterThanOrEqual(400);
-  });
-
-  it('reset za nepostojeći email odgovara isto (bez otkrivanja naloga) i ne šalje mejl', async () => {
-    const before = h.sent.length;
-    const res = await post('request-password-reset', { email: emailOf('nepostoji'), redirectTo: `${h.baseURL}/prijava` }, {});
-    expect(res.status).toBe(200);
-    expect(h.sent.length).toBe(before);
-  });
-
-  it('SMTP nedostupan: putanja koja šalje mejl se odbija prije slanja', async () => {
-    const down = makeAuth(env, { smtpCheck: async () => false });
-    const res = await down.auth.handler(
-      new Request(`${down.baseURL}/api/auth/request-password-reset`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', origin: down.baseURL, 'x-ac-client-ip': freshIp() },
-        body: JSON.stringify({ email: emailOf('rst'), redirectTo: `${down.baseURL}/prijava` }),
-      }),
-    );
-    expect(res.status).toBe(503);
-    expect(down.sent).toHaveLength(0);
-  });
+  // Reset lozinke (vlastiti tok, 256-bitni tokeni) pokriva tests/auth/team-reset.test.ts.
 
   it('deaktivacija odmah ubija sesije; getStaff vraća null', async () => {
     const u = await makeUser(h.auth, 'deact', 'admin');

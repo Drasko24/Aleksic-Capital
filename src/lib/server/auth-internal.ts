@@ -9,6 +9,7 @@ import { validatePassword, type PasswordOptions } from './password-policy';
 // Ostatak koda zove samo ove funkcije, pa nadogradnja biblioteke mijenja jedan modul. Verzija je zakucana (1.7.28);
 // tests/auth/auth-internal.test.ts pada ako se bilo koji korišteni dio API-ja promijeni.
 type Ctx = Awaited<Auth['$context']>;
+export type AuthContext = Ctx;
 
 export type StaffRole = 'owner' | 'admin';
 
@@ -22,6 +23,8 @@ export interface CreateCredentialUserInput {
 
 export interface InternalDeps {
   ctx?: Ctx;
+  /** Pozivalac je lozinku već provjerio (HIBP ne ide ponovo unutar transakcije). */
+  passwordChecked?: boolean;
   password?: Pick<PasswordOptions, 'fetchImpl' | 'hibpEnabled' | 'timeoutMs'>;
 }
 
@@ -49,8 +52,10 @@ export async function createCredentialUser(input: CreateCredentialUserInput, dep
   const email = normalizeEmail(input.email);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) throw new CreateUserError('invalid_email', 'Neispravan email.');
   if (input.role !== 'owner' && input.role !== 'admin') throw new CreateUserError('failed', 'Nepoznata uloga.');
-  const pw = await validatePassword(input.password, { ...deps?.password, email });
-  if (!pw.ok) throw new CreateUserError('password', pw.message);
+  if (!deps?.passwordChecked) {
+    const pw = await validatePassword(input.password, { ...deps?.password, email });
+    if (!pw.ok) throw new CreateUserError('password', pw.message);
+  }
 
   const ctx = await context(deps);
   if (await ctx.internalAdapter.findUserByEmail(email)) throw new CreateUserError('email_taken', 'Nalog sa tim emailom već postoji.');
@@ -68,6 +73,12 @@ export async function createCredentialUser(input: CreateCredentialUserInput, dep
     throw new CreateUserError('failed', `Kreiranje naloga nije uspjelo: ${cause instanceof Error ? cause.name : 'greška'}. Ništa nije sačuvano.`);
   }
   return user;
+}
+
+/** Postavlja novu lozinku credential naloga (hash iz Better Auth-a). Politika lozinke je odgovornost pozivaoca. */
+export async function setCredentialPassword(userId: string, password: string, deps?: InternalDeps): Promise<void> {
+  const ctx = await context(deps);
+  await ctx.internalAdapter.updatePassword(userId, await ctx.password.hash(password));
 }
 
 /** Briše sve sesije korisnika (promjena/reset lozinke, deaktivacija). */

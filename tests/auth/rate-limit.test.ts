@@ -47,10 +47,11 @@ describe('po putanji (po IP-u, u bazi)', () => {
     expect(Number(rows[0]!.count)).toBe(1);
   });
 
-  it('putanje imaju odvojene bucket-e (reset ne troši sign-in limit)', async () => {
+  it('putanje imaju odvojene bucket-e (promjena lozinke ne troši sign-in limit)', async () => {
     const ip = freshIp();
-    for (let i = 0; i < 3; i++) await attempt('request-password-reset', { email: `other${i}@p4test.invalid`, redirectTo: `${h.baseURL}/prijava` }, ip);
-    expect((await attempt('request-password-reset', { email: 'other9@p4test.invalid', redirectTo: `${h.baseURL}/prijava` }, ip)).status).toBe(429);
+    const change = { currentPassword: 'x', newPassword: 'y' };
+    for (let i = 0; i < 5; i++) await attempt('change-password', change, ip);
+    expect((await attempt('change-password', change, ip)).status).toBe(429);
     expect((await wrong('other@p4test.invalid', ip)).status).toBe(401);
   });
 });
@@ -74,15 +75,6 @@ describe('po emailu (u bazi), nezavisno od IP-a', () => {
       expect(k).not.toContain('p4test');
     }
     expect(emailKey('sign-in', 'A@B.com')).toBe(emailKey('sign-in', ' a@b.com '));
-  });
-
-  it('zahtjev za reset: 4. u 15 min za isti email je 429, mejl se šalje najviše 3 puta', async () => {
-    const email = emailOf('rl');
-    const sent0 = h.sent.length;
-    const codes: number[] = [];
-    for (let i = 0; i < 4; i++) codes.push((await attempt('request-password-reset', { email, redirectTo: `${h.baseURL}/prijava` }, freshIp())).status);
-    expect(codes).toEqual([200, 200, 200, 429]);
-    expect(h.sent.length - sent0).toBe(3);
   });
 });
 

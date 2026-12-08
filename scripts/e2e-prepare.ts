@@ -49,7 +49,7 @@ async function main() {
     const seeded = await seedDemo(db);
     console.log(`e2e seed: ${seeded.inserted.length} oglasa`);
 
-    const auth = createAuth({ db, baseURL: 'http://localhost:3100', secret: 'e2e-prepare-secret-0123456789abcdef0123', smtpCheck: async () => true, password: { hibpEnabled: false } });
+    const auth = createAuth({ db, baseURL: 'http://localhost:3100', secret: 'e2e-prepare-secret-0123456789abcdef0123', password: { hibpEnabled: false } });
     const ctx = await auth.$context;
     await createCredentialUser({ email: E2E_OWNER_EMAIL, name: 'E2E Owner', role: 'owner', password: E2E_PASSWORD }, { ctx, password: { hibpEnabled: false } });
     await createCredentialUser({ email: E2E_ADMIN_EMAIL, name: 'E2E Admin', role: 'admin', password: E2E_PASSWORD }, { ctx, password: { hibpEnabled: false } });

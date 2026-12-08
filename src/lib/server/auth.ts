@@ -9,7 +9,6 @@ import * as authSchema from '@/db/auth-schema';
 import type * as schema from '@/db/schema';
 import { audit } from './audit';
 import { getDb } from './db';
-import { sendMail, smtpAvailable } from './mail';
 import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH, validatePassword, type PasswordOptions } from './password-policy';
 import { consume, emailKey, type Limit } from './rate-limit';
 
@@ -23,13 +22,10 @@ export const CLIENT_IP_HEADER = 'x-ac-client-ip';
 /** Limiti po putanji (Better Auth `customRules`, po IP-u) i po emailu (`consume`, ključ = hash emaila). */
 export const PATH_LIMITS = {
   '/sign-in/email': { window: 60, max: 5 },
-  '/request-password-reset': { window: 300, max: 3 },
-  '/reset-password': { window: 300, max: 5 },
   '/change-password': { window: 300, max: 5 },
 } as const;
-export const EMAIL_LIMITS: Record<'sign-in' | 'reset-request', Limit> = {
+export const EMAIL_LIMITS: Record<'sign-in', Limit> = {
   'sign-in': { max: 10, windowSec: 15 * 60 },
-  'reset-request': { max: 3, windowSec: 15 * 60 },
 };
 
 export interface AuthOptions {
@@ -37,9 +33,6 @@ export interface AuthOptions {
   baseURL: string;
   secret: string;
   trustedOrigins?: string[];
-  /** Zamjena za testove. */
-  sendResetPassword?: (email: string, url: string) => Promise<void>;
-  smtpCheck?: () => Promise<boolean>;
   password?: Pick<PasswordOptions, 'fetchImpl' | 'hibpEnabled' | 'timeoutMs'>;
 }
 
@@ -49,8 +42,6 @@ const tooMany = (retryAfterSec: number) =>
 export function createAuth(opts: AuthOptions) {
   const { db, baseURL } = opts;
   const secure = baseURL.startsWith('https://');
-  const smtpCheck = opts.smtpCheck ?? smtpAvailable;
-  const send = opts.sendResetPassword ?? ((email, url) => sendMail(email, 'Reset lozinke, Aleksić Capital', `Link za novu lozinku (važi 30 minuta):\n\n${url}\n\nAko niste tražili reset, zanemarite ovu poruku.`));
 
   async function checkNewPassword(password: unknown, email?: string) {
     if (typeof password !== 'string') return;
@@ -78,14 +69,8 @@ export function createAuth(opts: AuthOptions) {
       disableSignUp: true, // nalozi nastaju samo kroz auth-internal.ts (CLI, pozivnica)
       minPasswordLength: MIN_PASSWORD_LENGTH,
       maxPasswordLength: MAX_PASSWORD_LENGTH,
-      resetPasswordTokenExpiresIn: 30 * 60,
-      revokeSessionsOnPasswordReset: true,
-      sendResetPassword: async ({ user, url }) => {
-        await send(user.email, url);
-      },
-      onPasswordReset: async ({ user }) => {
-        await audit(db, { action: 'auth.password.reset', actorId: user.id, entity: 'user', entityId: user.id });
-      },
+      // Reset lozinke NIJE Better Auth tok (njegov token ima ~143 bita): vidi team.ts (`requestPasswordReset`, `completePasswordReset`).
+      // Bez `sendResetPassword` su njegovi /request-password-reset i /reset-password neupotrebljivi.
     },
     user: {
       additionalFields: {
@@ -131,17 +116,6 @@ export function createAuth(opts: AuthOptions) {
             }
             return;
           }
-          case '/request-password-reset': {
-            if (typeof body.email === 'string') {
-              const r = await consume(db, emailKey('reset-request', body.email), EMAIL_LIMITS['reset-request']);
-              if (!r.allowed) throw tooMany(r.retryAfterSec);
-            }
-            if (!(await smtpCheck())) throw new APIError('SERVICE_UNAVAILABLE', { message: 'Slanje mejla trenutno nije dostupno.' });
-            return;
-          }
-          case '/reset-password':
-            await checkNewPassword(body.newPassword);
-            return;
           case '/change-password': {
             const session = await getSessionFromCtx(ctx);
             await checkNewPassword(body.newPassword, session?.user.email);
@@ -175,6 +149,14 @@ export function createAuth(opts: AuthOptions) {
 }
 
 export type Auth = ReturnType<typeof createAuth>;
+
+/** Auth instanca nad transakcionim klijentom: `internalAdapter` piše u istu transakciju (atomično kreiranje naloga, reset). */
+export function createAuthForDb(db: Db): Auth {
+  const secret = process.env.BETTER_AUTH_SECRET;
+  const baseURL = process.env.BETTER_AUTH_URL;
+  if (!secret || !baseURL) throw new Error('BETTER_AUTH_SECRET i BETTER_AUTH_URL moraju biti postavljeni (vidi .env.example)');
+  return createAuth({ db, baseURL, secret });
+}
 
 const g = globalThis as typeof globalThis & { __acAuth?: Auth };
 
