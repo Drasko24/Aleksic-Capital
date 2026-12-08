@@ -18,8 +18,8 @@ export default defineConfig({
   projects: [
     // Jedna prijava (UI, mobilni viewport) → stanje sesije za admin-flow.spec.ts.
     { name: 'setup', testMatch: /auth\.setup\.ts/, use: { ...devices['Desktop Chrome'] } },
-    { name: 'desktop', testIgnore: [/auth\.setup\.ts/, /admin-flow\.spec\.ts/, /upload-queue\.spec\.ts/], use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
-    { name: 'mobile', testIgnore: [/auth\.setup\.ts/, /admin-flow\.spec\.ts/, /upload-queue\.spec\.ts/], use: { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 }, hasTouch: true } },
+    { name: 'desktop', testIgnore: [/auth\.setup\.ts/, /admin-flow\.spec\.ts/, /upload-queue\.spec\.ts/, /team-flow\.spec\.ts/], use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
+    { name: 'mobile', testIgnore: [/auth\.setup\.ts/, /admin-flow\.spec\.ts/, /upload-queue\.spec\.ts/, /team-flow\.spec\.ts/], use: { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 }, hasTouch: true } },
     // Admin tok objavljuje i arhivira oglase u zajedničkoj e2e bazi, pa se izvršava TEK kad završe ostali projekti
     // (javni specovi tvrde brojeve objavljenih oglasa). Dva viewporta idu paralelno jer rade na svojim oglasima.
     { name: 'desktop-flow', testMatch: /admin-flow\.spec\.ts/, dependencies: ['setup', 'desktop', 'mobile'], use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
@@ -27,6 +27,9 @@ export default defineConfig({
     // Red obrade u browseru (Chromium i WebKit): kao admin-flow, tek poslije javnih specova; serijski da pritisak ne kvari drugi projekat.
     { name: 'upload-chromium', testMatch: /upload-queue\.spec\.ts/, dependencies: ['setup', 'desktop', 'mobile', 'desktop-flow', 'mobile-flow'], use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
     { name: 'upload-webkit', testMatch: /upload-queue\.spec\.ts/, dependencies: ['upload-chromium'], use: { ...devices['Desktop Safari'], viewport: { width: 1440, height: 900 } } },
+    // Tim (pozivnica, deaktivacija, reset, audit): dva viewporta, svaki sa svojim članom; poslije admin toka i uploada.
+    { name: 'team-desktop', testMatch: /team-flow\.spec\.ts/, dependencies: ['upload-webkit'], use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
+    { name: 'team-mobile', testMatch: /team-flow\.spec\.ts/, dependencies: ['upload-webkit'], use: { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 }, hasTouch: true } },
   ],
   // Priprema e2e bazu (guard → migrate → seed), pa gradi i služi iz vlastitog distDir-a (.next-e2e), nikad iz `.next`
   // dev servera; server se uvijek pokreće iznova. DATABASE_URL se postavlja samo za `next start` (e2e baza), dok
@@ -40,6 +43,7 @@ export default defineConfig({
       E2E_MIGRATE_DATABASE_URL: e2e.owner,
       UPLOADS_DIR: './data/uploads-e2e',
       HIBP_ENABLED: 'false',
+      TRUSTED_PROXIES: '127.0.0.1,::1', // IP za rate limit iz X-Forwarded-For (testovi šalju zasebnu adresu po kontekstu)
       AC_ALLOW_LOCAL_SMTP: '1', // lokalni test produkcijskog builda (start-guard SMTP-a)
     },
     port,

@@ -3,6 +3,7 @@ import { requireOwner } from '@/lib/server/authz';
 import { getDb } from '@/lib/server/db';
 import { listMembers, listPendingInvitations } from '@/lib/server/team';
 import styles from '../admin.module.css';
+import tim from './tim.module.css';
 import { activateMemberAction, changeRoleAction, deactivateMemberAction, inviteAction, resendInvitationAction, revokeInvitationAction } from './actions';
 import { InviteForm, RoleForm, RowButton } from './TeamControls';
 
@@ -50,7 +51,7 @@ export default async function TeamPage() {
                       {!i.sentAt && <span>Mejl nije poslat</span>}
                     </p>
                   </div>
-                  <div className={styles.inline}>
+                  <div className={tim.controls}>
                     <RowButton action={resendInvitationAction} id={i.id} label="Pošalji ponovo" ariaLabel={`Pošalji ponovo pozivnicu: ${i.email}`} />
                     <RowButton action={revokeInvitationAction} id={i.id} label="Povuci" ariaLabel={`Povuci pozivnicu: ${i.email}`} danger />
                   </div>
@@ -76,7 +77,7 @@ export default async function TeamPage() {
                 </p>
               </div>
               {m.id !== me.id && (
-                <div className={styles.inline}>
+                <div className={tim.controls}>
                   <RoleForm action={changeRoleAction} id={m.id} role={m.role} name={m.name} />
                   {m.banned ? (
                     <RowButton action={activateMemberAction} id={m.id} label="Aktiviraj" ariaLabel={`Aktiviraj nalog: ${m.name}`} />

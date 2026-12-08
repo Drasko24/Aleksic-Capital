@@ -1,0 +1,15 @@
+/* Kontrole u redu tima: jedna linija na širokom ekranu, prelom na uskom. */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.controls > * {
+  flex: 0 0 auto;
+}
+
+.message {
+  flex-basis: 100%;
+}

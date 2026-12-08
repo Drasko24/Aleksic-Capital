@@ -4,6 +4,7 @@ import { useActionState } from 'react';
 import { buttonClass } from '@/components/ui/button';
 import form from '@/components/ui/form.module.css';
 import styles from '../admin.module.css';
+import tim from './tim.module.css';
 import type { TeamState } from './actions';
 
 type TeamAction = (prev: TeamState | null, formData: FormData) => Promise<TeamState>;
@@ -22,7 +23,7 @@ function Message({ state }: { state: TeamState | null }) {
 export function InviteForm({ action }: { action: TeamAction }) {
   const [state, run, pending] = useActionState(action, null);
   return (
-    <form action={run} className={styles.inline} aria-label="Nova pozivnica">
+    <form action={run} className={tim.controls} aria-label="Nova pozivnica">
       <div className={form.field}>
         <label htmlFor="invite-email" className={form.label}>Email</label>
         <input id="invite-email" name="email" type="email" required maxLength={254} autoComplete="off" className={form.control} />
@@ -35,9 +36,11 @@ export function InviteForm({ action }: { action: TeamAction }) {
         </select>
       </div>
       <button type="submit" className={buttonClass()} disabled={pending}>{pending ? 'Slanje…' : 'Pošalji pozivnicu'}</button>
-      <div style={{ flexBasis: '100%' }}>
-        <Message state={state} />
-      </div>
+      {(state?.message || state?.warning) && (
+        <div className={tim.message}>
+          <Message state={state} />
+        </div>
+      )}
     </form>
   );
 }
@@ -59,7 +62,7 @@ export function RowButton({ action, id, label, ariaLabel, danger }: { action: Te
 export function RoleForm({ action, id, role, name }: { action: TeamAction; id: string; role: string; name: string }) {
   const [state, run, pending] = useActionState(action, null);
   return (
-    <form action={run} className={styles.inline}>
+    <form action={run} className={tim.controls}>
       <input type="hidden" name="id" value={id} />
       <div className={form.field}>
         <label htmlFor={`role-${id}`} className={form.label}>Uloga: {name}</label>
@@ -69,9 +72,11 @@ export function RoleForm({ action, id, role, name }: { action: TeamAction; id: s
         </select>
       </div>
       <button type="submit" className={buttonClass({ variant: 'secondary', size: 'small' })} disabled={pending}>Sačuvaj ulogu</button>
-      <div style={{ flexBasis: '100%' }}>
-        <Message state={state} />
-      </div>
+      {(state?.message || state?.warning) && (
+        <div className={tim.message}>
+          <Message state={state} />
+        </div>
+      )}
     </form>
   );
 }
