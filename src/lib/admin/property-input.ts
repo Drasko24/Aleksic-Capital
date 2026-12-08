@@ -223,6 +223,6 @@ export function publicationBlockers(f: PublishFacts): string[] {
   if (!f.transaction) out.push('Vrsta ponude je obavezna.');
   if (!f.city) out.push('Grad je obavezan.');
   if (!(typeof f.area === 'number' && f.area > 0)) out.push('Površina je obavezna.');
-  if (f.imageCount < 1) out.push('Potrebna je najmanje jedna fotografija (dodavanje fotografija stiže u narednoj fazi).');
+  if (f.imageCount < 1) out.push('Potrebna je najmanje jedna fotografija.');
   return out;
 }

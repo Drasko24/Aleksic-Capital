@@ -43,4 +43,7 @@ export const ACTION_ACCESS: Record<string, AccessLevel> = {
   'src/app/admin/nekretnine/actions.ts#setAvailabilityAction': 'admin',
   'src/app/admin/nekretnine/actions.ts#setFeaturedAction': 'admin',
   'src/app/admin/nekretnine/actions.ts#deletePropertyAction': 'admin',
+  'src/app/admin/nekretnine/photo-actions.ts#reorderPhotosAction': 'admin',
+  'src/app/admin/nekretnine/photo-actions.ts#setCoverAction': 'admin',
+  'src/app/admin/nekretnine/photo-actions.ts#deletePhotoAction': 'admin',
 };

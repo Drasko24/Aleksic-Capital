@@ -6,7 +6,8 @@ export { IMAGE_WIDTHS };
 
 // Pravila obrade iz docs/plans/backend-admin.md §7 i §15.B.
 export const MAX_FILE_BYTES = 15 * 1024 * 1024;
-export const MAX_INPUT_PIXELS = 64_000_000; // ~64 MP; pokriva skoro 50 MP fotografije
+export const MAX_INPUT_PIXELS = 50_000_000; // 50 MP po originalu (sharp odbija sve iznad)
+export const MAX_QUEUE_WAIT_MS = 45_000;
 export const MAX_QUEUE = 4;
 const ALLOWED = new Set(['jpeg', 'png', 'webp']);
 const WEBP_QUALITY = 80;
@@ -104,26 +105,58 @@ export async function processImage(input: Buffer): Promise<ProcessedImage> {
   return { width, height, variants };
 }
 
-/** Najviše jedna istovremena obrada, ograničen red; pun red odmah odbija (HTTP 503 + Retry-After). */
-export function createLimiter(maxQueue: number) {
+/**
+ * Najviše jedna istovremena obrada, ograničen red; pun red (ili predugo čekanje) odmah odbija
+ * (HTTP 503 + Retry-After). `acquire` se zove PRIJE čitanja tijela zahtjeva, pa čekaoci ne drže bufere u memoriji.
+ */
+export function createLimiter(maxQueue: number, maxWaitMs = MAX_QUEUE_WAIT_MS) {
   let running = false;
-  const queue: Array<() => void> = [];
+  const queue: Array<{ resolve: () => void; timer: NodeJS.Timeout }> = [];
+  const release = () => {
+    const next = queue.shift();
+    if (next) {
+      clearTimeout(next.timer);
+      next.resolve(); // `running` ostaje true, red prelazi na sljedeći
+    } else running = false;
+  };
   return {
     get waiting() {
       return queue.length;
     },
-    async run<T>(task: () => Promise<T>): Promise<T> {
+    get busy() {
+      return running;
+    },
+    /** Vraća funkciju za oslobađanje slota (idempotentna). */
+    async acquire(): Promise<() => void> {
       if (running) {
         if (queue.length >= maxQueue) throw new QueueFullError();
-        await new Promise<void>((resolve) => queue.push(resolve));
+        await new Promise<void>((resolve, reject) => {
+          const entry = {
+            resolve,
+            timer: setTimeout(() => {
+              const i = queue.indexOf(entry);
+              if (i >= 0) queue.splice(i, 1);
+              reject(new QueueFullError());
+            }, maxWaitMs),
+          };
+          entry.timer.unref?.();
+          queue.push(entry);
+        });
       }
       running = true;
+      let done = false;
+      return () => {
+        if (done) return;
+        done = true;
+        release();
+      };
+    },
+    async run<T>(task: () => Promise<T>): Promise<T> {
+      const free = await this.acquire();
       try {
         return await task();
       } finally {
-        const next = queue.shift();
-        if (next) next(); // `running` ostaje true, red prelazi na sljedeći
-        else running = false;
+        free();
       }
     },
   };

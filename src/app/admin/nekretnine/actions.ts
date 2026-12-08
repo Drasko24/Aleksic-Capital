@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { agency } from '@/config/agency';
 import { cityIds } from '@/data/locations';
 import { AVAILABILITIES, formToRaw, parsePropertyInput } from '@/lib/admin/property-input';
+import { removeFiles } from '@/lib/server/admin-photos';
 import { createProperty, deleteDraft, setAvailability, setFeatured, setPublication, updateProperty } from '@/lib/server/admin-properties';
 import { finalizeMutation, type ActionState } from '@/lib/server/admin-mutation';
 import { adminAction } from '@/lib/server/authz';
@@ -80,7 +81,9 @@ export const deletePropertyAction = adminAction(async (staff, id: string, _prev?
   if (!pid) return NOT_FOUND;
   if (formOf(form)?.get('confirm') !== 'obrisi') return { ok: false, message: 'Brisanje nije potvrđeno.' };
   const db = getDb();
-  const state = await finalizeMutation(await deleteDraft(db, staff.id, pid), { db, actorId: staff.id, successMessage: 'Nacrt je obrisan.' });
+  const result = await deleteDraft(db, staff.id, pid);
+  if (result.ok && result.files?.length) await removeFiles(db, staff.id, pid, result.files); // tek poslije commita
+  const state = await finalizeMutation(result, { db, actorId: staff.id, successMessage: 'Nacrt je obrisan.' });
   if (state.ok) redirect('/admin?obrisano=1');
   return state;
 });

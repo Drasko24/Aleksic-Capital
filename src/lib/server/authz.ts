@@ -103,6 +103,10 @@ function protectedAction<A extends unknown[], R>(level: 'admin' | 'owner', fn: (
     const staff = await getStaff();
     if (!staff) redirect('/prijava');
     if (!allows(staff, level)) throw new AccessDeniedError('forbidden');
+    // Next za Server Actions upoređuje samo HOST iz Origin-a, ne i šemu (http na istom hostu prolazi). Zato se ovdje
+    // dodatno traži tačan origin (šema + host + port) iz dozvoljenog skupa, isto kao kod Route Handlera.
+    const origin = (await nextHeaders()).get('origin');
+    if (!origin || !allowedOrigins().has(origin)) throw new AccessDeniedError('forbidden');
     return fn(staff, ...args);
   };
 }

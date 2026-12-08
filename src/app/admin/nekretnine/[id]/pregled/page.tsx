@@ -45,7 +45,7 @@ export default async function PreviewPage({ params }: { params: Promise<{ id: st
         <div className={styles.prose}>{p.description.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</div>
         {p.amenities.length > 0 && <AmenityList amenities={p.amenities} />}
         {groups.length > 0 && <FactGroups groups={groups} />}
-        <p className={styles.count}>Fotografije: {data.imageCount}. Dodavanje fotografija stiže u narednoj fazi.</p>
+        <p className={styles.count}>Fotografije: {data.imageCount}.</p>
       </article>
     </div>
   );

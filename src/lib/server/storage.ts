@@ -22,6 +22,14 @@ export function newStorageKey(propertyId: string): string {
   return key;
 }
 
+/** Ključ izveden iz UUID-a koji generiše klijent (idempotentan upload); drugi oblik se odbija. */
+export function newStorageKeyFromUpload(propertyId: string, uploadId: string): string {
+  if (!new RegExp(`^${UUID}$`).test(uploadId)) throw new Error('Neispravan uploadId');
+  const key = `properties/${propertyId}/${uploadId.toLowerCase()}`;
+  assertKey(key);
+  return key;
+}
+
 export function assertKey(key: string): void {
   if (!KEY_RE.test(key)) throw new Error('Neispravan ključ fotografije');
 }

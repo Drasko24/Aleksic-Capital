@@ -13,6 +13,7 @@ import {
   type Publication,
   type PropertyInput,
 } from '@/lib/admin/property-input';
+import { variantWidths } from '@/lib/media';
 import { audit, type AuditAction } from './audit';
 
 // Admin CRUD nad oglasima (plan §6). SVAKA mutacija: provjera + upis + audit zapis u ISTOJ DB transakciji; invalidacija
@@ -22,7 +23,7 @@ export type Db = PostgresJsDatabase<typeof schema>;
 type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
 const { property, propertyImage } = schema;
 
-export type FailureCode = 'not_found' | 'conflict' | 'transition' | 'gate' | 'featured_limit' | 'not_draft' | 'slug_locked' | 'availability' | 'not_published';
+export type FailureCode = 'not_found' | 'conflict' | 'transition' | 'gate' | 'featured_limit' | 'not_draft' | 'slug_locked' | 'availability' | 'not_published' | 'photo_limit' | 'last_photo' | 'order_mismatch';
 export interface Failure {
   ok: false;
   code: FailureCode;
@@ -34,6 +35,8 @@ export interface Success {
   id: string;
   /** Slugovi čiji keš treba istaći (stari i novi pri promjeni sluga). */
   slugs: string[];
+  /** Fajlovi koje pozivalac briše TEK poslije commita (brisanje nacrta uklanja i njegove fotografije). */
+  files?: Array<{ key: string; width: number }>;
 }
 export type MutationResult = Success | Failure;
 const fail = (code: FailureCode, message: string, errors?: Record<string, string>): Failure => ({ ok: false, code, message, errors });
@@ -253,9 +256,10 @@ export async function deleteDraft(db: Db, actorId: string, id: string): Promise<
     const before = await lockProperty(t, id);
     if (!before) return fail('not_found', 'Oglas ne postoji.');
     if (before.publication !== 'draft') return fail('not_draft', 'Trajno se mogu obrisati samo nacrti. Objavljeni oglas se arhivira.');
+    const images = await t.select({ key: propertyImage.storageKey, width: propertyImage.width }).from(propertyImage).where(eq(propertyImage.propertyId, id));
     await t.delete(property).where(eq(property.id, id));
-    await log(t, actorId, 'property.deleted', id, { title: before.title.slice(0, 80) });
-    return { ok: true, id, slugs: [before.slug] };
+    await log(t, actorId, 'property.deleted', id, { title: before.title.slice(0, 80), photos: images.length });
+    return { ok: true, id, slugs: [before.slug], files: images.flatMap((i) => variantWidths(i.width).map((width) => ({ key: i.key, width }))) };
   });
 }
 

@@ -26,6 +26,11 @@ export type AuditAction =
   | 'property.availability_changed'
   | 'property.featured_changed'
   | 'property.deleted'
+  | 'property.photo_added'
+  | 'property.photo_deleted'
+  | 'property.photos_reordered'
+  | 'property.cover_changed'
+  | 'property.photo_files_cleanup_failed'
   | 'property.cache_invalidation_failed';
 
 const SENSITIVE_KEY = /pass|pwd|token|secret|cookie|authorization|email|hash|otp|code|session[-_]?id/i;
