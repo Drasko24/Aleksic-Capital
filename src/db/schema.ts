@@ -280,6 +280,46 @@ export const auditLog = pgTable(
   ],
 );
 
+// Faza 7: pozivnice i reset lozinke. U bazi je samo SHA-256 (hex) tokena; sirovi token (256 bita) postoji samo u mejlu.
+// Jednokratnost: token se troši jednim UPDATE ... WHERE accepted_at/used_at IS NULL ... RETURNING (atomično, i pod konkurencijom).
+export const invitation = pgTable(
+  "invitation",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    email: text("email").notNull(),
+    role: text("role").notNull().default("admin"),
+    tokenHash: text("token_hash").notNull().unique(),
+    invitedBy: text("invited_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: ts("created_at").notNull().defaultNow(),
+    expiresAt: ts("expires_at").notNull(),
+    /** Vrijeme zadnjeg uspješnog slanja mejla; null = mejl nije isporučen (moguće je ponovno slanje). */
+    sentAt: ts("sent_at"),
+    acceptedAt: ts("accepted_at"),
+    revokedAt: ts("revoked_at"),
+  },
+  (t) => [
+    check("invitation_role_check", sql`${t.role} IN ('owner', 'admin')`),
+    check("invitation_email_lower_check", sql`${t.email} = lower(${t.email})`),
+    // najviše jedna aktivna pozivnica po emailu: ponovno slanje rotira token, ne pravi drugu pozivnicu
+    uniqueIndex("invitation_pending_email_idx").on(t.email).where(sql`${t.acceptedAt} IS NULL AND ${t.revokedAt} IS NULL`),
+  ],
+);
+
+export const passwordReset = pgTable(
+  "password_reset",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    tokenHash: text("token_hash").notNull().unique(),
+    createdAt: ts("created_at").notNull().defaultNow(),
+    expiresAt: ts("expires_at").notNull(),
+    usedAt: ts("used_at"),
+  },
+  (t) => [index("password_reset_user_idx").on(t.userId)],
+);
+
 export const propertyRelations = relations(property, ({ many }) => ({
   images: many(propertyImage),
 }));
