@@ -167,3 +167,7 @@ Provjera lozinke se mokuje u testovima za slučajeve: kompromitovana, čista, ne
 
 ### D. Secure cookie i `TRUSTED_PROXIES`
 Testiraju se kroz lokalni Caddy sa `tls internal` u auth fazi. To je samo lokalni test, ne produkciona infrastruktura.
+
+### E. Buduća infra faza: origin i domen (dodato u fazi 7)
+- `BETTER_AUTH_URL` mora biti TAČAN javni origin (šema + host + port), jer se iz njega izvode Origin provjera za Actions i Route Handlere, Secure kolačić i apsolutni linkovi u mejlovima (pozivnica, reset). Linkovi se nikad ne grade iz `Host` zaglavlja.
+- `www` ↔ apex preusmjerenje (301 na jedan kanonski host) radi se na edge-u (reverse proxy), prije aplikacije; aplikacija ne služi dva origina. Ovo ulazi u fazu „Infrastructure & Deployment“.
