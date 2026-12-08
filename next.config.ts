@@ -1,5 +1,6 @@
 import type { NextConfig } from 'next';
 import { IMAGE_VERSION } from './src/config/assets';
+import { BASE_SECURITY_HEADERS, publicCsp } from './src/lib/security-headers';
 
 const isProd = process.env.NODE_ENV === 'production';
 
@@ -24,9 +25,15 @@ const nextConfig: NextConfig = {
     localPatterns: [{ pathname: '/images/**', search: `?v=${IMAGE_VERSION}` }],
   },
   async headers() {
-    if (!isProd) return [];
+    // Security zaglavlja za sve; CSP samo u produkciji (dev traži eval). /admin dobija CSP sa nonce-om iz proxy.ts, pa je izuzet ovdje.
+    const security = [
+      { source: '/:path*', headers: BASE_SECURITY_HEADERS },
+      ...(isProd ? [{ source: '/((?!admin(?:/|$)).*)', headers: [{ key: 'Content-Security-Policy', value: publicCsp() }] }] : []),
+    ];
+    if (!isProd) return security;
     // Static photographs in /public: 30-day browser cache; URLs change with IMAGE_VERSION.
     return [
+      ...security,
       {
         source: '/images/:path*',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000, stale-while-revalidate=86400' }],
