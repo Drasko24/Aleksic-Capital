@@ -1,6 +1,6 @@
 import 'server-only';
 import { randomUUID } from 'node:crypto';
-import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { lstat, mkdir, readFile, realpath, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { ImageVariant } from './images';
 
@@ -77,11 +77,21 @@ export async function deleteVariants(key: string, widths: readonly number[]): Pr
   await Promise.all(widths.map((w) => rm(variantFile(root, key, w), { force: true })));
 }
 
+/**
+ * Čita varijantu samo ako je OBIČAN fajl unutar UPLOADS_DIR: simlink (na fajl ili direktorijum) i putanja koja se
+ * realpath-om razriješi van korijena daju null (nalaz 9). Korijen se također razrješava (UPLOADS_DIR smije biti simlink).
+ */
 export async function readVariant(key: string, width: number): Promise<Buffer | null> {
   try {
-    return await readFile(variantFile(uploadsRoot(), key, width));
+    const root = await realpath(uploadsRoot());
+    const file = variantFile(uploadsRoot(), key, width);
+    if (!(await lstat(file)).isFile()) return null; // simlink ili direktorijum
+    const real = await realpath(file);
+    if (!real.startsWith(root + path.sep)) return null; // simlinkovan direktorijum na putu
+    return await readFile(real);
   } catch (e) {
-    if ((e as NodeJS.ErrnoException).code === 'ENOENT') return null;
+    const code = (e as NodeJS.ErrnoException).code;
+    if (code === 'ENOENT' || code === 'ENOTDIR') return null;
     throw e;
   }
 }
