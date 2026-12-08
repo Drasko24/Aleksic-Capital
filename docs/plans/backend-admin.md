@@ -114,6 +114,8 @@ Lokalni Compose: Postgres 17 (`127.0.0.1:5433`), Mailpit (SMTP `1026`, UI `8026`
 
 **Buduća faza, van obima (bez razrade):** Infrastructure & Deployment (OVH, zajednička instanca ili zasebni Postgres, mreže, Caddy, CI/CD, secrets, backup i off-site backup, Caddy serviranje `/media`, produkcioni security headeri, read-only FS).
 
+**USLOV za tu fazu (obavezan, ne razrađuje se ovdje):** aplikacija je dostupna isključivo preko Caddy-ja svog sajta. Na mreži sa aplikacijom smiju biti samo taj Caddy i `db`, jer `TRUSTED_PROXIES` ne razlikuje proxy od klijenta (Next upisuje `X-Forwarded-For` samo kad ga nema). Zajednička mreža sa drugim sajtovima nije dozvoljena.
+
 ## 12. Faze
 
 Zajedničko za svaku fazu: deliverables, zavisnosti, testovi i kriterijumi ispod; `lint`, `typecheck`, `test`, `build` i Playwright zeleni. **Git:** implementacija ide samo na granu `backend` (iz `dev`), jedan commit po završenom i verifikovanom koraku; bez pusha, merge-a i deploymenta bez odobrenja.
@@ -127,8 +129,8 @@ Zajedničko za svaku fazu: deliverables, zavisnosti, testovi i kriterijumi ispod
 | 4 | Autentifikacija i autorizacija | Better Auth, prijava/odjava, sesije 24 h, rate limit, audit, `create-owner.mjs`, `proxy.ts`, omotači | 1 | Matrica owner/admin/gost nad svim stranicama, Actions i rutama; istek i opoziv sesije; Origin; `proxy` ne obuhvata `/api/admin/photos` |
 | 5 | Admin CRUD | Lista, pretraga, filteri, paginacija, forma, zod, statusi, dostupnost, istaknuti (max 6), preview, brisanje drafta; objava zaključana do faze 6 | 3, 4 | CRUD i validacija; izmjena vidljiva bez builda; prvi javni zahtjev poslije mutacije vraća novo |
 | 6 | Admin fotografije | Upload (Route Handler), redosljed, naslovna, brisanje, orphans skripta, mobilni upload; otključava objavu | 5 | 14 MB prolazi, preko limita odbijeno; HEIC odbijen porukom; invalidacija; **iPhone test (Photos i Files) ili „pending manual verification“** |
-| 7 | Tim | Pozivnice, nalozi, deaktivacija, reset i promjena lozinke, pregled audita, zaštita zadnjeg owner-a | 4 | Pozivnica jednokratna i ističe; deaktivacija ubija sesije; zadnji owner zaključan |
-| 8 | Security i regresija | Security, DB, integracioni, E2E i frontend regresioni testovi, dokumentacija, finalna DEV verifikacija | 5, 6, 7 | Svi testovi zeleni; nepokriveno je izričito navedeno |
+| 7 | Tim | Pozivnice, nalozi, deaktivacija, reset i promjena lozinke, pregled audita, zaštita zadnjeg owner-a | 4 | Pozivnica jednokratna i ističe; deaktivacija ubija sesije; zadnji owner zaključan. **Slanje mejla se testira kroz Mailpit iz dev compose-a (stvarna isporuka, ne samo mok); start-guard u produkciji (`NODE_ENV=production`) odbija prazan, `mailpit`, `localhost` i `127.0.0.1` SMTP host.** |
+| 8 | Security i regresija | Security, DB, integracioni, E2E i frontend regresioni testovi, dokumentacija, finalna DEV verifikacija | 5, 6, 7 | Svi testovi zeleni; nepokriveno je izričito navedeno. **Caddy `tls internal` test je obavezan i prolazi nezavisno od `CI` varijable** (bez Docker slike pada) |
 | – | Infrastructure & Deployment | buduća faza | – | van obima |
 
 ## 13. Test plan (sažetak)
