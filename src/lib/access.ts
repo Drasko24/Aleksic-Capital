@@ -4,7 +4,7 @@
 //   public  – bez prijave
 //   admin   – owner i admin
 //   owner   – samo owner
-//   self    – štiti se sama (Better Auth endpointi, token-gated test helper); ima poseban test
+//   self    – štiti se sama (Better Auth endpointi); ima poseban test
 export type AccessLevel = 'public' | 'admin' | 'owner' | 'self';
 
 /** Ključ je URL obrazac iz strukture `src/app` (dinamički segmenti u zagradama). */
@@ -25,13 +25,22 @@ export const ROUTE_ACCESS: Record<string, AccessLevel> = {
   '/media/[...path]': 'public',
   '/prijava': 'public',
   '/admin': 'admin',
+  '/admin/nekretnine/nova': 'admin',
+  '/admin/nekretnine/[id]': 'admin',
+  '/admin/nekretnine/[id]/pregled': 'admin',
   '/admin/tim': 'owner',
   '/api/admin/photos': 'admin',
   '/api/auth/[...all]': 'self',
-  '/api/test-helpers/invalidate': 'self',
 };
 
 /** Server Actions: `<putanja fajla>#<export>`. */
 export const ACTION_ACCESS: Record<string, AccessLevel> = {
   'src/app/admin/actions.ts#signOutAction': 'admin',
+  'src/app/admin/nekretnine/actions.ts#createPropertyAction': 'admin',
+  'src/app/admin/nekretnine/actions.ts#updatePropertyAction': 'admin',
+  'src/app/admin/nekretnine/actions.ts#publishPropertyAction': 'admin',
+  'src/app/admin/nekretnine/actions.ts#archivePropertyAction': 'admin',
+  'src/app/admin/nekretnine/actions.ts#setAvailabilityAction': 'admin',
+  'src/app/admin/nekretnine/actions.ts#setFeaturedAction': 'admin',
+  'src/app/admin/nekretnine/actions.ts#deletePropertyAction': 'admin',
 };
