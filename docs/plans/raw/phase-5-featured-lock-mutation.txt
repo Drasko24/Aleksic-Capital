@@ -1,0 +1,6 @@
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/admin/admin-properties.test.ts > istaknuti: najviše 6, i pri konkurentnim zahtjevima > 12 istovremenih zahtjeva (zasebne konekcije): tačno 6 uspije, ostali dobiju poruku, u bazi ostaje 6
+AssertionError: expected [ { ok: true, …(2) }, …(11) ] to have a length of 6 but got 12
+ FAIL  tests/admin/admin-properties.test.ts > istaknuti: najviše 6, i pri konkurentnim zahtjevima > konkurentno isticanje i uklanjanje ne probija granicu (miješani zahtjevi, više krugova)
+AssertionError: expected 7 to be less than or equal to 6
+      Tests  2 failed | 2 passed | 22 skipped (26)

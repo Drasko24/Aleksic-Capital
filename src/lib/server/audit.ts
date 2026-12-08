@@ -6,6 +6,8 @@ import * as schema from '@/db/schema';
 // Lozinke, tokeni, kolačići, tajne i emailovi NE ulaze: ključevi se odbacuju po imenu, a stringovi koji liče na
 // email ili dugi token po vrijednosti. Čitanje loga i čišćenje su van ac_app uloge (samo INSERT).
 type Db = PostgresJsDatabase<typeof schema>;
+/** Prihvata i transakcioni klijent: audit zapis ide u istu transakciju kao mutacija. */
+type Writer = Pick<Db, 'insert'>;
 
 export type AuditAction =
   | 'auth.login.succeeded'
@@ -16,7 +18,15 @@ export type AuditAction =
   | 'auth.sessions.revoked'
   | 'user.created'
   | 'user.deactivated'
-  | 'user.activated';
+  | 'user.activated'
+  | 'property.created'
+  | 'property.updated'
+  | 'property.published'
+  | 'property.archived'
+  | 'property.availability_changed'
+  | 'property.featured_changed'
+  | 'property.deleted'
+  | 'property.cache_invalidation_failed';
 
 const SENSITIVE_KEY = /pass|pwd|token|secret|cookie|authorization|email|hash|otp|code|session[-_]?id/i;
 const EMAIL_VALUE = /[^\s@]+@[^\s@]+\.[^\s@]+/;
@@ -43,7 +53,7 @@ export interface AuditEvent {
   details?: Record<string, unknown>;
 }
 
-export async function audit(db: Db, event: AuditEvent): Promise<void> {
+export async function audit(db: Writer, event: AuditEvent): Promise<void> {
   await db.insert(schema.auditLog).values({
     action: event.action,
     actorId: event.actorId ?? null,
