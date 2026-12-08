@@ -81,9 +81,9 @@ export async function createInvitation(db: Db, actorId: string, input: { email: 
       const [existing] = await tx.select({ id: schema.user.id }).from(schema.user).where(eq(schema.user.email, email)).limit(1);
       if (existing) throw new TeamError('user_exists');
       const [row] = await tx
-        .insert(schema.invitation)
+        .insert(schema.adminInvitation)
         .values({ email, role, tokenHash: hashToken(token), invitedBy: actorId, expiresAt: new Date(Date.now() + INVITATION_TTL_MS) })
-        .returning({ id: schema.invitation.id });
+        .returning({ id: schema.adminInvitation.id });
       await audit(tx, { action: 'invitation.created', actorId, entity: 'invitation', entityId: row!.id, details: { role } });
       return row!.id;
     });
@@ -98,15 +98,15 @@ export async function createInvitation(db: Db, actorId: string, input: { email: 
 export async function reissueInvitation(db: Db, actorId: string, invitationId: string): Promise<IssuedInvitation> {
   const token = generateToken();
   return db.transaction(async (tx) => {
-    const [inv] = await tx.select().from(schema.invitation).where(eq(schema.invitation.id, invitationId)).for('update');
+    const [inv] = await tx.select().from(schema.adminInvitation).where(eq(schema.adminInvitation.id, invitationId)).for('update');
     if (!inv || inv.revokedAt) throw new TeamError('not_found');
     const [existing] = await tx.select({ id: schema.user.id }).from(schema.user).where(eq(schema.user.email, inv.email)).limit(1);
     if (existing) throw new TeamError('already_accepted'); // nalog postoji: pozivnica je iskorišćena
     // `accepted_at` se vraća na null samo ako nalog NE postoji (zaostala zauzeta pozivnica nakon prekinutog prihvatanja)
     await tx
-      .update(schema.invitation)
+      .update(schema.adminInvitation)
       .set({ tokenHash: hashToken(token), expiresAt: new Date(Date.now() + INVITATION_TTL_MS), sentAt: null, acceptedAt: null })
-      .where(eq(schema.invitation.id, invitationId));
+      .where(eq(schema.adminInvitation.id, invitationId));
     await audit(tx, { action: 'invitation.resent', actorId, entity: 'invitation', entityId: invitationId });
     return { id: inv.id, email: inv.email, role: inv.role as StaffRole, token };
   });
@@ -115,10 +115,10 @@ export async function reissueInvitation(db: Db, actorId: string, invitationId: s
 export async function revokeInvitation(db: Db, actorId: string, invitationId: string): Promise<void> {
   await db.transaction(async (tx) => {
     const rows = await tx
-      .update(schema.invitation)
+      .update(schema.adminInvitation)
       .set({ revokedAt: new Date() })
-      .where(and(eq(schema.invitation.id, invitationId), isNull(schema.invitation.acceptedAt), isNull(schema.invitation.revokedAt)))
-      .returning({ id: schema.invitation.id });
+      .where(and(eq(schema.adminInvitation.id, invitationId), isNull(schema.adminInvitation.acceptedAt), isNull(schema.adminInvitation.revokedAt)))
+      .returning({ id: schema.adminInvitation.id });
     if (rows.length === 0) throw new TeamError('not_found');
     await audit(tx, { action: 'invitation.revoked', actorId, entity: 'invitation', entityId: invitationId });
   });
@@ -143,7 +143,7 @@ export async function deliverInvitation(db: Db, issued: IssuedInvitation, invite
     await audit(db, { action: 'invitation.send_failed', actorId, entity: 'invitation', entityId: issued.id }).catch(() => {});
     return false;
   }
-  await db.update(schema.invitation).set({ sentAt: new Date() }).where(eq(schema.invitation.id, issued.id));
+  await db.update(schema.adminInvitation).set({ sentAt: new Date() }).where(eq(schema.adminInvitation.id, issued.id));
   return true;
 }
 
@@ -166,17 +166,17 @@ export interface AcceptDeps {
 export async function acceptInvitation(db: Db, input: { token: string; email: string; name: string; password: string }, deps: AcceptDeps = {}): Promise<AcceptResult> {
   const email = normalizeEmail(input.email);
   const tokenHash = hashToken(input.token);
-  const valid = and(eq(schema.invitation.tokenHash, tokenHash), eq(schema.invitation.email, email), isNull(schema.invitation.acceptedAt), isNull(schema.invitation.revokedAt), gt(schema.invitation.expiresAt, sql`now()`));
+  const valid = and(eq(schema.adminInvitation.tokenHash, tokenHash), eq(schema.adminInvitation.email, email), isNull(schema.adminInvitation.acceptedAt), isNull(schema.adminInvitation.revokedAt), gt(schema.adminInvitation.expiresAt, sql`now()`));
 
   // Jeftina provjera prije HIBP poziva (da se mrežni poziv ne troši na nevažeću pozivnicu).
-  const [peek] = await db.select({ id: schema.invitation.id }).from(schema.invitation).where(valid).limit(1);
+  const [peek] = await db.select({ id: schema.adminInvitation.id }).from(schema.adminInvitation).where(valid).limit(1);
   if (!peek) return { ok: false, reason: 'invalid' };
   const pw = await validatePassword(input.password, { ...deps.password, email });
   if (!pw.ok) return { ok: false, reason: 'password', message: pw.message };
 
   try {
     return await db.transaction(async (tx) => {
-      const [claimed] = await tx.update(schema.invitation).set({ acceptedAt: new Date() }).where(valid).returning({ id: schema.invitation.id, role: schema.invitation.role, invitedBy: schema.invitation.invitedBy });
+      const [claimed] = await tx.update(schema.adminInvitation).set({ acceptedAt: new Date() }).where(valid).returning({ id: schema.adminInvitation.id, role: schema.adminInvitation.role, invitedBy: schema.adminInvitation.invitedBy });
       if (!claimed || !isRole(claimed.role)) throw new InvalidInvitation();
       const ctx = deps.contextFor ? await deps.contextFor(asDb(tx)) : await createAuthForDb(asDb(tx)).$context;
       const user = await createCredentialUser({ email, name: input.name, role: claimed.role, password: input.password }, { ctx, passwordChecked: true });
@@ -317,10 +317,10 @@ export async function listMembers(db: Db) {
 /** Aktivne (neiskorišćene, nepovučene) pozivnice. */
 export async function listPendingInvitations(db: Db) {
   return db
-    .select({ id: schema.invitation.id, email: schema.invitation.email, role: schema.invitation.role, createdAt: schema.invitation.createdAt, expiresAt: schema.invitation.expiresAt, sentAt: schema.invitation.sentAt })
-    .from(schema.invitation)
-    .where(and(isNull(schema.invitation.acceptedAt), isNull(schema.invitation.revokedAt)))
-    .orderBy(desc(schema.invitation.createdAt));
+    .select({ id: schema.adminInvitation.id, email: schema.adminInvitation.email, role: schema.adminInvitation.role, createdAt: schema.adminInvitation.createdAt, expiresAt: schema.adminInvitation.expiresAt, sentAt: schema.adminInvitation.sentAt })
+    .from(schema.adminInvitation)
+    .where(and(isNull(schema.adminInvitation.acceptedAt), isNull(schema.adminInvitation.revokedAt)))
+    .orderBy(desc(schema.adminInvitation.createdAt));
 }
 
 export const AUDIT_PAGE_SIZES = [50, 100, 200] as const;

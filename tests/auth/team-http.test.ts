@@ -40,7 +40,7 @@ const wipe = (to: string) => fetch(`${MAILPIT}/api/v1/search?query=${encodeURICo
 const tokenIn = (text: string) => /#t=([A-Za-z0-9_-]{43})/.exec(text)![1]!;
 
 beforeAll(async () => {
-  await env.owner`DELETE FROM invitation WHERE email LIKE ${'%@' + DOMAIN}`;
+  await env.owner`DELETE FROM admin_invitation WHERE email LIKE ${'%@' + DOMAIN}`;
   await cleanTestData(env);
   await makeUser(h.auth, 'th-owner', 'owner');
   server = await startServer(PORT, { TRUSTED_PROXIES: '127.0.0.1' });
@@ -49,7 +49,7 @@ beforeAll(async () => {
 afterAll(async () => {
   await server?.stop();
   await down?.stop();
-  await env.owner`DELETE FROM invitation WHERE email LIKE ${'%@' + DOMAIN}`;
+  await env.owner`DELETE FROM admin_invitation WHERE email LIKE ${'%@' + DOMAIN}`;
   await cleanTestData(env);
   await env.app.end();
   await env.owner.end();
@@ -159,7 +159,7 @@ describe('pozivnica kroz HTTP', () => {
     const owner = (await env.owner`SELECT id FROM "user" WHERE email = ${emailOf('th-owner')}`)[0]!.id as string;
     const email = emailOf('th-exp');
     const issued = await team.createInvitation(env.db, owner, { email, role: 'admin' });
-    await env.owner`UPDATE invitation SET expires_at = now() - interval '1 minute' WHERE id = ${issued.id}`;
+    await env.owner`UPDATE admin_invitation SET expires_at = now() - interval '1 minute' WHERE id = ${issued.id}`;
     const r = await post('/api/invitations/accept', { token: issued.token, email, name: 'Kasno', password: STRONG });
     expect(r.status).toBe(400);
     expect(((await r.json()) as { error: string }).error).toBe('invalid_invitation');

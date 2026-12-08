@@ -35,11 +35,11 @@ const wipe = (to: string) => fetch(`${MAILPIT}/api/v1/search?query=${encodeURICo
 beforeAll(async () => {
   const ping = await fetch(`${MAILPIT}/api/v1/info`).catch(() => null);
   if (!ping?.ok) throw new Error('Mailpit nije dostupan (npm run db:up); ovaj test traži stvarnu isporuku.');
-  await env.owner`DELETE FROM invitation WHERE email LIKE ${'%@' + DOMAIN}`;
+  await env.owner`DELETE FROM admin_invitation WHERE email LIKE ${'%@' + DOMAIN}`;
   await cleanTestData(env);
 });
 afterAll(async () => {
-  await env.owner`DELETE FROM invitation WHERE email LIKE ${'%@' + DOMAIN}`;
+  await env.owner`DELETE FROM admin_invitation WHERE email LIKE ${'%@' + DOMAIN}`;
   await cleanTestData(env);
   await env.app.end();
   await env.owner.end();
@@ -60,7 +60,7 @@ describe('stvarna isporuka kroz Mailpit', () => {
     expect(link.startsWith('http://localhost:3999/pozivnica#t=')).toBe(true);
     const token = new URL(link).hash.slice(3);
     expect(token).toBe(issued.token);
-    expect((await env.owner`SELECT sent_at FROM invitation WHERE id = ${issued.id}`)[0]!.sent_at).not.toBeNull();
+    expect((await env.owner`SELECT sent_at FROM admin_invitation WHERE id = ${issued.id}`)[0]!.sent_at).not.toBeNull();
     expect(await team.acceptInvitation(env.db, { token, email, name: 'Primalac', password: STRONG }, { password: PW })).toMatchObject({ ok: true });
     expect((await signIn(h, email, STRONG)).res.status).toBe(200);
   });
@@ -109,13 +109,13 @@ describe('pad slanja', () => {
     vi.resetModules();
     expect(sent).toBe(false);
     for (const s of [email, issued.token, DOMAIN]) expect(logged).not.toContain(s);
-    expect((await env.owner`SELECT sent_at FROM invitation WHERE id = ${issued.id}`)[0]!.sent_at).toBeNull();
+    expect((await env.owner`SELECT sent_at FROM admin_invitation WHERE id = ${issued.id}`)[0]!.sent_at).toBeNull();
 
     const upTeam = await import('@/lib/server/team');
     const again = await upTeam.reissueInvitation(env.db, inviter.id, issued.id);
     expect(await upTeam.deliverInvitation(env.db, again, 'Vlasnik', inviter.id)).toBe(true);
     expect(await inbox(email)).toHaveLength(1);
-    expect(await env.owner`SELECT 1 FROM invitation WHERE email = ${email}`).toHaveLength(1);
+    expect(await env.owner`SELECT 1 FROM admin_invitation WHERE email = ${email}`).toHaveLength(1);
   });
 
   it('smtpAvailable: true za Mailpit, false za zatvoren port', async () => {

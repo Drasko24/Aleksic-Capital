@@ -36,14 +36,14 @@ afterAll(async () => {
 });
 
 describe("migracije od nule", () => {
-  it("sve tabele postoje u public, journal ima 2 primijenjene migracije", async () => {
+  it("sve tabele postoje u public, journal ima 4 primijenjene migracije", async () => {
     const t = await owner`SELECT table_name FROM information_schema.tables WHERE table_schema='public'`;
     const names = t.map((r) => r.table_name).sort();
     expect(names).toEqual(
-      ["account", "admin_invitation", "audit_log", "property", "property_image", "rate_limit", "session", "user", "verification"].sort(),
+      ["account", "admin_invitation", "audit_log", "password_reset", "property", "property_image", "rate_limit", "session", "user", "verification"].sort(),
     );
     const [{ n } = { n: -1 }] = await owner`SELECT count(*)::int AS n FROM drizzle.__drizzle_migrations`;
-    expect(n).toBe(2);
+    expect(n).toBe(4);
   });
 });
 

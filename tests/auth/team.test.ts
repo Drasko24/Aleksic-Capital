@@ -17,7 +17,7 @@ const h = makeAuth(env);
 const PW = { hibpEnabled: false } as const;
 const ORIGIN = 'http://localhost:3999';
 
-const cleanInvites = () => env.owner`DELETE FROM invitation WHERE email LIKE ${'%@' + DOMAIN}`;
+const cleanInvites = () => env.owner`DELETE FROM admin_invitation WHERE email LIKE ${'%@' + DOMAIN}`;
 beforeAll(async () => {
   await cleanInvites();
   await cleanTestData(env);
@@ -33,7 +33,7 @@ afterAll(async () => {
 
 const sha = (t: string) => createHash('sha256').update(t).digest('hex');
 const users = (email: string) => env.owner`SELECT id, role, banned FROM "user" WHERE email = ${email}`;
-const invRows = (email: string) => env.owner`SELECT * FROM invitation WHERE email = ${email} ORDER BY created_at`;
+const invRows = (email: string) => env.owner`SELECT * FROM admin_invitation WHERE email = ${email} ORDER BY created_at`;
 const accept = (token: string, email: string, extra: Partial<Parameters<typeof team.acceptInvitation>[1]> = {}, deps: Parameters<typeof team.acceptInvitation>[2] = { password: PW }) =>
   team.acceptInvitation(env.db, { token, email, name: 'Novi Član', password: STRONG, ...extra }, deps);
 let owner: Awaited<ReturnType<typeof makeUser>>;
@@ -114,11 +114,11 @@ describe('pozivnica: prihvatanje', () => {
   it('istekla: odbijena (isti ishod kao nevažeća), nalog se ne pravi', async () => {
     const email = emailOf('inv-exp');
     const inv = await team.createInvitation(env.db, owner.id, { email, role: 'admin' });
-    await env.owner`UPDATE invitation SET expires_at = now() - interval '1 second' WHERE id = ${inv.id}`;
+    await env.owner`UPDATE admin_invitation SET expires_at = now() - interval '1 second' WHERE id = ${inv.id}`;
     expect(await accept(inv.token, email)).toEqual({ ok: false, reason: 'invalid' });
     expect(await users(email)).toHaveLength(0);
     // 47 h 59 min još važi
-    await env.owner`UPDATE invitation SET expires_at = now() + interval '1 minute' WHERE id = ${inv.id}`;
+    await env.owner`UPDATE admin_invitation SET expires_at = now() + interval '1 minute' WHERE id = ${inv.id}`;
     expect(await accept(inv.token, email)).toMatchObject({ ok: true });
   });
 
