@@ -16,7 +16,28 @@ function newestMtime(dir: string): number {
   return newest;
 }
 
-export default function setup() {
+/** Nalaz 12: zaostale tabele/šeme van migracija u _test bazi (npr. `phase0_denied` iz faze 0) se uklanjaju prije testova. Samo kroz guard (_test, lokalno). */
+async function dropStrayTestObjects() {
+  const { testUrls } = await import('./db/guard');
+  const { default: postgres } = await import('postgres');
+  let url: string;
+  try {
+    url = testUrls().owner;
+  } catch {
+    return; // bez TEST_* konfiguracije (npr. samo unit testovi) nema šta čistiti
+  }
+  const owner = postgres(url, { max: 1, connect_timeout: 5, onnotice: () => {} });
+  try {
+    await owner.unsafe('DROP TABLE IF EXISTS public.phase0_denied CASCADE');
+  } catch {
+    // baza nedostupna: DB testovi će sami pasti sa jasnom greškom
+  } finally {
+    await owner.end({ timeout: 2 });
+  }
+}
+
+export default async function setup() {
+  await dropStrayTestObjects();
   let builtAt = 0;
   try {
     builtAt = statSync(path.join(DIST, 'BUILD_ID')).mtimeMs;
