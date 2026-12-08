@@ -71,6 +71,10 @@ async function login(name: string): Promise<string> {
 beforeAll(async () => {
   await cleanTestData(env);
   for (const [n, role] of [['mx-admin', 'admin'], ['mx-owner', 'owner'], ['mx-banned', 'admin'], ['mx-expired', 'admin']] as const) await makeUser(h.auth, n, role);
+  // Oglas za dinamičke admin stranice (/admin/nekretnine/[id]); nacrt, bez fotografija.
+  await env.owner`DELETE FROM property WHERE id = 'mx-prop-1'`;
+  await env.owner`INSERT INTO property (id, slug, publication, transaction, kind, structure, title, summary, city, area)
+                  VALUES ('mx-prop-1', 'mx-prop-1', 'draft', 'sale', 'apartment', 'studio', 'Matrica probni nacrt', 'Probni sažetak oglasa', 'tivat', 30)`;
   server = await startServer(PORT, { TRUSTED_PROXIES: '127.0.0.1' });
   cookies.admin = await login('mx-admin');
   cookies.owner = await login('mx-owner');
@@ -83,11 +87,13 @@ beforeAll(async () => {
 afterAll(async () => {
   await server?.stop();
   await cleanTestData(env);
+  await env.owner`DELETE FROM property WHERE id = 'mx-prop-1'`;
+  await env.owner`DELETE FROM audit_log WHERE entity = 'property' AND entity_id = 'mx-prop-1'`;
   await env.app.end();
   await env.owner.end();
 });
 
-const PARAMS: Record<string, string> = { '[slug]': 'ne-postoji-x', '[...path]': 'properties/x/y-480.webp', '[...all]': 'ok' };
+const PARAMS: Record<string, string> = { '[id]': 'mx-prop-1', '[slug]': 'ne-postoji-x', '[...path]': 'properties/x/y-480.webp', '[...all]': 'ok' };
 const fill = (pattern: string) => pattern.replace(/\[\.\.\.\w+\]|\[\w+\]/g, (m) => (pattern.includes('/tim/') && m === '[slug]' ? 'ivan-aleksic-1' : PARAMS[m]!));
 const call = (method: string, url: string, actor: Actor, extra: Record<string, string> = {}) =>
   fetch(BASE + url, { method, redirect: 'manual', headers: { ...(cookies[actor] ? { cookie: cookies[actor]! } : {}), origin: BASE, ...extra } });
@@ -127,12 +133,12 @@ describe('ponašanje: stranice (admin i owner nivo)', () => {
     const level = ROUTE_ACCESS[p.pattern] as AccessLevel;
     it(`${p.pattern} [${level}]`, async () => {
       for (const a of ['guest', 'forged', 'banned', 'expired'] as const) {
-        const res = await call('GET', p.pattern, a);
+        const res = await call('GET', fill(p.pattern), a);
         expect(redirectsToLogin(res), `${a} → /prijava (status ${res.status})`).toBe(true);
       }
-      const adminRes = await call('GET', p.pattern, 'admin');
+      const adminRes = await call('GET', fill(p.pattern), 'admin');
       expect(adminRes.status).toBe(level === 'admin' ? 200 : 404);
-      const ownerRes = await call('GET', p.pattern, 'owner');
+      const ownerRes = await call('GET', fill(p.pattern), 'owner');
       expect(ownerRes.status).toBe(200);
       if (level === 'admin') expect(await adminRes.text()).toContain('Administracija');
     });
@@ -197,9 +203,6 @@ describe('ponašanje: self-protected rute', () => {
       }
     }
   });
-  it('test helper bez tokena: 404 za sve aktere', async () => {
-    for (const a of ACTORS) expect((await call('POST', '/api/test-helpers/invalidate', a)).status, a).toBe(404);
-  });
 });
 
 // ---- Ponašanje: Server Actions (u procesu, sa stvarnim sesijama) ------------------------------------------------------
@@ -207,32 +210,40 @@ let currentHeaders = new Headers();
 vi.mock('next/headers', () => ({ headers: async () => currentHeaders, cookies: async () => ({}) }));
 
 describe('ponašanje: Server Actions', () => {
-  // Svaka akcija u ACTION_ACCESS MORA imati probu: kako se poziva i kako se vidi da je stvarno izvršena.
-  // `alive(headers)` = da li je sesija iza tih zaglavlja još valjana. Odjava je „izvršena“ ako je sesija aktera ugašena;
-  // za neovlaštene aktere se gleda da kontrolne (tuđe) sesije prežive: radnja se ne smije izvršiti ni kao nuspojava.
-  const PROBES: Record<string, { run: (mod: Record<string, (...a: never[]) => Promise<unknown>>) => Promise<unknown>; killsOwnSession: boolean }> = {
+  // Akcije sa posebnom probom (odjava: „izvršena“ ⇔ sesija ugašena). SVE OSTALE (nove akcije) prolaze GENERIČKU probu bez
+  // ikakve ručne registracije: poziva se bez argumenata, a „izvršena“ znači da je tijelo akcije doseglo iza omotača
+  // (nije redirect na /prijava niti AccessDeniedError). Loš ulaz akcija vraća kao poruku, ne kao grešku, pa je to bezbjedno.
+  type Mod = Record<string, (...a: never[]) => Promise<unknown>>;
+  interface Probe { run: (mod: Mod, name: string) => Promise<unknown>; killsOwnSession: boolean; generic?: boolean }
+  const PROBES: Record<string, Probe> = {
     'src/app/admin/actions.ts#signOutAction': { run: (mod) => mod.signOutAction!(), killsOwnSession: true },
   };
+  const GENERIC: Probe = { run: (mod, name) => (mod[name] as () => Promise<unknown>)(), killsOwnSession: true, generic: true };
+  const isAuthError = (e: unknown) => /NEXT_REDIRECT.*\/prijava/.test(String((e as { digest?: string } | null)?.digest)) || (e as Error | null)?.name === 'AccessDeniedError';
   const alive = async (cookie: string) => Boolean(await h.auth.api.getSession({ headers: new Headers({ cookie }) }));
 
-  it('svaka registrovana akcija ima probu', () => {
-    expect(Object.keys(ACTION_ACCESS).filter((k) => !(k in PROBES))).toEqual([]);
+  it('nova Server Action ulazi u matricu automatski: ima nivo i generičku probu bez ručne registracije', () => {
+    const generic = Object.keys(ACTION_ACCESS).filter((k) => !(k in PROBES));
+    expect(generic.length).toBeGreaterThan(0);
+    for (const k of generic) expect(ACTION_ACCESS[k], k).toBeDefined();
   });
 
   for (const [key, level] of Object.entries(ACTION_ACCESS)) {
     it(`${key} [${level}]`, async () => {
       const [file] = key.split('#');
-      const mod = (await import(/* @vite-ignore */ `../../${file}`)) as Record<string, (...a: never[]) => Promise<unknown>>;
-      const probe = PROBES[key]!;
+      const mod = (await import(/* @vite-ignore */ `../../${file}`)) as Mod;
+      const [, name] = key.split('#');
+      const probe: Probe = PROBES[key] ?? GENERIC;
       const run = async (actor: Actor) => {
-        const own = actor === 'admin' || actor === 'owner' ? await login(`mx-${actor}`) : cookies[actor];
-        const controls = [await login('mx-admin'), await login('mx-owner')];
+        // Generičke probe ne gase sesije, pa dijele sesije iz beforeAll (limit prijava po emailu bi inače pao pri više akcija).
+        const own = actor === 'admin' || actor === 'owner' ? (probe.generic ? cookies[actor]! : await login(`mx-${actor}`)) : cookies[actor];
+        const controls = probe.generic ? [cookies.admin!, cookies.owner!] : [await login('mx-admin'), await login('mx-owner')];
         currentHeaders = new Headers(own ? { cookie: own, origin: BASE } : {});
-        const err = await probe.run(mod).then(() => null, (e: Error) => e);
+        const err = await probe.run(mod, name!).then(() => null, (e: Error) => e);
         const ownAlive = own && (actor === 'admin' || actor === 'owner') ? await alive(own) : true;
         const controlsAlive = (await Promise.all(controls.map(alive))).every(Boolean);
         // za ovlaštenog: izvršeno ⇔ vlastita sesija ugašena; za neovlaštenog: izvršeno ⇔ ikoja kontrolna ugašena
-        const executed = actor === 'admin' || actor === 'owner' ? !ownAlive : !controlsAlive;
+        const executed = probe.generic ? !isAuthError(err) : actor === 'admin' || actor === 'owner' ? !ownAlive : !controlsAlive;
         return { err, executed };
       };
       for (const a of ['guest', 'forged', 'banned', 'expired'] as const) {

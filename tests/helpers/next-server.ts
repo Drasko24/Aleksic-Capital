@@ -14,9 +14,12 @@ export interface TestServer {
   log(): string;
 }
 
-/** `next start` iz .next-test nad *_test bazom. Keš (Data Cache) se briše pri svakom pokretanju. */
-export async function startServer(port: number, env: Record<string, string | undefined> = {}): Promise<TestServer> {
-  rmSync(`${DIST}/cache`, { recursive: true, force: true });
+/**
+ * `next start` iz .next-test nad *_test bazom. Keš (Data Cache) se briše pri pokretanju, osim uz `keepCache`
+ * (test izolacije keša između dvije baze na istom buildu, bez brisanja).
+ */
+export async function startServer(port: number, env: Record<string, string | undefined> = {}, opts: { keepCache?: boolean } = {}): Promise<TestServer> {
+  if (!opts.keepCache) rmSync(`${DIST}/cache`, { recursive: true, force: true });
   const base = `http://127.0.0.1:${port}`;
   const full: NodeJS.ProcessEnv = {
     ...process.env,

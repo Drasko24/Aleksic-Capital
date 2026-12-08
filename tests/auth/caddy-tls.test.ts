@@ -6,7 +6,8 @@ import { request } from 'node:https';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { cleanTestData, connect, emailOf, makeAuth, makeUser, STRONG } from '../helpers/auth-env';
-import { startServer, type TestServer } from '../helpers/next-server';
+import { ACTIONS_FILE, buildActionRequest, form, parseActionResponse, validFields } from '../helpers/server-action';
+import { DIST, startServer, type TestServer } from '../helpers/next-server';
 
 const haveCaddy = spawnSync('docker', ['image', 'inspect', 'caddy:2-alpine'], { stdio: 'ignore' }).status === 0;
 if (!haveCaddy) console.warn('PRESKOČENO: nema Docker slike caddy:2-alpine (docker pull caddy:2-alpine)');
@@ -26,7 +27,7 @@ const NAME = 'ac-caddy-p4test';
 let app: TestServer;
 
 /** HTTPS zahtjev prema Caddy-ju; certifikat je od internog CA, pa se u OVOM lokalnom testu ne validira. */
-function https(method: string, p: string, headers: Record<string, string> = {}, body?: string) {
+function https(method: string, p: string, headers: Record<string, string> = {}, body?: string | Buffer) {
   return new Promise<{ status: number; headers: Record<string, string | string[] | undefined>; body: string; cipher: string }>((resolve, reject) => {
     const req = request({ host: '127.0.0.1', port: HTTPS, servername: 'localhost', path: p, method, headers: { host: `localhost:${HTTPS}`, ...headers }, rejectUnauthorized: false, agent: false }, (res) => {
       const protocol = (res.socket as import('node:tls').TLSSocket).getProtocol() ?? ''; // socket je još živ u callbacku odgovora
@@ -65,6 +66,8 @@ describe.skipIf(!haveCaddy && !mustRun)('iza Caddy-ja (tls internal)', () => {
   afterAll(async () => {
     spawnSync('docker', ['rm', '-f', NAME], { stdio: 'ignore' });
     await app?.stop();
+    await env.owner`DELETE FROM audit_log WHERE entity = 'property' AND entity_id IN (SELECT id FROM property WHERE title LIKE 'P5caddy%')`;
+    await env.owner`DELETE FROM property WHERE title LIKE 'P5caddy%'`;
     await cleanTestData(env);
     await env.app.end();
     await env.owner.end();
@@ -108,5 +111,44 @@ describe.skipIf(!haveCaddy && !mustRun)('iza Caddy-ja (tls internal)', () => {
     for (let i = 0; i < 7; i++) codes.push((await signIn(`nepoznat${i}@p4test.invalid`, 'pogresna-lozinka-1', { 'x-forwarded-for': `6.6.6.${i}` })).status);
     expect(codes.slice(0, 5)).toEqual([401, 401, 401, 401, 401]);
     expect(codes.slice(5)).toEqual([429, 429]);
+  });
+
+// Server Actions kroz Caddy: Next poredi Origin sa Host/X-Forwarded-Host, pa ispravan Origin (https://localhost:8443)
+// prolazi, a tuđi se odbija. Mutacija se provjerava u bazi, ne samo po statusu.
+  const propCount = async () => Number((await env.owner`SELECT count(*)::int AS n FROM property WHERE title LIKE 'P5caddy%'`)[0]!.n);
+  async function callThroughCaddy(origin: string | null, cookieHeader: string, title: string) {
+    const req = await buildActionRequest(ACTIONS_FILE, 'createPropertyAction', [null, form(validFields({ title }))], { base: `https://localhost:${HTTPS}`, dist: DIST, cookie: cookieHeader, origin });
+    const res = await https('POST', req.path, req.headers, req.body);
+    const redirect = res.headers['x-action-redirect'];
+    return parseActionResponse<{ ok: boolean }>(res.status, res.body, typeof redirect === 'string' ? redirect : null);
+  }
+  it('ispravan Origin kroz Caddy prolazi i upisuje nacrt; tuđi i lažni Origin se odbijaju bez upisa', async () => {
+    await env.owner`DELETE FROM rate_limit WHERE key LIKE '%|/sign-in/email' OR key LIKE 'email:%'`; // prethodni test je potrošio limit prijava
+    const signed = await signIn(emailOf('caddy'), STRONG);
+    expect(signed.status).toBe(200);
+    const cookie = ([] as string[]).concat(signed.headers['set-cookie'] ?? []).map((c) => c.split(';')[0]).join('; ');
+    expect(cookie).toContain('__Secure-ac.session_token');
+    const before = await propCount();
+
+    const ok = await callThroughCaddy(`https://localhost:${HTTPS}`, cookie, 'P5caddy ispravan');
+    expect(ok.redirect, ok.text.slice(0, 300)).toMatch(/\/admin\/nekretnine\//);
+    expect(await propCount()).toBe(before + 1);
+
+    for (const origin of ['https://evil.example', `https://localhost:${HTTPS}.evil.example`, 'https://localhost:9999', 'https://sub.localhost:8443', 'null']) {
+      const r = await callThroughCaddy(origin, cookie, 'P5caddy tudji ' + origin.length);
+      expect(r.redirect, origin).toBeNull();
+      expect(r.value?.ok ?? false, origin).toBe(false);
+      expect(await propCount(), origin).toBe(before + 1);
+    }
+  });
+
+  it('DOKUMENTOVANO OGRANIČENJE: Next poredi samo host Origina, pa isti host sa drugom šemom (http://localhost:8443) prolazi', async () => {
+    // Next ne provjerava šemu Origina za Server Actions. Ublaženo je time što je kolačić sesije `__Secure-` (nikad se ne šalje
+    // preko http) i SameSite=Lax; Caddy sluša samo https. Test fiksira ponašanje da promjena u Nextu ne prođe neprimijećeno.
+    await env.owner`DELETE FROM rate_limit WHERE key LIKE '%|/sign-in/email' OR key LIKE 'email:%'`;
+    const signed = await signIn(emailOf('caddy'), STRONG);
+    const cookie = ([] as string[]).concat(signed.headers['set-cookie'] ?? []).map((c) => c.split(';')[0]).join('; ');
+    const r = await callThroughCaddy('http://localhost:8443', cookie, 'P5caddy http sema');
+    expect(r.redirect).not.toBeNull();
   });
 });

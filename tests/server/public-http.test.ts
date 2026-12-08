@@ -1,6 +1,6 @@
 // Faza 3/4: javni sajt kroz stvaran `next start` nad *_test bazom, iz VLASTITOG distDir-a (.next-test), koji test sam gradi.
 // Test nikad ne dijeli keš (Data Cache, route cache) sa dev serverom.
-// Pokriva /media kroz Next server, izolaciju draft/archived, keš sa invalidacijom i veličinu indeksa.
+// Pokriva /media kroz Next server i izolaciju draft/archived. Keš i invalidacija kroz prave Server Actions: tests/admin/admin-http.test.ts.
 import { type ChildProcess, spawn } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -14,7 +14,6 @@ import { testUrls } from '../db/guard';
 
 const PORT = 3311;
 const BASE = `http://127.0.0.1:${PORT}`;
-const TOKEN = 'phase3-test-token';
 const { app: appUrl, owner: ownerUrl } = testUrls();
 const owner = postgres(ownerUrl, { max: 1, connect_timeout: 5, onnotice: () => {} });
 const appClient = postgres(appUrl, { max: 1, connect_timeout: 5, onnotice: () => {} });
@@ -32,14 +31,6 @@ const insert = (id: string, publication: 'draft' | 'published' | 'archived', ove
 
 const get = (p: string) => fetch(BASE + p, { redirect: 'manual' });
 const text = async (p: string) => (await get(p)).text();
-async function invalidate(slugs: string[] = []) {
-  const r = await fetch(`${BASE}/api/test-helpers/invalidate`, {
-    method: 'POST',
-    headers: { 'x-test-token': TOKEN, 'content-type': 'application/json' },
-    body: JSON.stringify({ slugs }),
-  });
-  expect(r.status).toBe(200);
-}
 const DIST = '.next-test';
 const clean = () => owner`DELETE FROM property WHERE id LIKE 'demo-%' OR id LIKE 'p3http-%'`;
 
@@ -56,8 +47,6 @@ beforeAll(async () => {
       ...process.env,
       DATABASE_URL: appUrl,
       UPLOADS_DIR: uploads,
-      AC_TEST_HELPERS: '1',
-      AC_TEST_TOKEN: TOKEN,
       NEXT_DIST_DIR: DIST,
       NODE_ENV: 'production',
     },
@@ -155,102 +144,6 @@ describe('izolacija: draft i archived', () => {
       for (const id of [ids.draft, ids.archived]) expect(html, `${page} ${id}`).not.toContain('Probni oglas ' + id);
       // sold/rented ostaju van lista (isListed), kao u fixture ponašanju
       for (const id of [ids.sold, ids.rented]) expect(html, `${page} ${id}`).not.toContain(slug(id));
-    }
-  });
-});
-
-describe('keš: prvi javni zahtjev poslije mutacije vraća novu verziju', () => {
-  const title = (v: string) => `Probni oglas ${ids.pub} ${v}`;
-  const detail = `/nekretnine/${slug(ids.pub)}`;
-  const apiIds = async () => ((await (await get(`/api/nekretnine?ids=${ids.pub}`)).json()) as { items: { title: string }[] }).items.map((i) => i.title);
-
-  it('objava novog oglasa: lista, detalj, API i sitemap prije invalidacije stari, poslije novi', async () => {
-    // zagrij keš (oglas još ne postoji)
-    expect((await get(detail)).status).toBe(404);
-    expect(await text('/sitemap.xml')).not.toContain(slug(ids.pub));
-    expect(await text('/prodaja')).not.toContain(title('v1'));
-
-    await insert(ids.pub, 'published', { title: title('v1') });
-
-    // bez invalidacije keš je aktivan (dokaz da test mjeri keš, a ne ponovno čitanje baze)
-    expect(await text('/sitemap.xml')).not.toContain(slug(ids.pub));
-    expect(await apiIds()).toEqual([]);
-
-    await invalidate([slug(ids.pub)]);
-
-    expect(await text('/sitemap.xml')).toContain(slug(ids.pub));
-    expect(await apiIds()).toEqual([title('v1')]);
-    expect(await text('/prodaja')).toContain(title('v1'));
-    expect(await text('/')).toContain(title('v1'));
-    const d = await get(detail);
-    expect(d.status).toBe(200);
-    expect(await d.text()).toContain(title('v1'));
-  });
-
-  it('izmjena naslova: detalj i lista stari do invalidacije, zatim novi', async () => {
-    await owner`UPDATE property SET title = ${title('v2')} WHERE id = ${ids.pub}`;
-    expect(await text(detail)).toContain(title('v1'));
-    expect(await text('/prodaja')).toContain(title('v1'));
-    await invalidate([slug(ids.pub)]);
-    const html = await text(detail);
-    expect(html).toContain(title('v2'));
-    expect(html).not.toContain(title('v1'));
-    const list = await text('/prodaja');
-    expect(list).toContain(title('v2'));
-    expect(list).not.toContain(title('v1'));
-    expect(await apiIds()).toEqual([title('v2')]);
-  });
-
-  it('arhiviranje: oglas nestaje iz liste, detalja, API-ja i sitemapa poslije invalidacije', async () => {
-    await owner`UPDATE property SET publication = 'archived', featured = false WHERE id = ${ids.pub}`;
-    await invalidate([slug(ids.pub)]);
-    expect((await get(detail)).status).toBe(404);
-    expect(await text('/sitemap.xml')).not.toContain(slug(ids.pub));
-    expect(await apiIds()).toEqual([]);
-    expect(await text('/prodaja')).not.toContain(slug(ids.pub));
-  });
-
-  it('oporavak: published → archived (404) → published → prvi zahtjev 200', async () => {
-    await owner`UPDATE property SET publication = 'published', published_at = now() WHERE id = ${ids.pub}`;
-    await invalidate([slug(ids.pub)]);
-    expect((await get(detail)).status).toBe(200);
-    await owner`UPDATE property SET publication = 'archived' WHERE id = ${ids.pub}`;
-    await invalidate([slug(ids.pub)]);
-    expect((await get(detail)).status).toBe(404);
-    await owner`UPDATE property SET publication = 'published' WHERE id = ${ids.pub}`;
-    await invalidate([slug(ids.pub)]);
-    const back = await get(detail);
-    expect(back.status).toBe(200);
-    expect(await back.text()).toContain(title('v2'));
-    expect(await text('/sitemap.xml')).toContain(slug(ids.pub));
-  });
-
-  it('helper je zatvoren bez tokena', async () => {
-    const r = await fetch(`${BASE}/api/test-helpers/invalidate`, { method: 'POST' });
-    expect(r.status).toBe(404);
-  });
-});
-
-describe('test helper u produkcijskom buildu bez test varijabli', () => {
-  it('bez AC_TEST_HELPERS i AC_TEST_TOKEN vraća 404 čak i uz „pogođen“ token', async () => {
-    const port = PORT + 1;
-    const env = { ...process.env, DATABASE_URL: appUrl, UPLOADS_DIR: uploads, NEXT_DIST_DIR: DIST, NODE_ENV: 'production' } as NodeJS.ProcessEnv;
-    delete env.AC_TEST_HELPERS;
-    delete env.AC_TEST_TOKEN;
-    const bare: ChildProcess = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-p', String(port), '-H', '127.0.0.1'], { env });
-    try {
-      for (let i = 0; i < 60; i++) {
-        try {
-          if ((await fetch(`http://127.0.0.1:${port}/robots.txt`)).ok) break;
-        } catch {}
-        await new Promise((r) => setTimeout(r, 500));
-      }
-      for (const headers of [{} as Record<string, string>, { 'x-test-token': TOKEN }, { 'x-test-token': '' }]) {
-        const r = await fetch(`http://127.0.0.1:${port}/api/test-helpers/invalidate`, { method: 'POST', headers });
-        expect(r.status).toBe(404);
-      }
-    } finally {
-      bare.kill('SIGTERM');
     }
   });
 });
