@@ -10,7 +10,9 @@ import { THEME_INIT_SCRIPT } from './theme/theme';
 //    dijelu (React escapuje), `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, `frame-ancestors 'none'`.
 //  • ADMIN (/admin/*) je uvijek dinamički: nonce po zahtjevu (proxy.ts) bez 'unsafe-inline'. Jedina inline skripta koju
 //    naš kod ubacuje (THEME_INIT_SCRIPT iz root layouta) dozvoljena je heš-om njenog tačnog sadržaja.
-// Stilovi: bez 'unsafe-inline' (CSS moduli se serviraju kao fajlovi, aplikacija nema inline `style` atribute).
+// Stilovi: <style>/<link> samo 'self' (CSS moduli su fajlovi). `style` ATRIBUTI moraju dozvoliti 'unsafe-inline' (style-src-attr):
+// next/image ih ispisuje na svakoj slici (npr. color:transparent), pa bi bez toga logo i fotografije bili pokvareni (uočeno u browseru,
+// e2e/security.spec.ts). Rizik je nizak: atribut ne može izvršiti skriptu, a elementi stilova ostaju zaključani.
 // Dev (`next dev`) ne dobija CSP jer React/Next u dev-u traže eval.
 
 export const THEME_SCRIPT_HASH = `'sha256-${createHash('sha256').update(THEME_INIT_SCRIPT).digest('base64')}'`;
@@ -18,6 +20,7 @@ export const THEME_SCRIPT_HASH = `'sha256-${createHash('sha256').update(THEME_IN
 const COMMON = [
   "default-src 'self'",
   "style-src 'self'",
+  "style-src-attr 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self'",
   "connect-src 'self'",

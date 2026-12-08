@@ -16,7 +16,7 @@ const pages = [
   ['detalj-izdavanje', '/nekretnine/demo-jednosoban-stan-izdavanje-preko-morace'],
   ['sacuvano', '/sacuvano'],
 ];
-const sizes = [390, 1440];
+const sizes = (process.env.SIZES ?? '390,1440').split(',').map(Number);
 const summary = {};
 const browser = await chromium.launch();
 for (const w of sizes) {
@@ -27,7 +27,7 @@ for (const w of sizes) {
   const page = await ctx.newPage();
   for (const [name, path] of pages) {
     await page.goto(base + path, { waitUntil: 'networkidle' });
-    await page.addStyleTag({ content: '*{animation:none!important;transition:none!important}' });
+    await page.evaluate(() => { const s = new CSSStyleSheet(); s.replaceSync('*{animation:none!important;transition:none!important}'); document.adoptedStyleSheets = [...document.adoptedStyleSheets, s]; }); // CSSOM (ne krši CSP)
     // Scroll kroz stranicu da se učitaju lazy fotografije.
     await page.evaluate(async () => {
       for (let y = 0; y < document.body.scrollHeight; y += 600) {

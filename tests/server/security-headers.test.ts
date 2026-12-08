@@ -68,6 +68,7 @@ describe('javni dio', () => {
     expect(csp, p).toBeTruthy();
     expect(directive(csp, 'script-src')).toBe("script-src 'self' 'unsafe-inline'");
     expect(directive(csp, 'style-src')).toBe("style-src 'self'");
+    expect(directive(csp, 'style-src-attr')).toBe("style-src-attr 'unsafe-inline'");
     for (const d of ["default-src 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'", "connect-src 'self'"]) expect(csp).toContain(d);
     expect(csp).not.toMatch(/unsafe-eval|\*/);
     await res.arrayBuffer();

@@ -9,13 +9,13 @@ const pages = [
   ['detalj-izdavanje', '/nekretnine/demo-jednosoban-stan-izdavanje-preko-morace'], ['sacuvano', '/sacuvano'],
 ];
 const browser = await chromium.launch();
-for (const w of [390, 1440]) {
+for (const w of (process.env.SIZES ?? '390,1440').split(',').map(Number)) {
   const ctx = await browser.newContext({ viewport: { width: w, height: 900 }, reducedMotion: 'reduce' });
   await ctx.addInitScript(() => localStorage.setItem('ac:saved-properties:v1', JSON.stringify(['demo-02', 'demo-11'])));
   const page = await ctx.newPage();
   for (const [name, path] of pages) {
     await page.goto(base + path, { waitUntil: 'networkidle' });
-    await page.addStyleTag({ content: '*{animation:none!important;transition:none!important}' });
+    await page.evaluate(() => { const s = new CSSStyleSheet(); s.replaceSync('*{animation:none!important;transition:none!important}'); document.adoptedStyleSheets = [...document.adoptedStyleSheets, s]; }); // CSSOM (ne krši CSP)
     const rects = await page.evaluate(() =>
       [...document.images].map((i) => { const r = i.getBoundingClientRect(); return [r.left + scrollX, r.top + scrollY, r.width, r.height]; }));
     const [a, b] = await Promise.all([`${beforeDir}/${name}-${w}.png`, `${afterDir}/${name}-${w}.png`].map((f) => sharp(f).ensureAlpha().raw().toBuffer({ resolveWithObject: true })));
