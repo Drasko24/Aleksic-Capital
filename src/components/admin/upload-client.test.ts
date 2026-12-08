@@ -46,8 +46,10 @@ describe('uploadWithRetry', () => {
     const send = vi.fn(async () => {
       throw new Error('network');
     });
+    sleep.mockClear();
     const r = await uploadWithRetry(send, { sleep });
     expect(send).toHaveBeenCalledTimes(MAX_NETWORK_RETRIES + 1);
+    expect(sleep.mock.calls.map((c) => (c as unknown as number[])[0])).toEqual([1000, 2000, 4000, 8000]);
     expect(r).toMatchObject({ ok: false, retryable: true });
   });
   it('4xx se ne ponavlja automatski i nosi poruku servera', async () => {

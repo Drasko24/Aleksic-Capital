@@ -18,12 +18,15 @@ export default defineConfig({
   projects: [
     // Jedna prijava (UI, mobilni viewport) → stanje sesije za admin-flow.spec.ts.
     { name: 'setup', testMatch: /auth\.setup\.ts/, use: { ...devices['Desktop Chrome'] } },
-    { name: 'desktop', testIgnore: [/auth\.setup\.ts/, /admin-flow\.spec\.ts/], use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
-    { name: 'mobile', testIgnore: [/auth\.setup\.ts/, /admin-flow\.spec\.ts/], use: { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 }, hasTouch: true } },
+    { name: 'desktop', testIgnore: [/auth\.setup\.ts/, /admin-flow\.spec\.ts/, /upload-queue\.spec\.ts/], use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
+    { name: 'mobile', testIgnore: [/auth\.setup\.ts/, /admin-flow\.spec\.ts/, /upload-queue\.spec\.ts/], use: { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 }, hasTouch: true } },
     // Admin tok objavljuje i arhivira oglase u zajedničkoj e2e bazi, pa se izvršava TEK kad završe ostali projekti
     // (javni specovi tvrde brojeve objavljenih oglasa). Dva viewporta idu paralelno jer rade na svojim oglasima.
     { name: 'desktop-flow', testMatch: /admin-flow\.spec\.ts/, dependencies: ['setup', 'desktop', 'mobile'], use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
     { name: 'mobile-flow', testMatch: /admin-flow\.spec\.ts/, dependencies: ['setup', 'desktop', 'mobile'], use: { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 }, hasTouch: true } },
+    // Red obrade u browseru (Chromium i WebKit): kao admin-flow, tek poslije javnih specova; serijski da pritisak ne kvari drugi projekat.
+    { name: 'upload-chromium', testMatch: /upload-queue\.spec\.ts/, dependencies: ['setup', 'desktop', 'mobile', 'desktop-flow', 'mobile-flow'], use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
+    { name: 'upload-webkit', testMatch: /upload-queue\.spec\.ts/, dependencies: ['upload-chromium'], use: { ...devices['Desktop Safari'], viewport: { width: 1440, height: 900 } } },
   ],
   // Priprema e2e bazu (guard → migrate → seed), pa gradi i služi iz vlastitog distDir-a (.next-e2e), nikad iz `.next`
   // dev servera; server se uvijek pokreće iznova. DATABASE_URL se postavlja samo za `next start` (e2e baza), dok

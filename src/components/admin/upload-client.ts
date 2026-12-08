@@ -4,7 +4,9 @@ export const MAX_FILE_BYTES = 15 * 1024 * 1024;
 export const MAX_PHOTOS = 40;
 export const ACCEPT = 'image/jpeg,image/png,image/webp';
 export const MAX_BUSY_RETRIES = 4; // 503 (red obrade pun)
-export const MAX_NETWORK_RETRIES = 2; // prekid veze / timeout: isti uploadId, pa server ne pravi duplikat
+export const MAX_NETWORK_RETRIES = 4; // prekid veze / timeout (i 503 koji preglednik vidi kao mrežnu grešku): isti uploadId, pa server ne pravi duplikat
+/** Eksponencijalni backoff za mrežne greške: 1, 2, 4, 8 s. */
+export const networkBackoffMs = (attempt: number): number => Math.min(8000, 1000 * 2 ** (attempt - 1));
 
 const ALLOWED_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 
@@ -83,7 +85,7 @@ export async function uploadWithRetry(
       if (net >= MAX_NETWORK_RETRIES) return { ok: false, message: 'Veza je prekinuta. Provjerite mrežu i pokušajte ponovo.', retryable: true };
       net += 1;
       opts.onRetry?.('network', net);
-      await sleep(1000 * net);
+      await sleep(networkBackoffMs(net));
       continue;
     }
     if (r.status === 200 || r.status === 201) return { ok: true, duplicate: r.body?.duplicate === true, warning: r.body?.warning };
