@@ -1,5 +1,6 @@
 import { toNextJsHandler } from 'better-auth/next-js';
 import { CLIENT_IP_HEADER, getAuth } from '@/lib/server/auth';
+import { isAllowedAuthRoute } from '@/lib/server/auth-allowlist';
 import { boundedRequest } from '@/lib/server/read-body';
 import { clientIpFrom, parseTrustedProxies } from '@/lib/server/client-ip';
 
@@ -16,7 +17,14 @@ function withTrustedIp(req: Request): Request {
   return new Request(req, { headers });
 }
 
+const notFound = () => new Response(JSON.stringify({ message: 'Not found' }), { status: 404, headers: { 'content-type': 'application/json', 'Cache-Control': 'no-store' } });
+
 async function handle(req: Request, method: 'GET' | 'POST'): Promise<Response> {
+  // Deny-by-default: samo spisak iz auth-allowlist.ts; tijelo se ne čita za odbijene rute.
+  if (!isAllowedAuthRoute(method, new URL(req.url).pathname)) {
+    void req.body?.cancel().catch(() => {});
+    return notFound();
+  }
   // Isti omotač kao javni endpointi: tijelo se čita uz limit bajtova i vremena prije nego što ga vidi Better Auth.
   const bounded = await boundedRequest(req);
   if (bounded instanceof Response) return bounded;

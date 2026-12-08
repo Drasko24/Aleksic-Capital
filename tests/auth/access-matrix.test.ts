@@ -194,10 +194,12 @@ describe('ponašanje: self-protected rute', () => {
     expect(res.status).toBeGreaterThanOrEqual(400);
     expect(await env.owner`SELECT 1 FROM "user" WHERE email = ${emailOf('mx-signup')}`).toHaveLength(0);
   });
-  it('Better Auth: get-session bez kolačića ne otkriva ništa; sa kolačićem samo vlastiti nalog', async () => {
-    expect(await (await call('GET', '/api/auth/get-session', 'guest')).json()).toBeNull();
-    const own = (await (await call('GET', '/api/auth/get-session', 'admin')).json()) as { user: { email: string } };
-    expect(own.user.email).toBe(emailOf('mx-admin'));
+  it('Better Auth: get-session, list-sessions i update-user nisu izloženi preko HTTP-a (allowlist, nalazi 6 i 8)', async () => {
+    for (const a of ['guest', 'admin'] as const) {
+      expect((await call('GET', '/api/auth/get-session', a)).status, `get-session ${a}`).toBe(404);
+      expect((await call('GET', '/api/auth/list-sessions', a)).status, `list-sessions ${a}`).toBe(404);
+      expect((await call('POST', '/api/auth/update-user', a)).status, `update-user ${a}`).toBe(404);
+    }
   });
   it('Better Auth: tuđe/administrativne operacije nisu izložene (nema list-users, set-role, ban)', async () => {
     for (const p of ['/api/auth/admin/list-users', '/api/auth/admin/set-role', '/api/auth/admin/ban-user']) {
