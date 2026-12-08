@@ -2,6 +2,7 @@
 export const AUDIT_LABELS: Record<string, string> = {
   'auth.login.succeeded': 'Prijava',
   'auth.login.failed': 'Neuspjela prijava',
+  'auth.login.repeated_failures': 'Ponovljeni neuspjeli pokušaji prijave',
   'auth.logout': 'Odjava',
   'auth.password.changed': 'Promjena lozinke',
   'auth.password.reset_requested': 'Zahtjev za reset lozinke',

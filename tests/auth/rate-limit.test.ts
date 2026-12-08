@@ -1,6 +1,7 @@
 // Faza 4: rate limit u bazi, po putanji (Better Auth customRules, po IP-u) i po emailu (consume).
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { consume, emailKey } from '@/lib/server/rate-limit';
+import { SIGN_IN_LIMITS } from '@/lib/server/auth';
+import { consume, emailIpKey, emailKey, ipKey, tokenIpKey } from '@/lib/server/rate-limit';
 import { cleanTestData, connect, emailOf, freshIp, makeAuth, makeUser, STRONG } from '../helpers/auth-env';
 
 const env = connect();
@@ -56,25 +57,57 @@ describe('po putanji (po IP-u, u bazi)', () => {
   });
 });
 
-describe('po emailu (u bazi), nezavisno od IP-a', () => {
-  it('11. pokušaj za isti email sa različitih adresa: 429, iako nijedna adresa nije prešla limit po putanji', async () => {
+describe('prijava: email+IP, poseban limit po IP-u, bez zaključavanja tuđeg naloga (nalaz 3)', () => {
+  it('napadač sa rotiranim IP-ovima ne zaključava legitimnu prijavu: tačna lozinka sa čistog IP-a prolazi', async () => {
     const email = emailOf('rl');
     const results: number[] = [];
-    for (let i = 0; i < 11; i++) results.push((await wrong(i % 2 ? email.toUpperCase() : email, freshIp())).status);
-    expect(results.slice(0, 10).every((s) => s === 401)).toBe(true);
-    expect(results[10]).toBe(429);
-    // Ni ispravna lozinka ne zaobilazi limit
-    expect((await attempt('sign-in/email', { email, password: STRONG }, freshIp())).status).toBe(429);
+    for (let i = 0; i < 25; i++) results.push((await wrong(i % 2 ? email.toUpperCase() : email, freshIp())).status);
+    expect(results.every((s) => s === 401)).toBe(true);
+    expect((await attempt('sign-in/email', { email, password: STRONG }, freshIp())).status).toBe(200);
   });
 
-  it('ključ je hash: email se ne čuva čitljiv u rate_limit', async () => {
-    const keys = (await env.owner`SELECT key FROM rate_limit WHERE key LIKE 'email:%'`).map((r) => r.key as string);
-    expect(keys.length).toBeGreaterThan(0);
-    for (const k of keys) {
-      expect(k).toMatch(/^email:[a-z-]+:[0-9a-f]{64}$/);
-      expect(k).not.toContain('p4test');
+  it('isti IP: 11. pokušaj za isti email je 429 (email+IP), ali drugi email sa tog IP-a još prolazi do IP limita', async () => {
+    const ip = freshIp();
+    const email = emailOf('rl');
+    await env.owner`DELETE FROM rate_limit WHERE key LIKE ${ip + '|%'}`;
+    const out: number[] = [];
+    for (let i = 0; i < 11; i++) {
+      // Better Auth limit po putanji je 5/min po IP-u; ovdje se izoluje email+IP limit direktno kroz consume ključ.
+      out.push((await consume(env.db, emailIpKey('sign-in', email, ip), SIGN_IN_LIMITS.emailIp)).allowed ? 1 : 0);
+    }
+    expect(out).toEqual([...Array(10).fill(1), 0]);
+    expect((await consume(env.db, emailIpKey('sign-in', email, freshIp()), SIGN_IN_LIMITS.emailIp)).allowed).toBe(true);
+  });
+
+  it('poseban limit po IP-u (password spraying preko mnogih emailova) prije provjere lozinke', async () => {
+    const ip = freshIp();
+    const r: boolean[] = [];
+    for (let i = 0; i < SIGN_IN_LIMITS.ip.max + 1; i++) r.push((await consume(env.db, ipKey('sign-in', ip), SIGN_IN_LIMITS.ip)).allowed);
+    expect(r.slice(0, -1).every(Boolean)).toBe(true);
+    expect(r.at(-1)).toBe(false);
+  });
+
+  it('ključevi su heš: email, IP i token se ne čuvaju čitljivi', () => {
+    for (const k of [emailIpKey('sign-in', 'A@B.com', '10.1.2.3'), tokenIpKey('invite-accept', 'tok', '10.1.2.3'), ipKey('x', '10.1.2.3')]) {
+      expect(k).not.toMatch(/a@b|10\.1\.2\.3|tok$/);
     }
     expect(emailKey('sign-in', 'A@B.com')).toBe(emailKey('sign-in', ' a@b.com '));
+    expect(emailIpKey('s', 'A@B.com', '1.1.1.1')).toBe(emailIpKey('s', ' a@b.com ', '1.1.1.1'));
+    expect(emailIpKey('s', 'a@b.com', '1.1.1.1')).not.toBe(emailIpKey('s', 'a@b.com', '1.1.1.2'));
+  });
+
+  it('20 neuspjeha za jedan nalog (svi IP-ovi) u satu: tačno JEDAN audit događaj; nasumični emailovi ne pišu ništa', async () => {
+    const email = emailOf('rl');
+    await env.owner`DELETE FROM rate_limit WHERE key LIKE 'email:sign-in-fail-hour:%'`;
+    const [u] = await env.owner`SELECT id FROM "user" WHERE email = ${email}`;
+    const countAlerts = async () => Number((await env.owner`SELECT count(*)::int AS n FROM audit_log WHERE action = 'auth.login.repeated_failures' AND entity_id = ${u!.id}`)[0]!.n);
+    const before = await countAlerts();
+    for (let i = 0; i < 30; i++) await wrong(email, freshIp());
+    expect((await countAlerts()) - before).toBe(1);
+    const allBefore = Number((await env.owner`SELECT count(*)::int AS n FROM audit_log WHERE action = 'auth.login.repeated_failures'`)[0]!.n);
+    for (let i = 0; i < 25; i++) await wrong(`ghost-fixed@${'p4test.invalid'}`, freshIp());
+    expect(Number((await env.owner`SELECT count(*)::int AS n FROM audit_log WHERE action = 'auth.login.repeated_failures'`)[0]!.n)).toBe(allBefore);
+    await env.owner`DELETE FROM audit_log WHERE action = 'auth.login.repeated_failures' AND entity_id = ${u!.id}`;
   });
 });
 

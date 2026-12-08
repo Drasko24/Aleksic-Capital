@@ -10,7 +10,7 @@ import type * as schema from '@/db/schema';
 import { audit } from './audit';
 import { getDb } from './db';
 import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH, validatePassword, type PasswordOptions } from './password-policy';
-import { consume, emailKey, type Limit } from './rate-limit';
+import { consume, emailIpKey, emailKey, ipKey, normalizeEmail, type Limit } from './rate-limit';
 
 type Db = PostgresJsDatabase<typeof schema>;
 
@@ -24,8 +24,14 @@ export const PATH_LIMITS = {
   '/sign-in/email': { window: 60, max: 5 },
   '/change-password': { window: 300, max: 5 },
 } as const;
-export const EMAIL_LIMITS: Record<'sign-in', Limit> = {
-  'sign-in': { max: 10, windowSec: 15 * 60 },
+// Prijava (nalaz 3, bez tvrde blokade po samom emailu): ključ email+IP, poseban limit po IP-u (password spraying
+// preko mnogo emailova) i brojač neuspjeha po emailu preko svih IP-ova, koji NE blokira nego samo upozorava (audit).
+// Rezidualni rizik: distribuiran napad sa mnogo IP adresa ne zaključava nalog, ali ni ovaj limit ga ne zaustavlja;
+// brani ga jaka lozinka (politika + HIBP) i alarm u audit-u.
+export const SIGN_IN_LIMITS: Record<'emailIp' | 'ip' | 'failuresPerEmail', Limit> = {
+  emailIp: { max: 10, windowSec: 15 * 60 },
+  ip: { max: 40, windowSec: 15 * 60 },
+  failuresPerEmail: { max: 20, windowSec: 60 * 60 },
 };
 
 export interface AuthOptions {
@@ -38,6 +44,23 @@ export interface AuthOptions {
 
 const tooMany = (retryAfterSec: number) =>
   new APIError('TOO_MANY_REQUESTS', { message: 'Previše pokušaja. Pokušajte ponovo kasnije.' }, { 'Retry-After': String(retryAfterSec) });
+
+/** IP koji je postavio NAŠ handler (client-ip.ts); null = nepoznat (bez TRUSTED_PROXIES). */
+function requestIpOf(ctx: { headers?: Headers; request?: Request }): string | null {
+  return ctx.headers?.get(CLIENT_IP_HEADER) ?? ctx.request?.headers.get(CLIENT_IP_HEADER) ?? null;
+}
+
+/**
+ * Neuspjesi za JEDAN email (svi IP-ovi) iznad praga u satu daju JEDAN audit događaj po satu i nalogu. Brojač je
+ * po emailu (heš), a događaj se piše samo za stvaran nalog, pa napadač nasumičnim emailovima ne može napumpati audit_log.
+ */
+async function alertOnRepeatedFailures(db: Db, email: unknown, status: number) {
+  if (typeof email !== 'string' || status !== 401) return;
+  const r = await consume(db, emailKey('sign-in-fail-hour', email), SIGN_IN_LIMITS.failuresPerEmail);
+  if (r.count !== SIGN_IN_LIMITS.failuresPerEmail.max) return;
+  const [u] = await db.select({ id: authSchema.user.id }).from(authSchema.user).where(eq(authSchema.user.email, normalizeEmail(email))).limit(1);
+  if (u) await audit(db, { action: 'auth.login.repeated_failures', entity: 'user', entityId: u.id, details: { failures: r.count, windowMin: SIGN_IN_LIMITS.failuresPerEmail.windowSec / 60 } });
+}
 
 export function createAuth(opts: AuthOptions) {
   const { db, baseURL } = opts;
@@ -113,7 +136,10 @@ export function createAuth(opts: AuthOptions) {
         switch (ctx.path) {
           case '/sign-in/email': {
             if (typeof body.email === 'string') {
-              const r = await consume(db, emailKey('sign-in', body.email), EMAIL_LIMITS['sign-in']);
+              const ip = requestIpOf(ctx);
+              const byIp = await consume(db, ipKey('sign-in', ip), SIGN_IN_LIMITS.ip);
+              if (!byIp.allowed) throw tooMany(byIp.retryAfterSec);
+              const r = await consume(db, emailIpKey('sign-in', body.email, ip), SIGN_IN_LIMITS.emailIp);
               if (!r.allowed) throw tooMany(r.retryAfterSec);
             }
             return;
@@ -138,6 +164,7 @@ export function createAuth(opts: AuthOptions) {
         const returned = ctx.context.returned;
         if (ctx.path === '/sign-in/email' && returned instanceof APIError) {
           await audit(db, { action: 'auth.login.failed', details: { reason: String(returned.body?.code ?? returned.status) } });
+          await alertOnRepeatedFailures(db, (ctx.body as { email?: unknown } | undefined)?.email, returned.statusCode);
         }
         if (ctx.path === '/change-password' && !(returned instanceof APIError)) {
           const id = ctx.context.session?.user.id ?? ctx.context.newSession?.user.id;

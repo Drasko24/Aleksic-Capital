@@ -25,6 +25,20 @@ export function emailKey(scope: string, email: string): string {
   return `email:${scope}:${createHash('sha256').update(normalizeEmail(email)).digest('hex')}`;
 }
 
+const sha = (value: string) => createHash('sha256').update(value).digest('hex');
+/** Heš IP-a; bez pouzdanog IP-a (nema TRUSTED_PROXIES) svi dijele jedan bucket, pa je to dozvoljeno samo u dev/test konfiguraciji (start-guard). */
+const ipPart = (ip: string | null | undefined) => (ip ? sha(ip) : 'shared');
+
+/** Po IP-u: `ip:<scope>:<sha256(ip)>`. */
+export const ipKey = (scope: string, ip: string | null | undefined) => `ip:${scope}:${ipPart(ip)}`;
+/** Po emailu I IP-u: napadač s drugog IP-a ne troši budžet legitimnog korisnika (nalaz 3). */
+export const emailIpKey = (scope: string, email: string, ip: string | null | undefined) => `email-ip:${scope}:${sha(normalizeEmail(email))}:${ipPart(ip)}`;
+/** Po tokenu I IP-u (pozivnica): token se čuva samo kao heš. */
+export const tokenIpKey = (scope: string, token: string, ip: string | null | undefined) => `token-ip:${scope}:${sha(token)}:${ipPart(ip)}`;
+
+/** Najduži prozor među svim ključevima iznad; redovi stariji od ovoga su beskorisni (cleanup.ts). */
+export const MAX_WINDOW_SEC = 60 * 60;
+
 export async function consume(db: Db, key: string, limit: Limit, nowMs = Date.now()): Promise<Consumed> {
   const windowMs = limit.windowSec * 1000;
   const rows = (await db.execute(sql`

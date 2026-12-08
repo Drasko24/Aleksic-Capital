@@ -99,23 +99,42 @@ describe('reset lozinke kroz HTTP', () => {
     expect(((await again.json()) as { error: string }).error).toBe('invalid_token');
   });
 
-  it('4. zahtjev za isti email u 15 min je 429 sa Retry-After; ne otkriva postojanje', async () => {
+  it('4. zahtjev za isti email sa ISTOG IP-a u 15 min je 429 sa Retry-After; sa tuđeg IP-a nije (nema zaključavanja tuđeg reseta)', async () => {
     const email = emailOf('th-rl');
+    const ip = freshIp();
     const codes: number[] = [];
     let retry: string | null = null;
     for (let i = 0; i < 4; i++) {
-      const r = await post('/api/password/request', { email });
+      const r = await post('/api/password/request', { email }, { ip });
       codes.push(r.status);
       retry = r.headers.get('retry-after');
     }
     expect(codes).toEqual([200, 200, 200, 429]);
     expect(Number(retry)).toBeGreaterThan(0);
+    expect((await post('/api/password/request', { email }, { ip: freshIp() })).status).toBe(200);
+  });
+
+  it('mail bombing: poslije 6 zahtjeva za isti email u satu (različiti IP-ovi) mejl se ne šalje, odgovor ostaje isti generički 200', async () => {
+    const email = emailOf('th-bomb');
+    await makeUser(h.auth, 'th-bomb', 'admin');
+    await env.owner`DELETE FROM rate_limit WHERE key LIKE 'email:reset-request-hour:%'`;
+    await wipe(email);
+    const bodies = new Set<string>();
+    for (let i = 0; i < 9; i++) {
+      const r = await post('/api/password/request', { email });
+      expect(r.status).toBe(200);
+      bodies.add(await r.text());
+    }
+    expect(bodies.size).toBe(1);
+    await new Promise((r) => setTimeout(r, 1500));
+    const mails = (await (await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent('to:' + email)}`)).json()) as { messages?: unknown[] };
+    expect(mails.messages).toHaveLength(6);
   });
 
   it('ista poruka, status, zaglavlja i tijelo za postojeći i nepostojeći nalog; vrijeme odgovora se razlikuje < 50 ms (20 uzoraka po grani, naizmjenično, poređenje medijana)', async () => {
     await makeUser(h.auth, 'th-timing', 'admin');
     const real = emailOf('th-timing');
-    const clearEmailBuckets = () => env.owner`DELETE FROM rate_limit WHERE key LIKE 'email:reset-request:%'`;
+    const clearEmailBuckets = () => env.owner`DELETE FROM rate_limit WHERE key LIKE 'email-ip:reset-request:%' OR key LIKE 'email:reset-request-hour:%'`;
     const sample = async (email: string) => {
       await clearEmailBuckets();
       const t0 = performance.now();
@@ -215,6 +234,19 @@ describe('pozivnica kroz HTTP', () => {
     const reuse = await post('/api/invitations/accept', { token, email, name: 'Primalac', password: STRONG });
     expect(reuse.status).toBe(400);
     expect((await signIn(h, email, STRONG)).res.status).toBe(200);
+  });
+
+  it('nalaz 3: pogrešni pokušaji sa tuđeg IP-a ne zaključavaju legitimno prihvatanje (limit je po tokenu+IP-u, ne po emailu)', async () => {
+    const owner = (await env.owner`SELECT id FROM "user" WHERE email = ${emailOf('th-owner')}`)[0]!.id as string;
+    const email = emailOf('th-inv-lock');
+    const issued = await team.createInvitation(env.db, owner, { email, role: 'admin' });
+    const attackerIp = freshIp();
+    const bad: number[] = [];
+    for (let i = 0; i < 11; i++) bad.push((await post('/api/invitations/accept', { token: issued.token, email: emailOf('th-drugi'), name: 'Napadac', password: STRONG }, { ip: attackerIp })).status);
+    expect(bad.slice(0, 10).every((s) => s === 400)).toBe(true);
+    expect(bad[10]).toBe(429); // napadačev IP+token je ograničen
+    const legit = await post('/api/invitations/accept', { token: issued.token, email, name: 'Legitiman', password: STRONG }, { ip: freshIp() });
+    expect(legit.status).toBe(201);
   });
 
   it('konkurentno prihvatanje preko HTTP-a: tačno jedan 201', async () => {

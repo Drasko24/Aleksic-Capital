@@ -55,5 +55,5 @@ export async function cleanTestData(env: Env) {
   if (ids.length) await env.owner`DELETE FROM audit_log WHERE actor_id IN ${env.owner(ids)}`;
   await env.owner`DELETE FROM audit_log WHERE action LIKE 'auth.%' AND actor_id IS NULL AND at > now() - interval '1 hour'`;
   await env.owner`DELETE FROM "user" WHERE email LIKE ${'%@' + DOMAIN}`;
-  await env.owner`DELETE FROM rate_limit WHERE key LIKE 'email:%' OR key LIKE '%|/%'`;
+  await env.owner`DELETE FROM rate_limit WHERE key LIKE 'email:%' OR key LIKE 'email-ip:%' OR key LIKE 'token-ip:%' OR key LIKE 'ip:%' OR key LIKE '%|/%'`;
 }

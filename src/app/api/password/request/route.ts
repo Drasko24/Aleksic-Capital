@@ -2,8 +2,8 @@ import { after } from 'next/server';
 import { z } from 'zod';
 import { getDb } from '@/lib/server/db';
 import { smtpAvailable } from '@/lib/server/mail';
-import { ipLimitKey, json, limited, publicPost, readJsonBody } from '@/lib/server/public-route';
-import { emailKey } from '@/lib/server/rate-limit';
+import { ipLimitKey, json, limited, publicPost, readJsonBody, requestIp } from '@/lib/server/public-route';
+import { consume, emailIpKey, emailKey } from '@/lib/server/rate-limit';
 import { requestPasswordReset } from '@/lib/server/team';
 
 // Javni endpoint: zahtjev za reset lozinke. Odgovor je ISTI za postojeći i nepostojeći nalog (ne otkriva email); mejl se
@@ -11,6 +11,7 @@ import { requestPasswordReset } from '@/lib/server/team';
 export const dynamic = 'force-dynamic';
 
 const Body = z.object({ email: z.string().trim().max(254).email() });
+const MAIL_BOMB_LIMIT = { max: 6, windowSec: 60 * 60 };
 const GENERIC = 'Ako nalog postoji, poslali smo link za novu lozinku. Link važi 30 minuta.';
 
 export const POST = publicPost(async (req) => {
@@ -19,10 +20,14 @@ export const POST = publicPost(async (req) => {
   const { email } = parsed.data;
   const blocked = await limited([
     [ipLimitKey(req, 'reset-request'), { max: 10, windowSec: 15 * 60 }],
-    [emailKey('reset-request', email), { max: 3, windowSec: 15 * 60 }],
+    [emailIpKey('reset-request', email, requestIp(req)), { max: 3, windowSec: 15 * 60 }],
   ]);
   if (blocked) return blocked;
   if (!(await smtpAvailable())) return json({ error: 'mail_unavailable', message: 'Slanje mejla trenutno nije dostupno. Pokušajte ponovo za nekoliko minuta.' }, 503);
+  // Zaštita od mail bombinga: poslije praga po emailu (svi IP-ovi) u satu mejl se ne šalje, a odgovor ostaje isti
+  // generički (bez 429, pa ni napadač ni oracle ne saznaju ništa, a tuđa prijava/reset se ne zaključava).
+  const perMail = await consume(getDb(), emailKey('reset-request-hour', email), MAIL_BOMB_LIMIT);
+  if (!perMail.allowed) return json({ ok: true, message: GENERIC });
   after(async () => {
     try {
       await requestPasswordReset(getDb(), email);

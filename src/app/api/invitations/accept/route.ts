@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { emailKey } from '@/lib/server/rate-limit';
+import { tokenIpKey } from '@/lib/server/rate-limit';
 import { getDb } from '@/lib/server/db';
-import { ipLimitKey, json, limited, publicPost, readJsonBody } from '@/lib/server/public-route';
+import { ipLimitKey, json, limited, publicPost, readJsonBody, requestIp } from '@/lib/server/public-route';
 import { acceptInvitation } from '@/lib/server/team';
 import { isTokenShape } from '@/lib/server/tokens';
 
@@ -24,7 +24,7 @@ export const POST = publicPost(async (req) => {
   const { token, email, name, password } = parsed.data;
   const blocked = await limited([
     [ipLimitKey(req, 'invite-accept'), { max: 20, windowSec: 15 * 60 }],
-    [emailKey('invite-accept', email), { max: 10, windowSec: 15 * 60 }],
+    [tokenIpKey('invite-accept', token, requestIp(req)), { max: 10, windowSec: 15 * 60 }], // po tokenu+IP, ne po emailu: tuđi pokušaji ne zaključavaju pozivnicu
   ]);
   if (blocked) return blocked;
   const result = await acceptInvitation(getDb(), { token, email, name, password });

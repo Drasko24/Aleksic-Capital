@@ -12,6 +12,7 @@ type Writer = Pick<Db, 'insert'>;
 export type AuditAction =
   | 'auth.login.succeeded'
   | 'auth.login.failed'
+  | 'auth.login.repeated_failures'
   | 'auth.logout'
   | 'auth.password.changed'
   | 'auth.password.reset'

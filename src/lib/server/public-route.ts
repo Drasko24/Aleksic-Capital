@@ -1,8 +1,7 @@
 import 'server-only';
-import { createHash } from 'node:crypto';
 import { originError } from './authz';
 import { clientIpFrom, parseTrustedProxies } from './client-ip';
-import { consume, type Limit } from './rate-limit';
+import { consume, ipKey, type Limit } from './rate-limit';
 import { getDb } from './db';
 import { boundedRequest } from './read-body';
 
@@ -23,10 +22,14 @@ export async function readJsonBody(req: Request): Promise<Record<string, unknown
   }
 }
 
-/** Ključ za limit po IP-u: adresa se hešira; bez pouzdanog IP-a (nema TRUSTED_PROXIES) svi dijele jedan bucket po putanji. */
+/** IP klijenta iz zaglavlja koje postavlja pouzdani proxy (null bez TRUSTED_PROXIES: zajednički bucket). */
+export function requestIp(req: Request): string | null {
+  return clientIpFrom(req.headers.get('x-forwarded-for'), parseTrustedProxies(process.env.TRUSTED_PROXIES));
+}
+
+/** Ključ za limit po IP-u. */
 export function ipLimitKey(req: Request, scope: string): string {
-  const ip = clientIpFrom(req.headers.get('x-forwarded-for'), parseTrustedProxies(process.env.TRUSTED_PROXIES));
-  return `ip:${scope}:${ip ? createHash('sha256').update(ip).digest('hex') : 'shared'}`;
+  return ipKey(scope, requestIp(req));
 }
 
 export const tooManyRequests = (retryAfterSec: number) =>
