@@ -17,6 +17,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               <Link href="/admin" className={styles.navLink}>Oglasi</Link>
               <Link href="/admin/nekretnine/nova" className={styles.navLink}>Novi oglas</Link>
               {staff.role === 'owner' && <Link href="/admin/tim" className={styles.navLink}>Tim</Link>}
+            {staff.role === 'owner' && <Link href="/admin/audit" className={styles.navLink}>Audit</Link>}
+            <Link href="/admin/nalog" className={styles.navLink}>Nalog</Link>
             </nav>
             <div className={styles.who}>
               <span>{staff.name} · {staff.role === 'owner' ? 'vlasnik' : 'administrator'}</span>

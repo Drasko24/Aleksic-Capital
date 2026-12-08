@@ -153,7 +153,11 @@ describe('start-guard (NODE_ENV=production)', () => {
         child.on('exit', (code) => (clearTimeout(t), resolve({ code, out, killed })));
         // uspješan start: server sluša, pa ga gasimo
         const poll = setInterval(async () => {
-          if (await fetch(`http://127.0.0.1:${extra.PORT}/robots.txt`).then((r) => r.ok, () => false)) (clearInterval(poll), (killed = true), child.kill('SIGTERM'));
+          if (await fetch(`http://127.0.0.1:${extra.PORT}/robots.txt`).then((r) => r.ok, () => false)) {
+            clearInterval(poll);
+            killed = true;
+            child.kill('SIGTERM');
+          }
         }, 300);
         child.on('exit', () => clearInterval(poll));
       });

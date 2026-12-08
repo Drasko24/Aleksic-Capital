@@ -91,7 +91,7 @@ test('pun red na serveru: 10 fotografija kroz UI, 503 se ponavlja sa istim uploa
 
 test('503 prije čitanja tijela viđen kao mrežna greška: prvi pokušaj svakog fajla pada, ponavlja se sa istim uploadId', async ({ page, browserName }) => {
   test.setTimeout(240_000);
-  const propertyId = await newDraft(page, `E2E red ${browserName} mreza`);
+  await newDraft(page, `E2E red ${browserName} mreza`);
   const seen = new Map<string, number>();
   await page.route('**/api/admin/photos?*', async (route) => {
     const id = new URL(route.request().url()).searchParams.get('uploadId')!;

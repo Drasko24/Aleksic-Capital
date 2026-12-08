@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { buttonClass } from '@/components/ui/button';
@@ -55,6 +56,7 @@ export function LoginForm({ next }: { next: string }) {
       <button type="submit" className={buttonClass({ block: true })} disabled={pending}>
         {pending ? 'Prijava…' : 'Prijavi se'}
       </button>
+      <Link href="/zaboravljena-lozinka" className={form.hint}>Zaboravili ste lozinku?</Link>
     </form>
   );
 }

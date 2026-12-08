@@ -1,0 +1,197 @@
+// Faza 7 kroz PRAVI `next start`: javni endpointi (Origin, jednak odgovor za nepostojeći nalog, rate limit, SMTP pad),
+// tok pozivnice i reseta preko HTTP-a sa stvarnim mejlom iz Mailpita, stranica audita (bez emailova i tokena).
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { startServer, TEST_SECRET, type TestServer } from '../helpers/next-server';
+import { cleanTestData, connect, DOMAIN, emailOf, freshIp, makeAuth, makeUser, signIn, STRONG } from '../helpers/auth-env';
+import { testUrls } from '../db/guard';
+
+const env = connect();
+const TEST_APP = testUrls().app;
+process.env.DATABASE_URL = TEST_APP;
+process.env.BETTER_AUTH_SECRET = TEST_SECRET;
+const PORT = 3381;
+const BASE = `http://127.0.0.1:${PORT}`;
+process.env.BETTER_AUTH_URL = BASE;
+process.env.HIBP_ENABLED = 'false';
+const team = await import('@/lib/server/team');
+const h = makeAuth(env, {}, BASE);
+const MAILPIT = process.env.MAILPIT_API_URL ?? 'http://127.0.0.1:8026';
+
+let server: TestServer;
+let down: TestServer;
+const post = (path: string, body: unknown, o: { origin?: string | null; base?: string; ip?: string } = {}) =>
+  fetch(`${o.base ?? BASE}${path}`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', ...(o.origin === null ? {} : { origin: o.origin ?? o.base ?? BASE }), 'x-forwarded-for': o.ip ?? freshIp() },
+    body: typeof body === 'string' ? body : JSON.stringify(body),
+  });
+const normalize = (j: unknown) => JSON.stringify(j);
+
+async function mailFor(to: string): Promise<string> {
+  const deadline = Date.now() + 10_000;
+  for (;;) {
+    const list = ((await (await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:${to}`)}`)).json()) as { messages: { ID: string }[] }).messages ?? [];
+    if (list[0]) return ((await (await fetch(`${MAILPIT}/api/v1/message/${list[0].ID}`)).json()) as { Text: string }).Text;
+    if (Date.now() > deadline) throw new Error(`mejl za ${to} nije stigao`);
+    await new Promise((r) => setTimeout(r, 200));
+  }
+}
+const wipe = (to: string) => fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:${to}`)}`, { method: 'DELETE' });
+const tokenIn = (text: string) => /#t=([A-Za-z0-9_-]{43})/.exec(text)![1]!;
+
+beforeAll(async () => {
+  await env.owner`DELETE FROM invitation WHERE email LIKE ${'%@' + DOMAIN}`;
+  await cleanTestData(env);
+  await makeUser(h.auth, 'th-owner', 'owner');
+  server = await startServer(PORT, { TRUSTED_PROXIES: '127.0.0.1' });
+  down = await startServer(PORT + 1, { TRUSTED_PROXIES: '127.0.0.1', SMTP_HOST: '127.0.0.1', SMTP_PORT: '1' });
+}, 240_000);
+afterAll(async () => {
+  await server?.stop();
+  await down?.stop();
+  await env.owner`DELETE FROM invitation WHERE email LIKE ${'%@' + DOMAIN}`;
+  await cleanTestData(env);
+  await env.app.end();
+  await env.owner.end();
+});
+
+describe('javni endpointi: zaštita', () => {
+  it.each(['/api/invitations/accept', '/api/password/request', '/api/password/reset'])('%s: bez Origin-a i sa tuđim Origin-om 403; GET nije dozvoljen', async (path) => {
+    expect((await post(path, {}, { origin: null })).status).toBe(403);
+    expect((await post(path, {}, { origin: 'http://evil.example' })).status).toBe(403);
+    expect((await post(path, {}, { origin: BASE.replace('http:', 'https:') })).status).toBe(403);
+    expect((await fetch(BASE + path)).status).toBe(405);
+  });
+
+  it('neispravno tijelo: 400 (nije JSON, pogrešan oblik tokena, prevelik)', async () => {
+    for (const path of ['/api/invitations/accept', '/api/password/request', '/api/password/reset']) {
+      expect((await post(path, 'nije json')).status, path).toBe(400);
+      expect((await post(path, { token: 'kratak' })).status, path).toBe(400);
+      expect((await post(path, { x: 'a'.repeat(20_000) })).status, path).toBe(400);
+    }
+  });
+});
+
+describe('reset lozinke kroz HTTP', () => {
+  it('isti odgovor za postojeći i nepostojeći nalog; mejl stiže samo za postojeći; link iz BETTER_AUTH_URL; reset radi jednom i gasi sesije', async () => {
+    const u = await makeUser(h.auth, 'th-reset', 'admin');
+    const a = await signIn(h, emailOf('th-reset'), STRONG);
+    await wipe(emailOf('th-reset'));
+    const yes = await post('/api/password/request', { email: emailOf('th-reset') });
+    const no = await post('/api/password/request', { email: emailOf('th-nema') });
+    expect(yes.status).toBe(200);
+    expect(no.status).toBe(200);
+    expect(normalize(await yes.json())).toBe(normalize(await no.json()));
+    const text = await mailFor(emailOf('th-reset'));
+    const link = /(https?:\/\/\S+)/.exec(text)![1]!;
+    expect(new URL(link).origin).toBe(BASE);
+    const token = tokenIn(text);
+    expect((await env.owner`SELECT 1 FROM password_reset WHERE user_id = ${u.id}`).length).toBe(1);
+    expect((await env.owner`SELECT 1 FROM password_reset pr JOIN "user" x ON x.id = pr.user_id WHERE x.email = ${emailOf('th-nema')}`).length).toBe(0);
+
+    const NEW = 'Nova-Obala-5528-planina';
+    const ok = await post('/api/password/reset', { token, newPassword: NEW });
+    expect(ok.status).toBe(200);
+    expect(await h.auth.api.getSession({ headers: a.headers })).toBeNull();
+    expect((await signIn(h, emailOf('th-reset'), NEW)).res.status).toBe(200);
+    const again = await post('/api/password/reset', { token, newPassword: 'Druga-Obala-9921-luka' });
+    expect(again.status).toBe(400);
+    expect(((await again.json()) as { error: string }).error).toBe('invalid_token');
+  });
+
+  it('4. zahtjev za isti email u 15 min je 429 sa Retry-After; ne otkriva postojanje', async () => {
+    const email = emailOf('th-rl');
+    const codes: number[] = [];
+    let retry: string | null = null;
+    for (let i = 0; i < 4; i++) {
+      const r = await post('/api/password/request', { email });
+      codes.push(r.status);
+      retry = r.headers.get('retry-after');
+    }
+    expect(codes).toEqual([200, 200, 200, 429]);
+    expect(Number(retry)).toBeGreaterThan(0);
+  });
+
+  it('SMTP nedostupan: jasna poruka (503), aplikacija radi dalje, bez reda u bazi', async () => {
+    const dBase = `http://127.0.0.1:${PORT + 1}`;
+    await makeUser(h.auth, 'th-smtp', 'admin');
+    const r = await post('/api/password/request', { email: emailOf('th-smtp') }, { base: dBase });
+    expect(r.status).toBe(503);
+    expect(((await r.json()) as { message: string }).message).toMatch(/mejla trenutno nije dostupno/);
+    expect((await fetch(`${dBase}/robots.txt`)).status).toBe(200);
+    expect(down.log()).not.toContain(emailOf('th-smtp'));
+  });
+});
+
+describe('pozivnica kroz HTTP', () => {
+  it('mejl iz Mailpita → prihvatanje preko API-ja: uloga iz pozivnice, pogrešan email odbijen, ponovna upotreba odbijena', async () => {
+    const owner = (await env.owner`SELECT id FROM "user" WHERE email = ${emailOf('th-owner')}`)[0]!.id as string;
+    const email = emailOf('th-inv');
+    await wipe(email);
+    const issued = await team.createInvitation(env.db, owner, { email, role: 'admin' });
+    // Slanje kroz proces servera nije dio ovog testa (to radi Action); isporuku radi stvarni SMTP iz testnog procesa.
+    expect(await team.deliverInvitation(env.db, issued, 'Vlasnik', owner, { origin: BASE })).toBe(true);
+    const token = tokenIn(await mailFor(email));
+    expect(token).toBe(issued.token);
+
+    const wrongMail = await post('/api/invitations/accept', { token, email: emailOf('th-drugi'), name: 'Neko', password: STRONG });
+    expect(wrongMail.status).toBe(400);
+    expect(((await wrongMail.json()) as { error: string }).error).toBe('invalid_invitation');
+    const sneaky = await post('/api/invitations/accept', { token, email, name: 'Primalac', password: STRONG, role: 'owner' });
+    expect(sneaky.status).toBe(201);
+    expect((await env.owner`SELECT role FROM "user" WHERE email = ${email}`)[0]!.role).toBe('admin');
+    const reuse = await post('/api/invitations/accept', { token, email, name: 'Primalac', password: STRONG });
+    expect(reuse.status).toBe(400);
+    expect((await signIn(h, email, STRONG)).res.status).toBe(200);
+  });
+
+  it('konkurentno prihvatanje preko HTTP-a: tačno jedan 201', async () => {
+    const owner = (await env.owner`SELECT id FROM "user" WHERE email = ${emailOf('th-owner')}`)[0]!.id as string;
+    const email = emailOf('th-race');
+    const issued = await team.createInvitation(env.db, owner, { email, role: 'admin' });
+    const rs = await Promise.all(Array.from({ length: 6 }, () => post('/api/invitations/accept', { token: issued.token, email, name: 'Trka', password: STRONG })));
+    expect(rs.map((r) => r.status).filter((s) => s === 201)).toHaveLength(1);
+    expect(rs.map((r) => r.status).filter((s) => s === 400)).toHaveLength(5);
+    expect(await env.owner`SELECT 1 FROM "user" WHERE email = ${email}`).toHaveLength(1);
+  });
+
+  it('istekla pozivnica: 400 istim odgovorom', async () => {
+    const owner = (await env.owner`SELECT id FROM "user" WHERE email = ${emailOf('th-owner')}`)[0]!.id as string;
+    const email = emailOf('th-exp');
+    const issued = await team.createInvitation(env.db, owner, { email, role: 'admin' });
+    await env.owner`UPDATE invitation SET expires_at = now() - interval '1 minute' WHERE id = ${issued.id}`;
+    const r = await post('/api/invitations/accept', { token: issued.token, email, name: 'Kasno', password: STRONG });
+    expect(r.status).toBe(400);
+    expect(((await r.json()) as { error: string }).error).toBe('invalid_invitation');
+  });
+});
+
+describe('stranice', () => {
+  it('javne stranice su dostupne gostu, noindex; audit i tim su samo za owner-a; audit ne sadrži emailove ni tokene', async () => {
+    for (const p of ['/pozivnica', '/zaboravljena-lozinka', '/reset-lozinke']) {
+      const res = await fetch(BASE + p);
+      expect(res.status, p).toBe(200);
+      expect(await res.text(), p).toMatch(/noindex/);
+    }
+    await makeUser(h.auth, 'th-admin', 'admin');
+    const owner = await signIn(h, emailOf('th-owner'), STRONG);
+    const admin = await signIn(h, emailOf('th-admin'), STRONG);
+    const get = (p: string, cookie?: string) => fetch(BASE + p, { redirect: 'manual', headers: cookie ? { cookie } : {} });
+    expect((await get('/admin/audit')).status).toBe(307);
+    expect((await get('/admin/audit', admin.cookie)).status).toBe(404);
+    expect((await get('/admin/tim', admin.cookie)).status).toBe(404);
+    expect((await get('/admin/nalog')).status).toBe(307);
+    expect((await get('/admin/nalog', admin.cookie)).status).toBe(200);
+    const page = await get('/admin/audit?n=200', owner.cookie);
+    expect(page.status).toBe(200);
+    const html = await page.text();
+    expect(html).toContain('Prijava');
+    expect(html).not.toContain(DOMAIN);
+    const table = /<table[\s\S]*<\/table>/.exec(html)![0];
+    expect(table.length).toBeGreaterThan(500);
+    expect(table).not.toMatch(/[A-Za-z0-9_-]{32,}/); // nijedan token niti hash u tabeli
+    expect(table).not.toContain('@');
+    const tim = await (await get('/admin/tim', owner.cookie)).text();
+    expect(tim).toContain('Pozovi člana');
+  });
+});

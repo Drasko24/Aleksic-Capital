@@ -17,7 +17,6 @@ const h = makeAuth(env);
 const ORIGIN = 'http://localhost:3999';
 const NEW = 'Nova-Obala-5528-planina';
 const PW = { hibpEnabled: false } as const;
-const deps = { password: PW, origin: ORIGIN };
 
 beforeAll(() => cleanTestData(env));
 afterAll(async () => {
@@ -157,10 +156,9 @@ describe('izvršenje reseta', () => {
       password: PW,
       contextFor: async (tx: unknown) => {
         const ctx = await (await import('@/lib/server/auth')).createAuthForDb(tx as never).$context;
-        const real = ctx.internalAdapter.updatePassword;
         ctx.internalAdapter.updatePassword = (async () => {
           throw new Error('prekid');
-        }) as typeof real;
+        }) as typeof ctx.internalAdapter.updatePassword;
         return ctx;
       },
     };

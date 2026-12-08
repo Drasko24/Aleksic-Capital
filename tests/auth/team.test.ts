@@ -3,7 +3,7 @@
 import { createHash } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { TEST_SECRET } from '../helpers/next-server';
-import { cleanTestData, connect, emailOf, freshIp, makeAuth, makeUser, signIn, STRONG, DOMAIN } from '../helpers/auth-env';
+import { cleanTestData, connect, emailOf, makeAuth, makeUser, signIn, STRONG, DOMAIN } from '../helpers/auth-env';
 import { testUrls } from '../db/guard';
 
 const env = connect();
@@ -159,10 +159,9 @@ describe('pozivnica: prihvatanje', () => {
       password: PW,
       contextFor: async (tx: unknown) => {
         const ctx = await (await import('@/lib/server/auth')).createAuthForDb(tx as never).$context;
-        const real = ctx.internalAdapter.linkAccount;
         ctx.internalAdapter.linkAccount = (async () => {
           throw new Error('prekid drugog koraka');
-        }) as typeof real;
+        }) as typeof ctx.internalAdapter.linkAccount;
         return ctx;
       },
     };
@@ -311,4 +310,3 @@ describe('nalozi: deaktivacija, uloge, zadnji owner', () => {
   });
 });
 
-void freshIp;
