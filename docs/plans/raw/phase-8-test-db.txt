@@ -1,0 +1,117 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.db.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /Users/petar/Desktop/WEBDEV/Claude Websites/AleksicCapital
+
+·····················································································stdout | tests/auth/team-http.test.ts > reset lozinke kroz HTTP > ista poruka, status, zaglavlja i tijelo za postojeći i nepostojeći nalog; vrijeme odgovora se razlikuje < 50 ms (20 uzoraka po grani, naizmjenično, poređenje medijana)
+TIMING reset/request (20+20 uzoraka): postojeći: medijan 10.1 ms, prosjek 10.7; nepostojeći: medijan 10.6 ms, prosjek 10.9
+
+··stderr | tests/auth/team-http.test.ts > reset lozinke kroz HTTP > originalni Better Auth reset endpointi su neupotrebljivi: nema mejla, nema reda u verification, lažiran verification red ne mijenja lozinku
+[2m2026-12-08T13:18:01.777Z[0m [33mWARN[0m [1m[Better Auth]:[0m Invalid password
+
+···································································NOTICE:  database "aleksic_capital_chain_test" does not exist, skipping
+NOTICE:  database "aleksic_capital_upg_test" does not exist, skipping
+········stderr | tests/auth/team-reset.test.ts > izvršenje reseta > postavlja novu lozinku, odjavljuje SVE sesije, token je jednokratan, audit bez tajni
+[2m2026-12-08T13:18:11.823Z[0m [33mWARN[0m [1m[Better Auth]:[0m Invalid password
+
+·stderr | tests/auth/team-reset.test.ts > izvršenje reseta > konkurentno: 8 paralelnih zahtjeva sa istim tokenom, tačno jedan uspijeva i konačna lozinka je jedna od poslatih
+[2m2026-12-08T13:18:12.240Z[0m [33mWARN[0m [1m[Better Auth]:[0m Invalid password
+
+stderr | tests/auth/team-reset.test.ts > izvršenje reseta > konkurentno: 8 paralelnih zahtjeva sa istim tokenom, tačno jedan uspijeva i konačna lozinka je jedna od poslatih
+[2m2026-12-08T13:18:12.306Z[0m [33mWARN[0m [1m[Better Auth]:[0m Invalid password
+
+stderr | tests/auth/team-reset.test.ts > izvršenje reseta > konkurentno: 8 paralelnih zahtjeva sa istim tokenom, tačno jedan uspijeva i konačna lozinka je jedna od poslatih
+[2m2026-12-08T13:18:12.368Z[0m [33mWARN[0m [1m[Better Auth]:[0m Invalid password
+
+stderr | tests/auth/team-reset.test.ts > izvršenje reseta > konkurentno: 8 paralelnih zahtjeva sa istim tokenom, tačno jedan uspijeva i konačna lozinka je jedna od poslatih
+[2m2026-12-08T13:18:12.429Z[0m [33mWARN[0m [1m[Better Auth]:[0m Invalid password
+
+stderr | tests/auth/team-reset.test.ts > izvršenje reseta > konkurentno: 8 paralelnih zahtjeva sa istim tokenom, tačno jedan uspijeva i konačna lozinka je jedna od poslatih
+[2m2026-12-08T13:18:12.492Z[0m [33mWARN[0m [1m[Better Auth]:[0m Invalid password
+
+stderr | tests/auth/team-reset.test.ts > izvršenje reseta > konkurentno: 8 paralelnih zahtjeva sa istim tokenom, tačno jedan uspijeva i konačna lozinka je jedna od poslatih
+[2m2026-12-08T13:18:12.555Z[0m [33mWARN[0m [1m[Better Auth]:[0m Invalid password
+
+stderr | tests/auth/team-reset.test.ts > izvršenje reseta > konkurentno: 8 paralelnih zahtjeva sa istim tokenom, tačno jedan uspijeva i konačna lozinka je jedna od poslatih
+[2m2026-12-08T13:18:12.617Z[0m [33mWARN[0m [1m[Better Auth]:[0m Invalid password
+
+···················································stderr | tests/auth/sessions.test.ts > opoziv postojećih sesija > promjena lozinke odjavljuje sve ostale sesije; trenutna ostaje valjana
+[2m2026-12-08T13:18:25.870Z[0m [33mWARN[0m [1m[Better Auth]:[0m Invalid password
+
+··························stdout | tests/server/memory.test.ts > memorija obrade > 12 MP
+MEM 12MP: file 0 MB, 4000x3000, RSS before 189 MB, peak 261 MB (+72), 477 ms
+
+·stdout | tests/server/memory.test.ts > memorija obrade > ~48 MP
+MEM 48MP: file 1 MB, 8000x6000, RSS before 604 MB, peak 753 MB (+149), 765 ms
+
+·stderr | tests/auth/rate-limit.test.ts > po putanji (po IP-u, u bazi) > 6. prijava sa iste adrese u minuti: 429 + Retry-After; druga adresa nije pogođena
+[2m2026-12-08T13:18:32.219Z[0m [33mWARN[0m [1m[Better Auth]:[0m User not found
+
+stderr | tests/auth/rate-limit.test.ts > po putanji (po IP-u, u bazi) > 6. prijava sa iste adrese u minuti: 429 + Retry-After; druga adresa nije pogođena
+[2m2026-12-08T13:18:32.283Z[0m [33mWARN[0m [1m[Better Auth]:[0m User not found
+
+stderr | tests/auth/rate-limit.test.ts > po putanji (po IP-u, u bazi) > 6. prijava sa iste adrese u minuti: 429 + Retry-After; druga adresa nije pogođena
+[2m2026-12-08T13:18:32.345Z[0m [33mWARN[0m [1m[Better Auth]:[0m User not found
+
+stderr | tests/auth/rate-limit.test.ts > po putanji (po IP-u, u bazi) > 6. prijava sa iste adrese u minuti: 429 + Retry-After; druga adresa nije pogođena
+[2m2026-12-08T13:18:32.405Z[0m [33mWARN[0m [1m[Better Auth]:[0m User not found
+
+stderr | tests/auth/rate-limit.test.ts > po putanji (po IP-u, u bazi) > 6. prijava sa iste adrese u minuti: 429 + Retry-After; druga adresa nije pogođena
+[2m2026-12-08T13:18:32.470Z[0m [33mWARN[0m [1m[Better Auth]:[0m User not found
+
+stderr | tests/auth/rate-limit.test.ts > po putanji (po IP-u, u bazi) > 6. prijava sa iste adrese u minuti: 429 + Retry-After; druga adresa nije pogođena
+[2m2026-12-08T13:18:32.543Z[0m [33mWARN[0m [1m[Better Auth]:[0m User not found
+
+·stderr | tests/auth/rate-limit.test.ts > po putanji (po IP-u, u bazi) > brojač je u bazi (rate_limit), ne u memoriji procesa
+[2m2026-12-08T13:18:32.604Z[0m [33mWARN[0m [1m[Better Auth]:[0m User not found
+
+stderr | tests/auth/rate-limit.test.ts > po putanji (po IP-u, u bazi) > putanje imaju odvojene bucket-e (promjena lozinke ne troši sign-in limit)
+[2m2026-12-08T13:18:32.694Z[0m [33mWARN[0m [1m[Better Auth]:[0m User not found
+
+··stderr | tests/auth/rate-limit.test.ts > po emailu (u bazi), nezavisno od IP-a > 11. pokušaj za isti email sa različitih adresa: 429, iako nijedna adresa nije prešla limit po putanji
+[2m2026-12-08T13:18:32.760Z[0m [33mWARN[0m [1m[Better Auth]:[0m Invalid password
+
+stderr | tests/auth/rate-limit.test.ts > po emailu (u bazi), nezavisno od IP-a > 11. pokušaj za isti email sa različitih adresa: 429, iako nijedna adresa nije prešla limit po putanji
+[2m2026-12-08T13:18:32.821Z[0m [33mWARN[0m [1m[Better Auth]:[0m Invalid password
+
+stderr | tests/auth/rate-limit.test.ts > po emailu (u bazi), nezavisno od IP-a > 11. pokušaj za isti email sa različitih adresa: 429, iako nijedna adresa nije prešla limit po putanji
+[2m2026-12-08T13:18:32.884Z[0m [33mWARN[0m [1m[Better Auth]:[0m Invalid password
+
+stderr | tests/auth/rate-limit.test.ts > po emailu (u bazi), nezavisno od IP-a > 11. pokušaj za isti email sa različitih adresa: 429, iako nijedna adresa nije prešla limit po putanji
+[2m2026-12-08T13:18:32.949Z[0m [33mWARN[0m [1m[Better Auth]:[0m Invalid password
+
+stderr | tests/auth/rate-limit.test.ts > po emailu (u bazi), nezavisno od IP-a > 11. pokušaj za isti email sa različitih adresa: 429, iako nijedna adresa nije prešla limit po putanji
+[2m2026-12-08T13:18:33.013Z[0m [33mWARN[0m [1m[Better Auth]:[0m Invalid password
+
+stderr | tests/auth/rate-limit.test.ts > po emailu (u bazi), nezavisno od IP-a > 11. pokušaj za isti email sa različitih adresa: 429, iako nijedna adresa nije prešla limit po putanji
+[2m2026-12-08T13:18:33.080Z[0m [33mWARN[0m [1m[Better Auth]:[0m Invalid password
+
+stderr | tests/auth/rate-limit.test.ts > po emailu (u bazi), nezavisno od IP-a > 11. pokušaj za isti email sa različitih adresa: 429, iako nijedna adresa nije prešla limit po putanji
+[2m2026-12-08T13:18:33.143Z[0m [33mWARN[0m [1m[Better Auth]:[0m Invalid password
+
+stderr | tests/auth/rate-limit.test.ts > po emailu (u bazi), nezavisno od IP-a > 11. pokušaj za isti email sa različitih adresa: 429, iako nijedna adresa nije prešla limit po putanji
+[2m2026-12-08T13:18:33.203Z[0m [33mWARN[0m [1m[Better Auth]:[0m Invalid password
+
+stderr | tests/auth/rate-limit.test.ts > po emailu (u bazi), nezavisno od IP-a > 11. pokušaj za isti email sa različitih adresa: 429, iako nijedna adresa nije prešla limit po putanji
+[2m2026-12-08T13:18:33.261Z[0m [33mWARN[0m [1m[Better Auth]:[0m Invalid password
+
+stderr | tests/auth/rate-limit.test.ts > po emailu (u bazi), nezavisno od IP-a > 11. pokušaj za isti email sa različitih adresa: 429, iako nijedna adresa nije prešla limit po putanji
+[2m2026-12-08T13:18:33.326Z[0m [33mWARN[0m [1m[Better Auth]:[0m Invalid password
+
+·················stderr | tests/auth/policy-and-audit.test.ts > audit log > bilježi prijavu, neuspjelu prijavu, odjavu, promjenu i reset lozinke i deaktivaciju, bez povjerljivih podataka
+[2m2026-12-08T13:18:35.826Z[0m [33mWARN[0m [1m[Better Auth]:[0m Invalid password
+
+··············································stderr | tests/admin/photos-service.test.ts > rollback > djelimično generisane varijante: pad drugog fajla briše prvi, baza ostaje prazna
+Čišćenje varijanti poslije neuspjelog upisa nije uspjelo: Path is a directory: rm returned EISDIR (is a directory) /var/folders/y_/ljs9rmwx4_s09cf16kjjrj0r0000gn/T/ac-p6-UQKlEk/properties/1c632b76-97f6-4adc-8681-4f89984c5b2b/552e396a-609d-4b31-8328-1eefdd9fb932-960.webp
+
+······stderr | tests/admin/photos-service.test.ts > brisanje > neuspjelo brisanje fajlova poslije commita: baza ostaje obrisana, ishod false, audit zapis, fajlovi su orphan
+Brisanje fajlova fotografije nije uspjelo (ostaju kao orphan): EACCES
+
+·······················································
+
+ Test Files  32 passed (32)
+      Tests  369 passed (369)
+   Start at  14:15:57
+   Duration  164.04s (tests 95%, import 5%)
+
