@@ -2,19 +2,22 @@ import { adminRoute } from '@/lib/server/authz';
 import { addPhoto, precheckUpload } from '@/lib/server/admin-photos';
 import { getDb } from '@/lib/server/db';
 import { invalidateProperties } from '@/lib/server/cache-tags';
+import { uploadGate } from '@/lib/server/upload-gate';
 import { readLimitedBody } from '@/lib/server/read-body';
 import { ImageError, imageLimiter, MAX_FILE_BYTES, processImage, QueueFullError } from '@/lib/server/images';
 
 // POST /api/admin/photos?propertyId=<id>&uploadId=<uuid>, tijelo = sirovi bajtovi JEDNE fotografije (plan §7, §15.B).
 // Ne smije biti u matcheru proxy.ts (proxy bi buffer-ovao tijelo). Redoslijed provjera (sve PRIJE čitanja tijela):
 //   Origin + sesija (adminRoute) → parametri → Content-Length → postoji li oglas / ima li mjesta / je li uploadId već obrađen
-//   → slot u redu obrade (jedna istovremena obrada, pun red = 503 + Retry-After) → TEK ONDA se čita tijelo (sa tvrdim limitom).
+//   → ulaz (upload-gate: po korisniku 2, globalno 6, 64 MB) → čitanje cijelog tijela (tvrdi limit, idle 15 s, ukupno 90 s)
+//   → TEK ONDA slot u redu obrade (jedna istovremena obrada, pun red = 503 + Retry-After). Zaglavljena konekcija ne blokira obradu.
 // `uploadId` (UUID koji generiše klijent) je ključ idempotentnosti: ponovljen zahtjev poslije izgubljenog odgovora ne pravi duplikat.
 export const dynamic = 'force-dynamic';
 
 const PROPERTY_ID = /^[A-Za-z0-9_-]{1,64}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-const BODY_TIMEOUT_MS = 120_000;
+// Idle 15 s (bez novih bajtova), ukupno 90 s za do 15 MB; zaglavljena konekcija ne drži slot za obradu.
+const BODY_TIMING = { idleMs: 15_000, totalMs: 90_000 };
 const RETRY_AFTER_SEC = 3;
 
 const err = (status: number, error: string, message: string, headers?: Record<string, string>) => Response.json({ error, message }, { status, headers });
@@ -39,20 +42,24 @@ export const POST = adminRoute(async (req, staff) => {
     return Response.json({ id: existing?.id, position: existing?.position, duplicate: true }, { status: 200 });
   }
 
-  let release: () => void;
-  try {
-    release = await imageLimiter.acquire();
-  } catch (e) {
-    if (e instanceof QueueFullError) {
-      void req.body?.cancel().catch(() => {});
-      return err(503, 'busy', e.message, { 'Retry-After': String(RETRY_AFTER_SEC) });
-    }
-    throw e;
+  // 1) Ulaz (po korisniku, globalno, budžet bajtova), 2) čitanje cijelog tijela sa idle + ukupnim timeoutom,
+  // 3) TEK onda slot za Sharp. Sve se oslobađa u `finally` (timeout, prekid veze, greška, uspjeh).
+  const gate = uploadGate.enter(staff.id, Number(length));
+  if ('refused' in gate) {
+    void req.body?.cancel().catch(() => {});
+    return err(503, 'busy', 'Server trenutno prima previše fotografija. Pokušajte ponovo za nekoliko trenutaka.', { 'Retry-After': String(RETRY_AFTER_SEC) });
   }
+  let release: (() => void) | undefined;
   try {
-    const body = await readLimitedBody(req, MAX_FILE_BYTES, BODY_TIMEOUT_MS);
+    const body = await readLimitedBody(req, MAX_FILE_BYTES, BODY_TIMING);
     if (body === 'too_large') return err(413, 'too_large', 'Fotografija je veća od 15 MB.');
     if (body === 'timeout') return err(408, 'timeout', 'Slanje fotografije je trajalo predugo.');
+    try {
+      release = await imageLimiter.acquire();
+    } catch (e) {
+      if (e instanceof QueueFullError) return err(503, 'busy', e.message, { 'Retry-After': String(RETRY_AFTER_SEC) });
+      throw e;
+    }
     let processed;
     try {
       processed = await processImage(body);
@@ -74,6 +81,7 @@ export const POST = adminRoute(async (req, staff) => {
     }
     return Response.json({ id: result.id, position: result.position, duplicate: result.duplicate, warning }, { status: result.duplicate ? 200 : 201 });
   } finally {
-    release();
+    release?.();
+    gate.release();
   }
 });

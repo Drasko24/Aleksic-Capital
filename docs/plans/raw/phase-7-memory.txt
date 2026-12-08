@@ -10,3 +10,6 @@ RSS servera (proces + djeca): bazna linija 333 MB, vrh 433 MB, priraštaj 100 MB
 Svjež next start (port 3362); zagrijavanje: 5 javnih stranica + 1 upload 12 MP.
 5 paralelnih uploada, pravi JPEG 12 MP (4000×3000), MB: 2.7, 2.8, 4.1, 1.9, 4.3; statusi: 201, 201, 201, 201, 201; trajanje 3642 ms
 RSS servera (proces + djeca): bazna linija 333 MB, vrh 433 MB, priraštaj 100 MB, 1.5 s poslije 433 MB
+Svjež next start (port 3362); zagrijavanje: 5 javnih stranica + 1 upload 12 MP.
+5 paralelnih uploada, pravi JPEG 12 MP (4000×3000), MB: 2.7, 2.8, 4.1, 1.9, 4.3; statusi: 201, 201, 503, 503, 503; trajanje 1344 ms
+RSS servera (proces + djeca): bazna linija 328 MB, vrh 403 MB, priraštaj 75 MB, 1.5 s poslije 403 MB
