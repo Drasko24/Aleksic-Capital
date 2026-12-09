@@ -8,7 +8,9 @@ const nextConfig: NextConfig = {
   // Testovi grade i služe iz svog direktorija (NEXT_DIST_DIR), da nikad ne dijele keš s dev serverom.
   distDir: process.env.NEXT_DIST_DIR || '.next',
   // Samo dev: `npm run dev:lan` (telefon u lokalnoj mreži) dozvoljava dev resurse sa LAN adrese. U produkciji se ne koristi.
-  ...(!isProd && process.env.LAN_IP && { allowedDevOrigins: [process.env.LAN_IP] }),
+  // Bez ovoga Next 16 blokira /_next/hmr i klijentske dev resurse za origin koji nije `localhost` (npr. 127.0.0.1), pa se
+  // stranica ne hidrira i header ostaje statičan.
+  ...(!isProd && { allowedDevOrigins: ['127.0.0.1', '192.168.100.7', ...(process.env.LAN_IP ? [process.env.LAN_IP] : [])] }),
   images: {
     // /media/<ključ>?mw=<w> → postojeća WebP varijanta; ostalo kroz Next optimizer (src/lib/media.ts).
     loader: 'custom',
@@ -41,8 +43,6 @@ const nextConfig: NextConfig = {
     ];
   },
   poweredByHeader: false,
-  // Dev only: lets another device on the LAN load the dev server's JavaScript.
-  allowedDevOrigins: ['192.168.100.7'],
 };
 
 export default nextConfig;

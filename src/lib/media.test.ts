@@ -62,10 +62,8 @@ describe('loader za /media', () => {
 });
 
 describe('loader za statičke fotografije', () => {
-  it('ostaje na Next optimizeru (putanja sa ?v= se kodira)', () => {
-    expect(imageLoader({ src: '/images/a.webp?v=3', width: 640, quality: 80 })).toBe(
-      '/_next/image?url=%2Fimages%2Fa.webp%3Fv%3D3&w=640&q=80',
-    );
-    expect(imageLoader({ src: '/images/a.webp?v=3', width: 640 })).toContain('&q=75');
+  it('vraća statičku putanju direktno (custom loader isključuje /_next/image, što je davalo 404)', () => {
+    expect(imageLoader({ src: '/images/a.webp?v=3', width: 640, quality: 80 })).toBe('/images/a.webp?v=3&w=640');
+    expect(imageLoader({ src: '/images/hero/horizontal3-2560.webp?v=2', width: 640 })).not.toContain('/_next/image');
   });
 });

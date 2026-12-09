@@ -31,7 +31,7 @@ export function pickVariantWidth(requested: number, maxWidth: number): number {
 
 const MEDIA_PREFIX = '/media/';
 
-/** next/image loader (images.loaderFile). `/media/<key>?mw=<w>` → `/media/<key>-<w'>.webp`; ostalo ide kroz Next optimizer. */
+/** next/image loader (images.loaderFile). `/media/<key>?mw=<w>` → `/media/<key>-<w'>.webp`; ostalo (statične fotografije iz /public) se vraća direktno. */
 export default function imageLoader({ src, width, quality }: { src: string; width: number; quality?: number }): string {
   if (src.startsWith(MEDIA_PREFIX)) {
     const [key = '', query = ''] = src.split('?');
@@ -40,5 +40,9 @@ export default function imageLoader({ src, width, quality }: { src: string; widt
     const w = Number.isInteger(mw) && mw > 0 ? pickVariantWidth(width, mw) : IMAGE_WIDTHS[0];
     return `${key}-${w}.webp`;
   }
-  return `/_next/image?url=${encodeURIComponent(src)}&w=${width}&q=${quality ?? 75}`;
+  // Sa prilagođenim loaderom Next ne servira /_next/image (404), pa se statični fajlovi iz /public (već optimizovani,
+  // `?v=` verzija) vraćaju direktno.
+  // `w` ne mijenja odgovor; samo je potreban jer Next u dev-u upozorava na loader koji ne koristi širinu.
+  void quality;
+  return `${src}${src.includes('?') ? '&' : '?'}w=${width}`;
 }
