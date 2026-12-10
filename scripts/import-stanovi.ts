@@ -54,8 +54,9 @@ async function main() {
   try {
     const report = await importStanovi(getDb(), buildItems(), { apply });
     print(report);
-    mkdirSync('test-results/stanovi', { recursive: true });
-    writeFileSync(`test-results/stanovi/import-${apply ? 'apply' : 'dry-run'}.json`, JSON.stringify(report, null, 1));
+    console.log('Lokalno: npm run cache:clear + restart. Produkcija: restart app kontejnera.');
+    mkdirSync('.artifacts/stanovi', { recursive: true });
+    writeFileSync(`.artifacts/stanovi/import-${apply ? 'apply' : 'dry-run'}.json`, JSON.stringify(report, null, 1));
   } catch (e) {
     console.error('Uvoz nije uspio:', e instanceof Error ? e.message : String(e));
     process.exitCode = 1;

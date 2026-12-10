@@ -17,8 +17,9 @@ async function main() {
     for (const s of report.skipped) console.log(`preskočeno: ${s.slug}: ${s.reason}`);
     console.log(`\nDemo oglasa ${apply ? 'arhivirano' : 'za arhiviranje'}: ${report.archived.length}, preskočeno: ${report.skipped.length}.`);
     if (apply && report.archived.length) console.log(report.cacheInvalidated ? 'Keš istaknut.' : `Keš NIJE istaknut: ${report.cacheWarning ?? 'nije pokušano'}`);
-    mkdirSync('test-results/stanovi', { recursive: true });
-    writeFileSync(`test-results/stanovi/archive-${apply ? 'apply' : 'dry-run'}.json`, JSON.stringify(report, null, 1));
+    console.log('Lokalno: npm run cache:clear + restart. Produkcija: restart app kontejnera.');
+    mkdirSync('.artifacts/stanovi', { recursive: true });
+    writeFileSync(`.artifacts/stanovi/archive-${apply ? 'apply' : 'dry-run'}.json`, JSON.stringify(report, null, 1));
   } catch (e) {
     console.error('Arhiviranje nije uspjelo:', e instanceof Error ? e.message : String(e));
     process.exitCode = 1;

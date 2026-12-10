@@ -102,7 +102,7 @@ Grijanje: samo STAN15 (multisplit). Orijentacija: STAN13 jugoistok, STAN16 istok
 Ulice, brojevi, imena zgrada/investitora, orijentiri po imenu (npr. prodavnice), imena vlasnika. Kvart (npr. Pobrežje, Blok 9, City kvart, Central Point) ostaje kao `district`.
 
 ## Naslovne fotografije i redoslijed (korak 2)
-Redoslijed je u `scripts/data/stanovi-photos.ts` (indeksi po imenu fajla). Pravilo: naslovna je svijetla fotografija dnevnog boravka u horizontalnom ili najreprezentativnijem kadru; zatim kuhinja, spavaće sobe, terasa/pogled, hodnik, kupatila. Kontakt listovi za pregled: `test-results/stanovi/STANn.jpg` (ignorisano).
+Redoslijed je u `scripts/data/stanovi-photos.ts` (indeksi po imenu fajla). Pravilo: naslovna je svijetla fotografija dnevnog boravka u horizontalnom ili najreprezentativnijem kadru; zatim kuhinja, spavaće sobe, terasa/pogled, hodnik, kupatila. Kontakt listovi za pregled: `.artifacts/stanovi/STANn.jpg` (ignorisano).
 
 | Folder | Naslovna (indeks) | Obrazloženje |
 |---|---|---|

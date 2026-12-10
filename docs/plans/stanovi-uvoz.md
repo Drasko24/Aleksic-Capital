@@ -79,6 +79,27 @@ U javna polja oglasa nisu upisani: tačna adresa (ulica, kućni broj), ime zgrad
 | STAN24 | Nema ulice ni broja; „Blok 9“ ostaje kao kvart. |
 | STAN25 | Ulica Miljana Vukova, kućni broj 23. |
 
+## Stanovi kojima je grad pretpostavljen iz kvarta (16)
+Opis ovih stanova ne navodi grad. Upisan je `podgorica` jer su kvartovi (Zabjelo, Gintaš, New City, Tološi, Stari Aerodrom, City Kej, Krivi most, Pobrežje, Blok 9, City kvart, iza Delte) u Podgorici. Treba potvrditi sa agencijom; ispravka je izmjena polja "Grad" u adminu.
+- `jednosoban-stan-sa-terasom-zabjelo-stan4` (STAN4)
+- `dvosoban-stan-gintas-stan7` (STAN7)
+- `jednosoban-stan-sa-garaznim-mjestom-new-city-stan9` (STAN9)
+- `lux-jednosoban-stan-tolosi-stan11` (STAN11)
+- `jednosoban-stan-sa-terasom-stari-aerodrom-stan13` (STAN13)
+- `lux-jednosoban-stan-sa-garazom-city-kej-stan14` (STAN14)
+- `dvosoban-stan-sa-dva-kupatila-kod-krivog-mosta-stan15` (STAN15)
+- `jednosoban-stan-sa-terasom-pobrezje-stan16` (STAN16)
+- `jednosoban-stan-sa-terasom-kod-krivog-mosta-stan17` (STAN17)
+- `jednosoban-stan-pobrezje-stan18` (STAN18)
+- `jednosoban-stan-pobrezje-stan19` (STAN19)
+- `dvosoban-stan-blok-9-stan20` (STAN20)
+- `jednosoban-stan-sa-terasom-city-kvart-stan21` (STAN21)
+- `dvosoban-stan-iza-delte-stan22` (STAN22)
+- `luksuzan-dvosoban-stan-sa-garaznim-mjestom-city-kvart-stan23` (STAN23)
+- `dvosoban-dupleks-stan-blok-9-stan24` (STAN24)
+
+Ostalih 8 stanova (STAN1, 2, 3, 5, 6, 8, 12, 25) navode Podgoricu u opisu; STAN10 nije uvezen.
+
 ## Upozorenja o fotografijama
 - HEIC: **0**. Preko 50 MP: **0**. Ispod 480 px: **0**. Odbijene pri uvozu: **0**.
 - Sve su JPEG snimci iz WhatsApp-a, širine 720 do 1600 px (nijedna ne dostiže 1920 px): na velikim ekranima hero/galerija će biti mekša; za bolji izgled trebaju originalne fotografije.
@@ -86,7 +107,7 @@ U javna polja oglasa nisu upisani: tačna adresa (ulica, kućni broj), ime zgrad
 - Pojedine fotografije prikazuju lične predmete (magneti na frižideru, odjeća); nije mijenjano, ali vrijedi pregledati galeriju prije javne objave.
 
 ## Napomene
-- **Banner „demonstracijski primjeri“** (`agency.demoMode = true` u `src/config/agency.ts`) i dalje se prikazuje na katalogu, a sajt je `noindex`. To je konfiguracija, ne podatak, pa nije mijenjana; sa stvarnim oglasima treba je odlučiti.
+- **Baner „demonstracijski primjeri“** se više ne prikazuje kad nema objavljenih demo oglasa (dopuna poslije uvoza). Indeksiranje je odvojeno: sajt je `noindex` dok `SITE_INDEXABLE` nije `true`.
 - Cijene su mjesečne (sve je izdavanje). Gdje opis ne kaže period (npr. STAN2, STAN25), podrazumijeva se mjesečno kao kod ostalih.
 - Grad je `podgorica` za sve; za stanove čiji opis ne navodi grad izveden je iz kvarta (Zabjelo, Blok 9, Tološi...). Pogledati inventar.
 - U dev bazi postoji i vaš nacrt `hshshshs` (nije iz uvoza, nije dirano).
