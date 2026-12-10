@@ -6,5 +6,5 @@
 
 https://localhost:8443 {
 	tls internal
-	reverse_proxy host.docker.internal:{$UPSTREAM_PORT}
+	reverse_proxy {$UPSTREAM_HOST:host.docker.internal}:{$UPSTREAM_PORT}
 }

@@ -52,13 +52,30 @@ describe('iza Caddy-ja (tls internal)', () => {
     const h = makeAuth(env);
     await makeUser(h.auth, 'caddy', 'admin');
     spawnSync('docker', ['rm', '-f', NAME], { stdio: 'ignore' });
-    execFileSync('docker', ['run', '-d', '--name', NAME, '-p', `127.0.0.1:${HTTPS}:${HTTPS}`, '-e', `UPSTREAM_PORT=${APP_PORT}`,
-      '-v', `${path.resolve('tests/caddy/Caddyfile')}:/etc/caddy/Caddyfile:ro`, '--add-host', 'host.docker.internal:host-gateway', 'caddy:2-alpine'], { stdio: 'ignore' });
+    // Mac (Docker Desktop): kontejner dolazi do hosta preko host.docker.internal. Linux (CI): host-gateway je bridge IP, a Next sluša
+  // samo na 127.0.0.1, pa Caddy dijeli mrežu hosta (isti 127.0.0.1) i ne treba mu port mapiranje.
+  const linux = process.platform === 'linux';
+  execFileSync(
+    'docker',
+    [
+      'run', '-d', '--name', NAME,
+      ...(linux ? ['--network', 'host'] : ['-p', `127.0.0.1:${HTTPS}:${HTTPS}`]),
+      '-e', `UPSTREAM_PORT=${APP_PORT}`,
+      '-e', `UPSTREAM_HOST=${linux ? '127.0.0.1' : 'host.docker.internal'}`,
+      '-v', `${path.resolve('tests/caddy/Caddyfile')}:/etc/caddy/Caddyfile:ro`,
+      '--add-host', 'host.docker.internal:host-gateway',
+      'caddy:2-alpine',
+    ],
+    { stdio: 'ignore' },
+  );
     for (let i = 0; i < 60; i++) {
       try { if ((await https('GET', '/robots.txt')).status === 200) return; } catch {}
       await new Promise((r) => setTimeout(r, 500));
     }
-    throw new Error('Caddy nije podignut: ' + spawnSync('docker', ['logs', NAME]).stdout?.toString().slice(-800));
+    // Caddy piše na stderr, pa se uzimaju oba toka; uz njih i stanje kontejnera (exit code).
+    const logs = spawnSync('docker', ['logs', '--tail', '80', NAME], { encoding: 'utf8' });
+    const state = spawnSync('docker', ['inspect', '-f', 'status={{.State.Status}} exit={{.State.ExitCode}} oom={{.State.OOMKilled}} error={{.State.Error}}', NAME], { encoding: 'utf8' });
+    throw new Error(`Caddy nije podignut. ${state.stdout.trim()}\n--- docker logs ---\n${(logs.stdout ?? '') + (logs.stderr ?? '')}`.slice(-2000));
   }, 180_000);
   afterAll(async () => {
     spawnSync('docker', ['rm', '-f', NAME], { stdio: 'ignore' });
