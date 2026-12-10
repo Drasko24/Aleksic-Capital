@@ -1,11 +1,11 @@
 import 'server-only';
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { eq } from 'drizzle-orm';
 import * as schema from '@/db/schema';
 import { MAX_FEATURED, parsePropertyInput, publicationBlockers, slugify } from '@/lib/admin/property-input';
-import { addPhoto, MAX_PHOTOS, precheckUpload } from '@/lib/server/admin-photos';
+import { addPhoto, deletePhoto, listPhotos, MAX_PHOTOS, precheckUpload, removeFiles, type PhotoFile } from '@/lib/server/admin-photos';
 import { createProperty, setFeatured, setPublication, type Db } from '@/lib/server/admin-properties';
 import { audit } from '@/lib/server/audit';
 import { invalidateProperties } from '@/lib/server/cache-tags';
@@ -263,4 +263,84 @@ async function importOne(db: Db, item: ImportItem, apply: boolean): Promise<{ re
     }
   }
   return { report, touched };
+}
+
+// ---- Zamjena fotografija jednog stana ---------------------------------------------------------------------------
+export interface ReplaceReport {
+  apply: boolean;
+  folder: string;
+  slug: string;
+  ok: boolean;
+  reasons: string[];
+  removed: number;
+  added: number;
+  photoIssues: PhotoIssue[];
+  cacheInvalidated: boolean | null;
+  cacheWarning?: string;
+}
+
+/**
+ * Zamjenjuje SVE fotografije postojećeg oglasa novim iz foldera. Redoslijed koraka čuva oglas ispravnim u svakom trenutku:
+ * 1) sve nove se obrade PRIJE ikakve izmjene (ako nijedna ne prođe, ništa se ne dira); 2) nove se dodaju (slučajan uploadId,
+ * jer deterministički ključ bi se poklopio sa starima); 3) stare se brišu iz baze (objavljen oglas nikad ne ostaje bez fotografije);
+ * 4) fajlovi starih se brišu TEK poslije commita (`removeFiles`); 5) invalidacija keša.
+ */
+export async function replacePhotos(db: Db, item: ImportItem, options: ImportOptions): Promise<ReplaceReport> {
+  const slug = slugFor(item.spec);
+  const report: ReplaceReport = { apply: options.apply, folder: item.spec.folder, slug, ok: false, reasons: [...(item.preReasons ?? [])], removed: 0, added: 0, photoIssues: [], cacheInvalidated: null };
+  const [prop] = await db.select({ id: schema.property.id }).from(schema.property).where(eq(schema.property.slug, slug)).limit(1);
+  if (!prop) report.reasons.push('Oglas ne postoji; najprije pokrenite uvoz.');
+  if (item.photoFiles.length === 0) report.reasons.push('Nema fotografija za zamjenu.');
+  if (!prop || item.photoFiles.length === 0) return report;
+
+  const ready: { name: string; processed: Awaited<ReturnType<typeof processImage>> }[] = [];
+  for (const file of item.photoFiles.slice(0, MAX_PHOTOS)) {
+    const name = path.basename(file);
+    try {
+      ready.push({ name, processed: await processImage(await readFile(file)) });
+    } catch (e) {
+      report.photoIssues.push({ file: name, code: e instanceof ImageError ? e.code : 'error', message: e instanceof Error ? e.message : String(e) });
+    }
+  }
+  if (ready.length === 0) {
+    report.reasons.push('Nijedna nova fotografija nije prošla obradu; postojeće su ostale.');
+    return report;
+  }
+  const old = await listPhotos(db, prop.id);
+  if (!options.apply) {
+    report.ok = true;
+    report.added = ready.length;
+    report.removed = old.length;
+    return report;
+  }
+
+  for (const r of ready) {
+    const added = await addPhoto(db, null, prop.id, randomUUID(), r.processed);
+    if (added.ok) report.added++;
+    else report.photoIssues.push({ file: r.name, code: added.code, message: added.message });
+  }
+  if (report.added === 0) {
+    report.reasons.push('Nova fotografija nije upisana; postojeće su ostale.');
+    return report;
+  }
+  const files: PhotoFile[] = [];
+  for (const o of old) {
+    const del = await deletePhoto(db, null, prop.id, o.id);
+    if (del.ok) {
+      report.removed++;
+      files.push(...del.files);
+    } else report.reasons.push(`Stara fotografija nije obrisana: ${del.message}`);
+  }
+  await removeFiles(db, null, prop.id, files); // tek poslije commita brisanja iz baze
+  report.ok = true;
+  try {
+    (options.invalidate ?? invalidateProperties)([slug]);
+    report.cacheInvalidated = true;
+  } catch (e) {
+    report.cacheInvalidated = false;
+    report.cacheWarning = e instanceof Error ? e.message : String(e);
+    console.error('Invalidacija keša nije uspjela:', report.cacheWarning);
+    await audit(db, { action: 'property.cache_invalidation_failed', actorId: null, entity: 'property', entityId: prop.id }).catch(() => {});
+  }
+  return report;
 }

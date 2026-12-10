@@ -19,10 +19,20 @@ export function resolveTarget(): Target {
   return { host: u.hostname, port: u.port || '5432', database };
 }
 
-export function parseMode(argv: string[]): { apply: boolean } {
-  const apply = argv.includes('--apply');
-  if (apply && argv.includes('--dry-run')) throw new Error('--apply i --dry-run se isključuju.');
-  const unknown = argv.filter((a) => a !== '--apply' && a !== '--dry-run');
-  if (unknown.length) throw new Error(`Nepoznat argument: ${unknown.join(' ')}`);
-  return { apply };
+export function parseMode(argv: string[]): { apply: boolean; replacePhotos?: string } {
+  let apply = false;
+  let dry = false;
+  let replacePhotos: string | undefined;
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i]!;
+    if (a === '--apply') apply = true;
+    else if (a === '--dry-run') dry = true;
+    else if (a === '--replace-photos') {
+      const v = argv[++i];
+      if (!v || v.startsWith('--')) throw new Error('--replace-photos traži <slug|folder>.');
+      replacePhotos = v;
+    } else throw new Error(`Nepoznat argument: ${a}`);
+  }
+  if (apply && dry) throw new Error('--apply i --dry-run se isključuju.');
+  return replacePhotos === undefined ? { apply } : { apply, replacePhotos };
 }

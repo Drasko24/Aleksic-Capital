@@ -4,7 +4,7 @@
 // Idempotentno (ključ = naziv foldera). Detalji: src/data/import-stanovi.ts, docs/plans/stanovi-inventar.md.
 import { mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { importStanovi, type ImportItem, type ImportReport } from '../src/data/import-stanovi';
+import { importStanovi, replacePhotos, slugFor, type ImportItem, type ImportReport } from '../src/data/import-stanovi';
 import { closeDb, getDb } from '../src/lib/server/db';
 import { FEATURED, PHOTO_ORDER } from './data/stanovi-photos';
 import { STAN_CITY, STANOVI } from './data/stanovi';
@@ -48,10 +48,22 @@ function print(report: ImportReport) {
 }
 
 async function main() {
-  const { apply } = parseMode(process.argv.slice(2));
+  const { apply, replacePhotos: target } = parseMode(process.argv.slice(2));
   const t = resolveTarget();
   console.log(`${apply ? 'APPLY' : 'DRY-RUN'} na bazi ${t.database} (${t.host}:${t.port})`);
   try {
+    if (target !== undefined) {
+      const item = buildItems().find((i) => i.spec.folder === target || slugFor(i.spec) === target);
+      if (!item) throw new Error(`Nepoznat stan: ${target} (očekuje se naziv foldera ili slug).`);
+      const r = await replacePhotos(getDb(), item, { apply });
+      console.log(`${r.folder} ${r.slug}: ${r.ok ? (apply ? 'zamijenjeno' : 'bilo bi zamijenjeno') : 'NIJE zamijenjeno'}; staro ${r.removed}, novo ${r.added}`);
+      for (const x of r.reasons) console.log(`  razlog: ${x}`);
+      for (const p of r.photoIssues) console.log(`  foto ${p.file}: ${p.code}: ${p.message}`);
+      if (apply && r.cacheInvalidated === false) console.log(`Keš NIJE istaknut: ${r.cacheWarning ?? ''}`);
+      console.log('Lokalno: npm run cache:clear + restart. Produkcija: restart app kontejnera.');
+      if (!r.ok) process.exitCode = 1;
+      return;
+    }
     const report = await importStanovi(getDb(), buildItems(), { apply });
     print(report);
     console.log('Lokalno: npm run cache:clear + restart. Produkcija: restart app kontejnera.');

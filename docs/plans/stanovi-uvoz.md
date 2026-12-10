@@ -112,3 +112,4 @@ Ostalih 8 stanova (STAN1, 2, 3, 5, 6, 8, 12, 25) navode Podgoricu u opisu; STAN1
 - Grad je `podgorica` za sve; za stanove čiji opis ne navodi grad izveden je iz kvarta (Zabjelo, Blok 9, Tološi...). Pogledati inventar.
 - U dev bazi postoji i vaš nacrt `hshshshs` (nije iz uvoza, nije dirano).
 - Ponovno pokretanje `npm run import:stanovi -- --apply` je bezbjedno: postojeći oglasi i fotografije se ne dupliraju i ne prepisuju.
+- Zamjena fotografija jednog stana: `npm run import:stanovi -- --replace-photos <slug|folder> [--apply]` (dry-run je podrazumijevan). Nove se obrade i dodaju prije brisanja starih; stari fajlovi se brišu tek poslije commita. Poslije: `npm run cache:clear` + restart (lokalno), restart app kontejnera (produkcija).

@@ -10,7 +10,7 @@ import sharp from 'sharp';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as schema from '@/db/schema';
 import { archiveDemo } from '@/data/archive-demo';
-import { importStanovi, slugFor, uploadIdFor, type ImportItem, type ImportSpec } from '@/data/import-stanovi';
+import { importStanovi, replacePhotos, slugFor, uploadIdFor, type ImportItem, type ImportSpec } from '@/data/import-stanovi';
 import { getPublishedPropertyBySlug, listPublishedIndex } from '@/data/public-queries';
 import { seedDemo } from '@/data/seed-demo';
 import { parseMode, resolveTarget } from '../../scripts/lib/target-db';
@@ -200,6 +200,51 @@ describe('importStanovi', () => {
   });
 });
 
+describe('replacePhotos (--replace-photos)', () => {
+  const keyFiles = (keys: string[]) => keys.flatMap((k) => readdirSync(path.join(uploads, path.dirname(k))).filter((f) => f.startsWith(path.basename(k))));
+
+  it('zamjenjuje sve fotografije: nove prve u zadatom redoslijedu, stari fajlovi obrisani tek poslije, oglas ostaje objavljen, keš istaknut', async () => {
+    const s = spec(30);
+    const first = item(s, [await jpeg('r1.jpg', 10), await jpeg('r2.jpg', 50)]);
+    await importStanovi(db, [first], { apply: true, invalidate: noop });
+    const slug = slugFor(s);
+    const oldKeys = (await owner`SELECT i.storage_key AS k FROM property_image i JOIN property p ON p.id = i.property_id WHERE p.slug = ${slug}`).map((r) => r.k as string);
+    expect(oldKeys).toHaveLength(2);
+    expect(keyFiles(oldKeys).length).toBeGreaterThan(0);
+
+    const next = item(s, [await jpeg('r3.jpg', 150), await jpeg('r4.jpg', 200), await jpeg('r5.jpg', 250)]);
+    let invalidated: string[] = [];
+    const dry = await replacePhotos(db, next, { apply: false });
+    expect(dry).toMatchObject({ ok: true, added: 3, removed: 2 });
+    expect((await owner`SELECT count(*)::int AS n FROM property_image i JOIN property p ON p.id = i.property_id WHERE p.slug = ${slug}`)[0]!.n).toBe(2); // dry-run ne dira
+
+    const r = await replacePhotos(db, next, { apply: true, invalidate: (x) => (invalidated = x) });
+    expect(r).toMatchObject({ ok: true, added: 3, removed: 2, cacheInvalidated: true });
+    expect(invalidated).toEqual([slug]);
+    const now = await owner`SELECT i.storage_key AS k, i.position FROM property_image i JOIN property p ON p.id = i.property_id WHERE p.slug = ${slug} ORDER BY i.position`;
+    expect(now.map((x) => x.position)).toEqual([0, 1, 2]);
+    expect(now.some((x) => oldKeys.includes(x.k as string))).toBe(false);
+    expect(keyFiles(oldKeys)).toHaveLength(0); // stari fajlovi obrisani
+    expect(keyFiles(now.map((x) => x.k as string)).length).toBeGreaterThan(0);
+    expect((await owner`SELECT publication FROM property WHERE slug = ${slug}`)[0]!.publication).toBe('published');
+  });
+
+  it('ako nijedna nova fotografija ne prođe obradu, stare ostaju; nepostojeći oglas se odbija', async () => {
+    const s = spec(30);
+    const slug = slugFor(s);
+    const before = await owner`SELECT storage_key FROM property_image i JOIN property p ON p.id = i.property_id WHERE p.slug = ${slug} ORDER BY i.position`;
+    const bad = path.join(photos, 'bad2.jpg');
+    writeFileSync(bad, Buffer.from('nije fotografija'));
+    const r = await replacePhotos(db, item(s, [bad]), { apply: true, invalidate: noop });
+    expect(r.ok).toBe(false);
+    expect(r.photoIssues[0]!.code).toBe('corrupt');
+    expect(await owner`SELECT storage_key FROM property_image i JOIN property p ON p.id = i.property_id WHERE p.slug = ${slug} ORDER BY i.position`).toEqual(before);
+    const none = await replacePhotos(db, item(spec(31), [await jpeg('z1.jpg', 5)]), { apply: true, invalidate: noop });
+    expect(none.ok).toBe(false);
+    expect(none.reasons.join(' ')).toMatch(/ne postoji/);
+  });
+});
+
 describe('archiveDemo', () => {
   it('dry-run ne mijenja ništa; apply arhivira samo demo, skida istaknuto, invalidira keš', async () => {
     await seedDemo(db, { ids: ['demo-01', 'demo-02'] });
@@ -260,5 +305,8 @@ describe('guard ciljne baze', () => {
     expect(parseMode(['--apply'])).toEqual({ apply: true });
     expect(() => parseMode(['--apply', '--dry-run'])).toThrow();
     expect(() => parseMode(['--force'])).toThrow(/Nepoznat/);
+    expect(parseMode(['--apply', '--replace-photos', 'STAN5'])).toEqual({ apply: true, replacePhotos: 'STAN5' });
+    expect(parseMode(['--replace-photos', 'x'])).toEqual({ apply: false, replacePhotos: 'x' });
+    expect(() => parseMode(['--replace-photos'])).toThrow(/slug\|folder/);
   });
 });
