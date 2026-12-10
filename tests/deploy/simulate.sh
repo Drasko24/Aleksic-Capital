@@ -70,11 +70,18 @@ wait_health() { # <broj pokušaja>
 }
 
 cleanup() {
+  local rc=$? # izlaz skripte određuju provjere, nikad čišćenje (na Linuxu fajlovi kontejnera mogu biti tuđi, pa rm pada)
+  set +e
   compose --profile migrate --profile import down -v --remove-orphans >/dev/null 2>&1 || true
   docker rm -f ac-sim-edge >/dev/null 2>&1 || true
   ((CREATED_EDGE)) && docker network rm edge >/dev/null 2>&1 || true
   [[ -n $OLD_IMAGE ]] && docker rmi -f "$OLD_IMAGE" >/dev/null 2>&1 || true
-  rm -rf "$SITE" 2>/dev/null || { chmod -R u+rwX "$SITE" 2>/dev/null; rm -rf "$SITE"; }
+  rm -rf "$SITE" 2>/dev/null || { chmod -R u+rwX "$SITE" 2>/dev/null; rm -rf "$SITE" 2>/dev/null; }
+  if [[ -e $SITE ]]; then # fajlovi drugog uid-a: briše kontejner
+    docker run --rm -v "$SITE:/s" --entrypoint sh "$IMAGE" -c 'rm -rf /s/* /s/.[!.]* 2>/dev/null' >/dev/null 2>&1
+    rm -rf "$SITE" 2>/dev/null
+  fi
+  exit "$rc"
 }
 trap cleanup EXIT
 
