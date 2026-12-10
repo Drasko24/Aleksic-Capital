@@ -6,8 +6,12 @@
 #   $P exec -T db sh -s < /srv/sites/aleksic-capital/bundle/db-roles.sh
 # Lozinke dolaze iz okruženja kontejnera (.env); psql ih ubacuje kao literale (:'var'), ne kroz shell.
 set -eu
-psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
-  -v owner_pw="$AC_OWNER_PASSWORD" -v app_pw="$AC_APP_PASSWORD" -v db="$POSTGRES_DB" <<'SQL'
+# Prazna lozinka ne smije tiho postati `PASSWORD ''`.
+: "${AC_OWNER_PASSWORD:?AC_OWNER_PASSWORD nije postavljen}" "${AC_APP_PASSWORD:?AC_APP_PASSWORD nije postavljen}"
+# Lozinke se čitaju unutar psql-a (\getenv), ne kroz argumente: ne vide se u `ps` ni /proc/<pid>/cmdline.
+psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v db="$POSTGRES_DB" <<'SQL'
+\getenv owner_pw AC_OWNER_PASSWORD
+\getenv app_pw AC_APP_PASSWORD
 SELECT 'CREATE ROLE ac_owner' WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'ac_owner') \gexec
 SELECT 'CREATE ROLE ac_app' WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'ac_app') \gexec
 ALTER ROLE ac_owner WITH LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION PASSWORD :'owner_pw';

@@ -22,7 +22,10 @@ describe('smtpTransportOptions', () => {
   });
   it('dev (Mailpit, bez TLS-a) i izričiti lokalni test ne traže TLS', () => {
     expect(smtpTransportOptions({ SMTP_HOST: 'localhost', SMTP_PORT: '1026' })).not.toHaveProperty('requireTLS');
-    expect(smtpTransportOptions({ ...prod, SMTP_HOST: 'localhost', AC_ALLOW_LOCAL_SMTP: '1' })).not.toHaveProperty('requireTLS');
+    expect(smtpTransportOptions({ ...prod, SMTP_HOST: 'localhost', BETTER_AUTH_URL: 'http://localhost:3000', AC_ALLOW_LOCAL_SMTP: '1' })).not.toHaveProperty('requireTLS');
+  });
+  it('AC_ALLOW_LOCAL_SMTP uz javnu domenu NE gasi requireTLS', () => {
+    expect(smtpTransportOptions({ ...prod, BETTER_AUTH_URL: 'https://aleksiccapital.me', AC_ALLOW_LOCAL_SMTP: '1' })).toMatchObject({ requireTLS: true });
   });
 });
 

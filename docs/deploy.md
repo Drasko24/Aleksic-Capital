@@ -17,7 +17,7 @@ Environment **`production`** (Settings → Environments):
 | secret | `DEPLOY_KNOWN_HOSTS` | isti red(ovi) kao u SE repou (host ključ servera je isti za sve sajtove) |
 | variable | `DEPLOY_HOST` | isto kao u SE repou |
 
-Napomena: workflow `deploy.yml` koristi `environment: production`. Ako plan privatnog repoa ne podržava environments, secrets i variable idu na nivo repoa, a zaštita ostaje u uslovima `if` (samo `main`).
+Ograniči environment `production` na granu `main` (Deployment branches) i zaštiti `main`. Napomena: workflow `deploy.yml` koristi `environment: production`. Ako plan privatnog repoa ne podržava environments, secrets i variable idu na nivo repoa, a zaštita ostaje u uslovima `if` (samo `main`).
 
 ## 2. Server (jednokratno, prije prvog deploy-a)
 Prema infra `docs/new-site.md` (koraci 4–9, 13) i `RUNBOOK.md` korak 2:

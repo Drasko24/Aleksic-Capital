@@ -55,7 +55,7 @@ export function assertMailConfig(env: Record<string, string | undefined> = proce
 export function smtpTransportOptions(env: Record<string, string | undefined> = process.env) {
   const host = env.SMTP_HOST || 'localhost';
   const implicitTls = env.SMTP_SECURE === 'true';
-  const requireTls = env.NODE_ENV === 'production' && !implicitTls && env.AC_ALLOW_LOCAL_SMTP !== '1';
+  const requireTls = env.NODE_ENV === 'production' && !implicitTls && !(env.AC_ALLOW_LOCAL_SMTP === '1' && isLocalOrLanOrigin(env.BETTER_AUTH_URL));
   return {
     host,
     port: Number(env.SMTP_PORT ?? 1025),
