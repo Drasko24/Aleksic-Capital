@@ -1,0 +1,20 @@
+# Lažne test vrijednosti (lozinke i tajne za lokalne/e2e testove, docs/security/poc); nijedna nije stvarna tajna.
+# Pregledano 2026-12-10: sve su konstante u test fajlovima. Format: commit:fajl:pravilo:linija.
+1207fb05b59be671c211d0892eb20a3f7543ef65:scripts/e2e-prepare.ts:generic-api-key:52
+1207fb05b59be671c211d0892eb20a3f7543ef65:tests/auth/policy-and-audit.test.ts:generic-api-key:108
+247fdf500ade6509aff9ce0e94674d02c2084974:scripts/phase8-admin-screens.mjs:generic-api-key:10
+2e4aa19d2288c9d2515abd83fda47c0a819705c6:tests/auth/mail.test.ts:generic-api-key:78
+30b7de96d841f18b96b5fe08892a11b3fb5a6200:tests/auth/client-ip-http.test.ts:generic-api-key:29
+518487f7dea390a963eb0bb4a32f2b8359f6e20a:e2e/admin.spec.ts:generic-api-key:6
+956b166e4b3eb541c769565a37e0b2da18ea00dd:tests/auth/policy-and-audit.test.ts:generic-api-key:117
+956b166e4b3eb541c769565a37e0b2da18ea00dd:tests/auth/rate-limit.test.ts:generic-api-key:27
+956b166e4b3eb541c769565a37e0b2da18ea00dd:tests/helpers/next-server.ts:generic-api-key:6
+9b55c6750b2ac04c241b4a06fc499cc1f7040ae8:docs/security/poc/01-auth-surface.poc.ts:generic-api-key:122
+9b55c6750b2ac04c241b4a06fc499cc1f7040ae8:docs/security/poc/01-auth-surface.poc.ts:generic-api-key:73
+9b55c6750b2ac04c241b4a06fc499cc1f7040ae8:docs/security/poc/02-reset-invite.poc.ts:generic-api-key:166
+a15ac7e74344542299a5131012178368738095b6:tests/auth/team-http.test.ts:generic-api-key:176
+aea8cdaaf88a84b202f05eee6e181b479e771807:tests/auth/create-owner-cli.test.ts:generic-api-key:12
+bb9131b2a5808ff5a96065ed884ad9e246efdfd7:tests/security/auth-allowlist.test.ts:generic-api-key:78
+c2f2df26db9d6ffd5ea0b82e3ad1b19c06a8881c:scripts/e2e-prepare.ts:generic-api-key:17
+c2f2df26db9d6ffd5ea0b82e3ad1b19c06a8881c:scripts/e2e-prepare.ts:generic-api-key:52
+ed75ce3556677559768c36fe303e92a9cdc93717:e2e/auth.setup.ts:generic-api-key:8

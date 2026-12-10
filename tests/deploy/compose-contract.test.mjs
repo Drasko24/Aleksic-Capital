@@ -43,6 +43,11 @@ test('restart unless-stopped, hardening, logovi', () => {
   }
 });
 
+test('tmpfs: svaki unos je apsolutna putanja (zarez u flow-listi razdvaja opcije)', () => {
+  for (const n of names) for (const t of svc[n].tmpfs ?? []) assert.match(String(t), /^\//, `${n}: ${t}`);
+  assert.deepEqual(svc.import.tmpfs, ['/tmp:size=256m,uid=1000,gid=1000']);
+});
+
 test('image app-a, migrate i import je isti; jedina interpolacija je IMAGE_TAG', () => {
   const image = 'ghcr.io/drasko24/aleksic-capital:0123456789abcdef0123456789abcdef01234567';
   for (const n of ['app', 'migrate', 'import']) assert.equal(svc[n].image, image);
