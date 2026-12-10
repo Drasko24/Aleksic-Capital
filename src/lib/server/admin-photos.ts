@@ -56,7 +56,7 @@ export async function precheckUpload(db: Db, propertyId: string, uploadId: strin
  */
 export async function addPhoto(
   db: Db,
-  actorId: string,
+  actorId: string | null,
   propertyId: string,
   uploadId: string,
   processed: ProcessedImage,
@@ -123,7 +123,7 @@ async function writeOrder(t: Tx, propertyId: string, ids: string[]) {
   }
 }
 
-export async function reorderPhotos(db: Db, actorId: string, propertyId: string, orderedIds: string[]): Promise<PhotoResult> {
+export async function reorderPhotos(db: Db, actorId: string | null, propertyId: string, orderedIds: string[]): Promise<PhotoResult> {
   return db.transaction(async (t) => {
     const p = await lockProperty(t, propertyId);
     if (!p) return fail('not_found', 'Oglas ne postoji.');
@@ -141,7 +141,7 @@ export async function reorderPhotos(db: Db, actorId: string, propertyId: string,
 }
 
 /** Naslovna je fotografija na poziciji 0; ostale zadržavaju relativni redosljed. */
-export async function setCover(db: Db, actorId: string, propertyId: string, imageId: string): Promise<PhotoResult> {
+export async function setCover(db: Db, actorId: string | null, propertyId: string, imageId: string): Promise<PhotoResult> {
   return db.transaction(async (t) => {
     const p = await lockProperty(t, propertyId);
     if (!p) return fail('not_found', 'Oglas ne postoji.');
@@ -161,7 +161,7 @@ export async function setCover(db: Db, actorId: string, propertyId: string, imag
  * Posljednja fotografija OBJAVLJENOG oglasa se ne briše: objavljen oglas bez fotografije krši uslov objave, a provjera
  * je pod istim zaključanim redom oglasa kao i objava i druga brisanja, pa ni paralelni zahtjevi ne mogu isprazniti oglas.
  */
-export async function deletePhoto(db: Db, actorId: string, propertyId: string, imageId: string): Promise<PhotoResult<{ files: PhotoFile[] }>> {
+export async function deletePhoto(db: Db, actorId: string | null, propertyId: string, imageId: string): Promise<PhotoResult<{ files: PhotoFile[] }>> {
   return db.transaction(async (t) => {
     const p = await lockProperty(t, propertyId);
     if (!p) return fail('not_found', 'Oglas ne postoji.');
@@ -180,7 +180,7 @@ export async function deletePhoto(db: Db, actorId: string, propertyId: string, i
 }
 
 /** Brisanje fajlova poslije commita. Neuspjeh ne poništava izmjenu: bilježi se (audit + log), a `orphans.mjs` ih čisti. */
-export async function removeFiles(db: Db, actorId: string, propertyId: string, files: PhotoFile[], remove: (key: string, widths: readonly number[]) => Promise<void> = deleteVariants): Promise<boolean> {
+export async function removeFiles(db: Db, actorId: string | null, propertyId: string, files: PhotoFile[], remove: (key: string, widths: readonly number[]) => Promise<void> = deleteVariants): Promise<boolean> {
   const byKey = new Map<string, number[]>();
   for (const f of files) byKey.set(f.key, [...(byKey.get(f.key) ?? []), f.width]);
   let ok = true;

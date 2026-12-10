@@ -1,33 +1,9 @@
 // Polja stvarnih stanova izvučena iz tekstualnih opisa (docs/assets/raw/STANOVI/<STANn>/stann-opis.txt).
 // Pravila: samo ono što u opisu jasno piše; nepoznato je izostavljeno. Ovdje NEMA ulica, brojeva stanova, imena zgrada,
 // imena vlasnika ni telefona: to su lični podaci (vidi docs/plans/stanovi-uvoz.md). Svi stanovi su izdavanje u Podgorici.
-import type { AmenityId, Furnishing, PropertyKind, Structure } from '../../src/lib/properties/types';
+import type { ImportSpec } from '../../src/data/import-stanovi';
 
-export interface StanSpec {
-  /** Naziv foldera; ključ idempotentnosti (slug = naslov + folder). */
-  folder: string;
-  title: string;
-  summary: string;
-  description: string[];
-  kind: PropertyKind;
-  /** Izostavljeno kad opis ne kaže broj soba (stan bez strukture ne može ni u nacrt, vidi inventar). */
-  structure?: Structure;
-  district: string;
-  /** Mjesečna cijena u eurima. */
-  priceEur: number;
-  area: number;
-  terraceArea?: number;
-  bedrooms?: number;
-  bathrooms?: number;
-  floor?: number;
-  totalFloors?: number;
-  furnishing?: Furnishing;
-  heating?: string;
-  orientation?: string;
-  parkingSpaces?: number;
-  distanceToCenterM?: number;
-  amenities: AmenityId[];
-}
+export type StanSpec = ImportSpec;
 
 export const STAN_CITY = 'podgorica';
 

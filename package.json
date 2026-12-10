@@ -21,6 +21,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node scripts/migrate.mjs",
     "db:seed": "node --conditions=react-server --import tsx scripts/seed-demo.ts",
+    "import:stanovi": "node --conditions=react-server --import tsx scripts/import-stanovi.ts",
     "test:db": "vitest run --config vitest.db.config.ts",
     "spike:auth": "node spikes/auth-next/run.mjs",
     "auth:create-owner": "node --conditions=react-server --import tsx scripts/create-owner.ts",
