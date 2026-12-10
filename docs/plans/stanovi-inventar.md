@@ -100,3 +100,42 @@ Grijanje: samo STAN15 (multisplit). Orijentacija: STAN13 jugoistok, STAN16 istok
 
 ## Izostavljeno iz javnih polja (po stanu u izvještaju)
 Ulice, brojevi, imena zgrada/investitora, orijentiri po imenu (npr. prodavnice), imena vlasnika. Kvart (npr. Pobrežje, Blok 9, City kvart, Central Point) ostaje kao `district`.
+
+## Naslovne fotografije i redoslijed (korak 2)
+Redoslijed je u `scripts/data/stanovi-photos.ts` (indeksi po imenu fajla). Pravilo: naslovna je svijetla fotografija dnevnog boravka u horizontalnom ili najreprezentativnijem kadru; zatim kuhinja, spavaće sobe, terasa/pogled, hodnik, kupatila. Kontakt listovi za pregled: `test-results/stanovi/STANn.jpg` (ignorisano).
+
+| Folder | Naslovna (indeks) | Obrazloženje |
+|---|---|---|
+| STAN1 | 0 | Svijetao dnevni boravak sa parketom i izlazom na terasu. |
+| STAN2 | 2 | Dnevni boravak sa izlazom na terasu, najpotpuniji kadar. |
+| STAN3 | 0 | Profesionalna, svijetla fotografija prostranog dnevnog boravka sa kuhinjom. |
+| STAN4 | 6 | Svijetao dnevni boravak; noćni snimak terase ide kasnije. |
+| STAN5 | 8 | Dnevni boravak sa sofom u prirodnom svjetlu. |
+| STAN6 | 6 | Široki kadar uređenog dnevnog boravka u toplim bojama. |
+| STAN7 | 0 | Širok kadar dnevnog boravka sa trpezarijom. |
+| STAN8 | 5 | Moderan dnevni boravak sa tamnom ugaonom garniturom i akcentima. |
+| STAN9 | 6 | Svijetao dnevni boravak sa trpezarijskim stolom. |
+| STAN10 | 4 | Najsvjetliji kadar dnevnog boravka (ukupno samo 5 fotografija). |
+| STAN11 | 2 | Moderan dnevni boravak sa osvijetljenim stropom. |
+| STAN12 | 6 | Prostran dnevni boravak sa velikim prozorima. |
+| STAN13 | 6 | Dnevni boravak sa ugaonom garniturom. |
+| STAN14 | 5 | Dnevni boravak i trpezarija sa dizajnerskom rasvjetom. |
+| STAN15 | 2 | Dnevni boravak i trpezarija u prirodnom svjetlu. |
+| STAN16 | 4 | Dnevni boravak sa zelenim foteljama. |
+| STAN17 | 5 | Dnevni boravak sa ugaonom garniturom i parketom. |
+| STAN18 | 8 | Svijetao dnevni boravak sa ugaonom garniturom. |
+| STAN19 | 6 | Svijetao dnevni boravak u novoj zgradi. |
+| STAN20 | 3 | Svijetao dnevni boravak sa parketom. |
+| STAN21 | 2 | Dnevni boravak sa toplom ambijentalnom rasvjetom. |
+| STAN22 | 7 | Dnevni boravak sa otvorenom kuhinjom. |
+| STAN23 | 0 | Profesionalna fotografija raskošnog klasičnog dnevnog boravka. |
+| STAN24 | 3 | Dnevni boravak sa crvenom kožnom garniturom. |
+| STAN25 | 8 | Najsvjetliji dnevni boravak sa plavom sofom. |
+
+## Istaknuti oglasi (najviše 6)
+1. **STAN23**: najskuplji, luksuzan stan sa garažom i profesionalnim fotografijama raskošne unutrašnjosti.
+2. **STAN8**: lux ponuda na devetom spratu u Central Pointu, moderan namještaj i fotografije visokog kvaliteta.
+3. **STAN11**: lux ponuda u novogradnji u Tološima sa uređenim modernim enterijerom.
+4. **STAN14**: lux ponuda sa garažom, dizajnerski enterijer i fotografije u dobrom svjetlu.
+5. **STAN3**: najsvjetlije, profesionalno fotografisan stan sa dvije terase.
+6. **STAN6**: uređen stan sa najboljim kadrovima dnevnog boravka i balkona među običnim ponudama.
