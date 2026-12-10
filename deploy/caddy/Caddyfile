@@ -1,0 +1,75 @@
+# Caddy sajta (infra: docs/site-contract.md). Sluša :80 na mrežama edge i internal; TLS završava edge Caddy.
+# Dostupan samo edge Caddy-ju (alias aleksic-capital-web); nema ports:.
+
+{
+	auto_https off
+	# Access log je isključen; error log (npr. 502 dok app ne radi) upisuje zahtjev. Parametri sa tajnama i Referer se
+	# maskiraju (isti skup kao edge). Cookie i Authorization Caddy sam ne upisuje.
+	log default {
+		output stderr
+		format filter {
+			request>uri regexp "(?i)([?&](?:token|code|secret|password|signature)=)[^&?#]*" "${1}REDACTED"
+			request>headers>Referer delete
+		}
+	}
+	servers {
+		# X-Forwarded-For (i -Proto/-Host) se prihvata SAMO od edge Caddy-ja. Od bilo koga drugog (npr. drugi kontejner
+		# na mreži edge) Caddy ga odbacuje i upisuje adresu pošiljaoca.
+		trusted_proxies static 172.30.0.10/32
+		client_ip_headers X-Forwarded-For
+		timeouts {
+			read_header 10s
+			read_body 2m
+		}
+	}
+}
+
+:80 {
+	encode zstd gzip
+	header X-Content-Type-Options nosniff
+
+	# TRACE se odbija ovdje, ne stiže do aplikacije.
+	@trace method TRACE
+	handle @trace {
+		respond 405
+	}
+
+	# Fotografije direktno sa diska (samo čitanje), dugi keš: ključevi sadrže UUID, pa se sadržaj nikad ne mijenja
+	# pod istim imenom. Služi se isključivo tačan oblik <key>-<širina>.webp; sve ostalo ispod /media je 404.
+	# Caddy file_server prati simlinkove i to se ne može isključiti: zato mount je ro, aplikacija nikad ne pravi
+	# simlinkove (storage.ts), a oblik putanje je strogo ograničen.
+	@media path_regexp ^/media/properties/[A-Za-z0-9_-]{1,64}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}-[0-9]{2,4}\.webp$
+	handle @media {
+		uri strip_prefix /media
+		root * /srv/uploads
+		header Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+	handle /media/* {
+		respond 404
+	}
+
+	# Upload fotografija: do 15 MB po slici u aplikaciji, 16 MB je gornja granica tijela (multipart).
+	@upload path /api/admin/photos /api/admin/photos/*
+	handle @upload {
+		request_body {
+			max_size 16MB
+		}
+		reverse_proxy app:3000 {
+			lb_try_duration 15s
+			lb_try_interval 250ms
+		}
+	}
+
+	# Ostalo: 1 MB (JSON/auth rute su u aplikaciji ograničene na 32 KB).
+	handle {
+		request_body {
+			max_size 1MB
+		}
+		# Restart app-a (deploy, pad): čeka do 15 s da app opet odgovori umjesto odmah 502.
+		reverse_proxy app:3000 {
+			lb_try_duration 15s
+			lb_try_interval 250ms
+		}
+	}
+}
