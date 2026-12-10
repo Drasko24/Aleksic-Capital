@@ -3,8 +3,10 @@ import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { CreateUserError, createCredentialUser, deactivateUser, revokeUserSessions } from '@/lib/server/auth-internal';
 import { cleanTestData, connect, emailOf, makeAuth, makeUser, signIn, STRONG } from '../helpers/auth-env';
+import { testUrls } from '../db/guard';
 
-const env = connect();
+const env = connect(); // guard se izvršava dok DATABASE_URL još nije test baza
+process.env.DATABASE_URL = testUrls().app; // deactivateUser() audituje kroz procesni getDb()
 const h = makeAuth(env);
 let ctx: Awaited<typeof h.auth.$context>;
 

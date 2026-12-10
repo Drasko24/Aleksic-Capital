@@ -14,10 +14,24 @@ function create(url: string) {
 // `next build` mora prolaziti bez baze.
 const g = globalThis as typeof globalThis & { __acDb?: Db };
 
+/**
+ * Zaštita: u test okruženju (NODE_ENV=test, vitest) globalni klijent smije samo na bazu čije ime završava na _test ili _e2e.
+ * Bez ovoga bi test koji zaboravi postaviti DATABASE_URL pisao u razvojnu bazu.
+ */
+function assertTestEnvDatabase(url: string) {
+  if (process.env.NODE_ENV !== 'test') return;
+  let name = '';
+  try {
+    name = decodeURIComponent(new URL(url).pathname.replace(/^\//, ''));
+  } catch {}
+  if (!/_(test|e2e)$/.test(name)) throw new Error(`db: u test okruženju baza "${name}" ne završava na _test/_e2e, odbijeno`);
+}
+
 export function getDb() {
   if (!g.__acDb) {
     const url = process.env.DATABASE_URL;
     if (!url) throw new Error('DATABASE_URL nije postavljen (vidi .env.example)');
+    assertTestEnvDatabase(url);
     g.__acDb = create(url);
   }
   return g.__acDb.db;
