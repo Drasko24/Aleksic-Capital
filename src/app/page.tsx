@@ -8,7 +8,7 @@ import { PropertyGrid } from '@/components/property/PropertyGrid';
 import { textLinkClass } from '@/components/ui/button';
 import { Icon } from '@/components/ui/Icon';
 import { SectionHeader } from '@/components/ui/SectionHeader';
-import { agency } from '@/config/agency';
+import { showDemoNotice } from '@/data/demo-notice';
 import { propertyRepository } from '@/data/repository';
 import styles from './page.module.css';
 
@@ -16,9 +16,10 @@ import styles from './page.module.css';
 export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
-  const [featured, searchIndex] = await Promise.all([
+  const [featured, searchIndex, demoNotice] = await Promise.all([
     propertyRepository.listFeatured(6),
     propertyRepository.listFilterIndex(),
+    showDemoNotice(),
   ]);
   // Newest listings, without repeating the featured ones shown above.
   const latest = await propertyRepository.listLatest(
@@ -39,7 +40,7 @@ export default async function HomePage() {
             eyebrow="Izdvojeno"
             title="Izdvojena ponuda"
             intro={
-              agency.demoMode
+              demoNotice
                 ? 'Prikazani oglasi su demonstracijski primjeri koji pokazuju kako će ponuda izgledati na sajtu.'
                 : undefined
             }

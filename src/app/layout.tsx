@@ -3,6 +3,7 @@ import { Instrument_Serif, Manrope } from 'next/font/google';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { agency, siteUrl } from '@/config/agency';
+import { isIndexable } from '@/config/indexing';
 import { htmlLang, messages } from '@/i18n';
 import { THEME_INIT_SCRIPT } from '@/lib/theme/theme';
 import '@/styles/globals.css';
@@ -36,8 +37,8 @@ export const metadata: Metadata = {
     locale: 'sr_ME',
     siteName: agency.name,
   },
-  // Demonstration build: keep it out of search indexes until real content is published.
-  robots: agency.demoMode ? { index: false, follow: false } : undefined,
+  // Podrazumijevano noindex; indeksiranje samo uz SITE_INDEXABLE=true (config/indexing.ts).
+  robots: isIndexable() ? undefined : { index: false, follow: false },
 };
 
 export const viewport: Viewport = {

@@ -88,9 +88,6 @@ export function SiteFooter() {
         <p>
           © {year} {agency.legalName ?? agency.name}
         </p>
-        {agency.demoMode && (
-          <p>Demonstracijska verzija sajta: prikazani oglasi i fotografije su primjeri, a ne stvarna ponuda.</p>
-        )}
       </div>
     </footer>
   );
