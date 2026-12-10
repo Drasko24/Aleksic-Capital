@@ -54,6 +54,8 @@ jobs:
       - run: npm ci
       - name: .env za testove (lažne vrijednosti iz .env.example)
         run: cp .env.example .env
+      - name: Playwright browseri (tests/security/jsonld-xss.test.ts: chromium i webkit)
+        run: npx playwright install --with-deps chromium webkit
       - name: Postgres 17 i Mailpit
         run: docker compose up -d --wait --wait-timeout 120
       - name: Caddy slika za tests/auth/caddy-tls.test.ts
