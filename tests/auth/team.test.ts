@@ -236,6 +236,17 @@ describe('nalozi: deaktivacija, uloge, zadnji owner', () => {
     expect((await signIn(h, emailOf('t7-deact'), STRONG)).res.status).toBe(200);
   });
 
+  it('brisanje naloga: red nestaje, sesije nestaju, audit ostaje; sopstveni nalog se ne briše', async () => {
+    const u = await makeUser(h.auth, 't7-del', 'admin');
+    await signIn(h, emailOf('t7-del'), STRONG);
+    await team.deleteMember(env.db, owner.id, u.id);
+    expect(await users(emailOf('t7-del'))).toHaveLength(0);
+    expect(await env.owner`SELECT 1 FROM session WHERE user_id = ${u.id}`).toHaveLength(0);
+    expect(await env.owner`SELECT 1 FROM audit_log WHERE action = 'user.deleted' AND entity_id = ${u.id}`).toHaveLength(1);
+    await expect(team.deleteMember(env.db, owner.id, u.id)).rejects.toMatchObject({ code: 'not_found' });
+    await expect(team.deleteMember(env.db, owner.id, owner.id)).rejects.toMatchObject({ code: 'self' });
+  });
+
   it('sopstveni nalog se ne mijenja (deaktivacija, uloga)', async () => {
     await expect(team.deactivateMember(env.db, owner.id, owner.id)).rejects.toMatchObject({ code: 'self' });
     await expect(team.changeMemberRole(env.db, owner.id, owner.id, 'admin')).rejects.toMatchObject({ code: 'self' });

@@ -2,7 +2,7 @@
 import { revalidatePath } from 'next/cache';
 import { ownerAction } from '@/lib/server/authz';
 import { getDb } from '@/lib/server/db';
-import { activateMember, changeMemberRole, createInvitation, deactivateMember, deliverInvitation, reissueInvitation, renameMember, revokeInvitation, TeamError } from '@/lib/server/team';
+import { activateMember, changeMemberRole, createInvitation, deactivateMember, deleteMember, deliverInvitation, reissueInvitation, renameMember, revokeInvitation, TeamError } from '@/lib/server/team';
 
 // Tim (samo vlasnik): pozivnice i nalozi. Svaka radnja je Server Action iza ownerAction (autentifikacija, uloga iz baze, tačan Origin).
 // Loš ulaz se vraća kao poruka. Uloga nove pozivnice se bira ovdje na serveru (select vlasnika), nikad iz javnog zahtjeva.
@@ -75,6 +75,16 @@ export const deactivateMemberAction = ownerAction(async (staff, _prev: TeamState
   return guarded(async () => {
     await deactivateMember(getDb(), staff.id, id);
     return done('Nalog je deaktiviran, sve njegove sesije su ugašene.');
+  });
+});
+
+export const deleteMemberAction = ownerAction(async (staff, _prev: TeamState | null, formData: FormData): Promise<TeamState> => {
+  if (!(formData instanceof FormData)) return BAD;
+  const id = str(formData, 'id');
+  if (!ID.test(id)) return BAD;
+  return guarded(async () => {
+    await deleteMember(getDb(), staff.id, id);
+    return done('Nalog je trajno obrisan.');
   });
 });
 

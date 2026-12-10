@@ -4,8 +4,8 @@ import { getDb } from '@/lib/server/db';
 import { listMembers, listPendingInvitations } from '@/lib/server/team';
 import styles from '../admin.module.css';
 import tim from './tim.module.css';
-import { activateMemberAction, changeRoleAction, deactivateMemberAction, inviteAction, renameMemberAction, resendInvitationAction, revokeInvitationAction } from './actions';
-import { InviteForm, NameForm, RoleForm, RowButton } from './TeamControls';
+import { activateMemberAction, changeRoleAction, deactivateMemberAction, deleteMemberAction, inviteAction, renameMemberAction, resendInvitationAction, revokeInvitationAction } from './actions';
+import { DeleteButton, InviteForm, NameForm, RoleForm, RowButton } from './TeamControls';
 
 export const metadata: Metadata = { title: 'Tim', robots: { index: false, follow: false } };
 export const dynamic = 'force-dynamic';
@@ -86,6 +86,7 @@ export default async function TeamPage() {
                   ) : (
                     <RowButton action={deactivateMemberAction} id={m.id} label="Deaktiviraj" ariaLabel={`Deaktiviraj nalog: ${m.name}`} danger />
                   )}
+                  <DeleteButton action={deleteMemberAction} id={m.id} name={m.name} />
                   </>
                 )}
               </div>

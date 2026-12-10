@@ -285,6 +285,23 @@ export async function deactivateMember(db: Db, actorId: string, userId: string):
   });
 }
 
+/**
+ * Trajno briše nalog (red u `user`; sesije, veze naloga i tokeni reseta nestaju kaskadno, `invited_by` postaje null).
+ * Audit zapis ostaje (bez FK) i nosi email obrisanog naloga. Isti zaštitni uslovi kao deaktivacija: ne sopstveni nalog,
+ * ne posljednji aktivni owner. Nepovratno.
+ */
+export async function deleteMember(db: Db, actorId: string, userId: string): Promise<void> {
+  if (actorId === userId) throw new TeamError('self');
+  await db.transaction(async (tx) => {
+    const owners = await lockActiveOwners(tx);
+    const target = await loadTarget(tx, userId);
+    if (target.role === 'owner' && !target.banned && owners.length <= 1) throw new TeamError('last_owner');
+    const [row] = await tx.select({ email: schema.user.email }).from(schema.user).where(eq(schema.user.id, userId));
+    await tx.delete(schema.user).where(eq(schema.user.id, userId));
+    await audit(tx, { action: 'user.deleted', actorId, entity: 'user', entityId: userId, details: { email: row?.email ?? null, role: target.role } });
+  });
+}
+
 export async function activateMember(db: Db, actorId: string, userId: string): Promise<void> {
   await db.transaction(async (tx) => {
     await lockActiveOwners(tx);

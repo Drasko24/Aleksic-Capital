@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useActionState, useState } from 'react';
 import { buttonClass } from '@/components/ui/button';
 import form from '@/components/ui/form.module.css';
 import styles from '../admin.module.css';
@@ -41,6 +41,35 @@ export function InviteForm({ action }: { action: TeamAction }) {
           <Message state={state} />
         </div>
       )}
+    </form>
+  );
+}
+
+/** Trajno brisanje u dva koraka: „Obriši“ otvara potvrdu sa imenom naloga, tek „Da, obriši trajno“ šalje radnju. */
+export function DeleteButton({ action, id, name }: { action: TeamAction; id: string; name: string }) {
+  const [state, run, pending] = useActionState(action, null);
+  const [confirming, setConfirming] = useState(false);
+  if (!confirming) {
+    return (
+      <div>
+        <button type="button" className={`${buttonClass({ variant: 'secondary', size: 'small' })} ${styles.danger}`} aria-label={`Obriši nalog trajno: ${name}`} onClick={() => setConfirming(true)}>
+          Obriši
+        </button>
+        <Message state={state} />
+      </div>
+    );
+  }
+  return (
+    <form action={run} role="group" aria-label={`Potvrda brisanja naloga: ${name}`}>
+      <input type="hidden" name="id" value={id} />
+      <p role="alert" className={tim.message}>Nalog „{name}“ biće trajno obrisan i ne može se vratiti.</p>
+      <button type="submit" autoFocus className={`${buttonClass({ variant: 'secondary', size: 'small' })} ${styles.danger}`} disabled={pending}>
+        {pending ? 'Brisanje…' : 'Da, obriši trajno'}
+      </button>
+      <button type="button" className={buttonClass({ variant: 'secondary', size: 'small' })} disabled={pending} onClick={() => setConfirming(false)}>
+        Odustani
+      </button>
+      <Message state={state} />
     </form>
   );
 }

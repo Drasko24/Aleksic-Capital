@@ -28,6 +28,7 @@ export type AuditAction =
   | 'invitation.send_failed'
   | 'user.deactivated'
   | 'user.activated'
+  | 'user.deleted'
   | 'property.created'
   | 'property.updated'
   | 'property.published'
