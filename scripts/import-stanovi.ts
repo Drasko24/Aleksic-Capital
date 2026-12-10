@@ -67,8 +67,13 @@ async function main() {
     const report = await importStanovi(getDb(), buildItems(), { apply });
     print(report);
     console.log('Lokalno: npm run cache:clear + restart. Produkcija: restart app kontejnera.');
-    mkdirSync('.artifacts/stanovi', { recursive: true });
-    writeFileSync(`.artifacts/stanovi/import-${apply ? 'apply' : 'dry-run'}.json`, JSON.stringify(report, null, 1));
+    // Izvještaj je dodatak: u kontejneru je korijenski FS read-only, pa neuspjeh upisa ne smije oboriti uvoz koji je već u bazi.
+    try {
+      mkdirSync('.artifacts/stanovi', { recursive: true });
+      writeFileSync(`.artifacts/stanovi/import-${apply ? 'apply' : 'dry-run'}.json`, JSON.stringify(report, null, 1));
+    } catch {
+      console.log('JSON izvještaj nije upisan (folder nije upisiv).');
+    }
   } catch (e) {
     console.error('Uvoz nije uspio:', e instanceof Error ? e.message : String(e));
     process.exitCode = 1;

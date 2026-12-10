@@ -24,3 +24,4 @@ docs/assets/raw/STANOVI/
 
 # izlazi skripti (logovi uvoza, kontakt listovi); Playwright briše test-results/, pa ovdje ne idu
 .artifacts/
+tests/deploy/.site/

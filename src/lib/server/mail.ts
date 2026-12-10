@@ -46,16 +46,31 @@ export function assertMailConfig(env: Record<string, string | undefined> = proce
   }
 }
 
-function getTransporter(): Transporter {
-  transporter ??= nodemailer.createTransport({
-    host: process.env.SMTP_HOST || 'localhost',
-    port: Number(process.env.SMTP_PORT ?? 1025),
-    secure: process.env.SMTP_SECURE === 'true',
-    ...(process.env.SMTP_USER ? { auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS ?? '' } } : {}),
+/**
+ * Opcije SMTP transporta. U produkciji port 587 sa `SMTP_SECURE=false` MORA preći na STARTTLS (`requireTLS`: bez TLS-a se
+ * ne šalje ništa, ni lozinka ni poruka) uz provjeru certifikata servera (`rejectUnauthorized`). Lokalni Mailpit nema TLS:
+ * izuzetak je samo izričiti `AC_ALLOW_LOCAL_SMTP=1` (start-guard ga ionako dozvoljava samo uz localhost/LAN), a van
+ * produkcije (dev) TLS se ne traži. `SMTP_SECURE=true` je implicitni TLS (port 465).
+ */
+export function smtpTransportOptions(env: Record<string, string | undefined> = process.env) {
+  const host = env.SMTP_HOST || 'localhost';
+  const implicitTls = env.SMTP_SECURE === 'true';
+  const requireTls = env.NODE_ENV === 'production' && !implicitTls && !(env.AC_ALLOW_LOCAL_SMTP === '1' && isLocalOrLanOrigin(env.BETTER_AUTH_URL));
+  return {
+    host,
+    port: Number(env.SMTP_PORT ?? 1025),
+    secure: implicitTls,
+    ...(requireTls ? { requireTLS: true } : {}),
+    ...(requireTls || implicitTls ? { tls: { rejectUnauthorized: true, minVersion: 'TLSv1.2' as const, servername: host } } : {}),
+    ...(env.SMTP_USER ? { auth: { user: env.SMTP_USER, pass: env.SMTP_PASS ?? '' } } : {}),
     connectionTimeout: 3000,
     greetingTimeout: 3000,
     socketTimeout: 5000,
-  });
+  };
+}
+
+function getTransporter(): Transporter {
+  transporter ??= nodemailer.createTransport(smtpTransportOptions());
   return transporter;
 }
 

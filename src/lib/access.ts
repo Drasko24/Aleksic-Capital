@@ -22,6 +22,7 @@ export const ROUTE_ACCESS: Record<string, AccessLevel> = {
   '/icon.svg': 'public',
   '/sitemap.xml': 'public',
   '/api/nekretnine': 'public',
+  '/health': 'public', // healthcheck (deploy): 200/503 bez detalja
   '/media/[...path]': 'public',
   '/adminSs': 'public',
   '/pozivnica': 'public',
@@ -62,4 +63,5 @@ export const ACTION_ACCESS: Record<string, AccessLevel> = {
   'src/app/admin/tim/actions.ts#activateMemberAction': 'owner',
   'src/app/admin/tim/actions.ts#changeRoleAction': 'owner',
   'src/app/admin/tim/actions.ts#renameMemberAction': 'owner',
+  'src/app/admin/tim/actions.ts#deleteMemberAction': 'owner', // ownerAction; nedostajalo u matrici (dev b46e9a1)
 };
