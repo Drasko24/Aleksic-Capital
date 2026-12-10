@@ -18,3 +18,4 @@ bb9131b2a5808ff5a96065ed884ad9e246efdfd7:tests/security/auth-allowlist.test.ts:g
 c2f2df26db9d6ffd5ea0b82e3ad1b19c06a8881c:scripts/e2e-prepare.ts:generic-api-key:17
 c2f2df26db9d6ffd5ea0b82e3ad1b19c06a8881c:scripts/e2e-prepare.ts:generic-api-key:52
 ed75ce3556677559768c36fe303e92a9cdc93717:e2e/auth.setup.ts:generic-api-key:8
+b6e36228206fd77ad8018f2784e5a56bba85c3b5:tests/deploy/simulate.sh:generic-api-key:21
