@@ -1,0 +1,31 @@
+.bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--gutter);
+  padding-bottom: max(var(--space-3), env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-border);
+  background: var(--color-background);
+  transition: transform var(--duration) var(--ease-out);
+}
+
+.bar[data-hidden] {
+  transform: translateY(110%);
+}
+
+.price {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+@media (min-width: 1024px) {
+  .bar {
+    display: none;
+  }
+}

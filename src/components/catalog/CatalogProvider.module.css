@@ -1,0 +1,7 @@
+.root [data-results] {
+  transition: opacity var(--duration) var(--ease-out);
+}
+
+.root[data-pending] [data-results] {
+  opacity: 0.45;
+}

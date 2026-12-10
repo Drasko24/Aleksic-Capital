@@ -1,0 +1,398 @@
+/* Site header — three elements only: logo, contact action, menu.
+ *
+ * Always fixed to the top of the viewport, so resizing it never moves the page.
+ * - data-state: `transparent` (homepage, at the top, over the hero photograph:
+ *   no background, white elements in both themes) or `solid` (day: white bar with dark
+ *   elements; night: Midnight Navy bar with ivory elements and a hairline separator).
+ * - data-size: `full` at the top of any page, `compact` once the visitor scrolls —
+ *   bar height, logo and contact action shrink proportionally (300ms).
+ * Every element is drawn in currentColor, so colours fade together. The only border is
+ * the night-theme separator under the solid bar.
+ * Pages without a hero render .spacer, which reserves the full bar height. */
+
+.header {
+  --header-fg: var(--color-foreground);
+  --header-bg: var(--color-header-bg); /* day: white · night: #0D0F12 */
+  --header-line: transparent;
+  --header-transition: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+  /* Soft shade under the white elements for legibility over bright photo areas.
+   * Kept at zero alpha in the solid state so it fades instead of switching. */
+  --header-shade: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0)) drop-shadow(0 0 10px rgb(0 0 0 / 0));
+  --bar-height: var(--header-height);
+  --contact-height: 2.5rem;
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 40;
+  padding-top: env(safe-area-inset-top, 0px);
+  color: var(--header-fg);
+  background-color: var(--header-bg);
+  border-bottom: 1px solid var(--header-line);
+  transition:
+    color var(--header-transition),
+    background-color var(--header-transition),
+    border-color var(--header-transition);
+}
+
+:global(:root[data-theme='night']) .header[data-state='solid'] {
+  /* Night: no hairline under the header. */
+  --header-line: transparent;
+}
+
+.header[data-size='compact'] {
+  --bar-height: var(--header-height-compact);
+  --contact-height: 2.125rem;
+}
+
+.spacer {
+  height: calc(var(--header-height) + env(safe-area-inset-top, 0px));
+}
+
+.header[data-state='transparent'] {
+  --header-fg: #ffffff;
+  --header-bg: rgb(32 36 33 / 0);
+  --header-line: transparent;
+  --header-shade: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.38)) drop-shadow(0 0 10px rgb(0 0 0 / 0.22));
+}
+
+.brand,
+.contact,
+.themeButton,
+.burger {
+  filter: var(--header-shade);
+  transition: filter var(--header-transition);
+}
+
+.header :focus-visible {
+  outline-color: currentColor;
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  height: var(--bar-height);
+  transition: height var(--header-transition);
+  padding-inline: max(var(--header-inset), env(safe-area-inset-left, 0px))
+    max(var(--header-inset), env(safe-area-inset-right, 0px));
+  --header-inset: clamp(1.25rem, 4.4vw, 5rem);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-right: auto;
+  text-decoration: none;
+  color: inherit;
+  /* Slightly heavier strokes for the temporary text wordmark (its serif has a single weight). */
+  -webkit-text-stroke: 0.4px currentColor;
+}
+
+/* Logo height follows the bar (read by Wordmark.module.css .header). */
+.brand {
+  --logo-height: 3.5rem;
+  --logo-transition: var(--header-transition);
+}
+
+.header[data-size='compact'] .brand {
+  --logo-height: 2.625rem;
+}
+
+/* Desktop text menu (reference: baruhteam.com): small uppercase links separated by thin vertical
+ * bars, sitting between the logo and the contact action. Hidden until there is room. */
+.tabs {
+  display: none;
+}
+
+.tabList {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tabList li + li {
+  position: relative;
+}
+
+.tabList li + li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 1px;
+  height: 0.75rem;
+  transform: translateY(-50%);
+  background: currentColor;
+  opacity: 0.55;
+}
+
+.tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0 0.875rem;
+  color: inherit;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  filter: var(--header-shade);
+  transition: filter var(--header-transition);
+}
+
+/* Underline on hover and for the current page. */
+.tab::after {
+  content: '';
+  position: absolute;
+  left: 0.875rem;
+  right: 0.875rem;
+  bottom: 0.6rem;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--duration) var(--ease-out);
+}
+
+.tab:hover::after,
+.tab[aria-current='page']::after {
+  transform: scaleX(1);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Outlined text action (proportions follow the reference: thin half-opacity
+ * border, small tracked uppercase label). */
+.contact {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  height: var(--contact-height);
+  padding: 0 calc(0.875rem - 0.16em) 0 0.875rem;
+  border: 1px solid currentColor;
+  color: inherit;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  line-height: 1;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    height var(--header-transition),
+    padding var(--header-transition);
+}
+
+/* Keeps a 44px touch target without enlarging the visible outline. */
+.contact::after {
+  content: '';
+  position: absolute;
+  inset: calc((var(--contact-height) - 2.75rem) / 2) 0;
+}
+
+.contactArrow {
+  display: none;
+  transition: transform var(--header-transition);
+}
+
+.contact:hover .contactArrow {
+  transform: translateX(3px);
+}
+
+/* Theme toggle: bare moon/sun icon, same 44px invisible target as the menu button. */
+.themeButton {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  opacity: 0.92;
+  transition:
+    filter var(--header-transition),
+    opacity var(--duration) var(--ease-out);
+}
+
+.themeButton:hover {
+  opacity: 1;
+}
+
+/* Bare three-line icon, right-aligned to the page edge; the 44px button is invisible. */
+.menuButton {
+  display: grid;
+  place-items: center end;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.burger {
+  display: grid;
+  gap: 7px;
+  width: 1.75rem;
+}
+
+.burger span {
+  display: block;
+  height: 2px;
+  background: currentColor;
+  transition: transform var(--header-transition);
+}
+
+.menuButton:hover .burger span:nth-child(2) {
+  transform: scaleX(0.75);
+  transform-origin: right;
+}
+
+.menuClose {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+}
+
+.menuClose:hover {
+  background: var(--color-secondary-hover);
+}
+
+/* Mobile menu sheet */
+.menu {
+  width: 100%;
+  max-width: 28rem;
+  height: 100dvh;
+  max-height: none;
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: 0;
+  background: var(--color-background);
+  color: var(--color-foreground);
+}
+
+.menu::backdrop {
+  background: rgb(32 36 33 / 0.45);
+}
+
+.menu[open] {
+  animation: slide-in var(--duration) var(--ease-out);
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateX(2rem);
+    opacity: 0;
+  }
+}
+
+.menuPanel {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding: 0 var(--gutter) var(--space-6);
+}
+
+.menuTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--header-height);
+  margin-bottom: var(--space-5);
+}
+
+.menuList {
+  border-top: 1px solid var(--color-border);
+}
+
+.menuList li {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.menuLink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3.75rem;
+  font-size: 1.375rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.menuLink[aria-current='page'] {
+  color: var(--color-accent-strong);
+}
+
+.menuCta {
+  margin-top: auto;
+}
+
+@media (min-width: 1200px) {
+  /* Fills the space between logo and contact action and centres the menu in it. */
+  .tabs {
+    display: flex;
+    flex: 1;
+    justify-content: center;
+    margin-inline: 1.5rem;
+  }
+  .brand {
+    margin-right: 0;
+  }
+}
+
+@media (min-width: 1024px) {
+  .header {
+    --contact-height: 2.625rem;
+  }
+  .header[data-size='compact'] {
+    --contact-height: 2.25rem;
+  }
+  .brand {
+    --logo-height: 4.25rem;
+  }
+  .header[data-size='compact'] .brand {
+    --logo-height: 3.25rem;
+  }
+  .actions {
+    gap: 0.75rem;
+  }
+  .contact {
+    gap: 0.75rem;
+    padding: 0 1.1875rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+  }
+  .contactArrow {
+    display: block;
+  }
+  .burger {
+    gap: 9px;
+    width: 2.125rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header,
+  .header * {
+    transition: none !important;
+  }
+}

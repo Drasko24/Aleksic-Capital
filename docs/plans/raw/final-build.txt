@@ -1,0 +1,63 @@
+
+> aleksic-capital@0.1.0 build
+> next build
+
+▲ Next.js 16.4.6 (Turbopack)
+- Environments: .env
+✓ Running next.config.ts took 14ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 1716ms
+  Running TypeScript ...
+  Finished TypeScript in 3.9s ...
+  Collecting page data using 10 workers ...
+  Generating static pages using 10 workers (0/16) ...
+  Generating static pages using 10 workers (4/16) 
+  Generating static pages using 10 workers (8/16) 
+  Generating static pages using 10 workers (12/16) 
+✓ Generating static pages using 10 workers (16/16) in 171ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ƒ /
+├ ○ /_not-found
+├ ƒ /admin
+├ ƒ /admin/audit
+├ ƒ /admin/nalog
+├ ƒ /admin/nekretnine/[id]
+├ ƒ /admin/nekretnine/[id]/pregled
+├ ƒ /admin/nekretnine/nova
+├ ƒ /admin/tim
+├ ƒ /api/admin/photos
+├ ƒ /api/auth/[...all]
+├ ƒ /api/invitations/accept
+├ ƒ /api/nekretnine
+├ ƒ /api/password/request
+├ ƒ /api/password/reset
+├ ○ /icon.svg
+├ ƒ /izdavanje
+├ ○ /kontakt
+├ ƒ /media/[...path]
+├ ƒ /nekretnine
+├ ● /nekretnine/[slug]
+├ ○ /o-nama
+├ ○ /pozivnica
+├ ƒ /prijava
+├ ƒ /prodaja
+├ ○ /reset-lozinke
+├ ○ /robots.txt
+├ ○ /sacuvano
+├ ƒ /sitemap.xml
+├   /tim/[slug]
+│ ├ ● /tim/ivan-aleksic-1
+│ └ ● /tim/ivan-aleksic-2
+└ ○ /zaboravljena-lozinka
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+●  (SSG)      prerendered as static HTML (uses generateStaticParams)
+ƒ  (Dynamic)  server-rendered on demand
+
+rc=0

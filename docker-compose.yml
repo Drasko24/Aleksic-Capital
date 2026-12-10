@@ -1,0 +1,35 @@
+# Samo lokalni razvoj. Portovi su drugačiji od SportskaElegancija DEV stacka (5432/1025/8025).
+# Lozinke dolaze iz .env (nije u gitu); vidi .env.example.
+name: aleksic-capital-dev
+
+services:
+  db:
+    image: postgres:17.11-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ac_admin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD nije postavljen u .env}
+      POSTGRES_DB: postgres
+      AC_OWNER_PASSWORD: ${AC_OWNER_PASSWORD:?AC_OWNER_PASSWORD nije postavljen u .env}
+      AC_APP_PASSWORD: ${AC_APP_PASSWORD:?AC_APP_PASSWORD nije postavljen u .env}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - acpgdata:/var/lib/postgresql/data
+      # Uloge i baze se prave samo pri prvom pokretanju (prazan volumen).
+      - ./scripts/db/init-roles.sh:/docker-entrypoint-initdb.d/10-roles.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ac_admin -d postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:v1.27
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1026:1025" # SMTP
+      - "127.0.0.1:8026:8025" # UI: http://localhost:8026
+
+volumes:
+  acpgdata:

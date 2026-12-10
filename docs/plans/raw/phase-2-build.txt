@@ -1,0 +1,49 @@
+
+> aleksic-capital@0.1.0 build
+> next build
+
+▲ Next.js 16.4.6 (Turbopack)
+- Environments: .env
+✓ Running next.config.ts took 52ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 292ms
+  Running TypeScript ...
+  Finished TypeScript in 1494ms ...
+  Collecting page data using 10 workers ...
+  Generating static pages using 10 workers (0/29) ...
+  Generating static pages using 10 workers (7/29) 
+  Generating static pages using 10 workers (14/29) 
+  Generating static pages using 10 workers (21/29) 
+✓ Generating static pages using 10 workers (29/29) in 252ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ƒ /api/nekretnine
+├ ○ /icon.svg
+├ ƒ /izdavanje
+├ ○ /kontakt
+├ ƒ /media/[...path]
+├ ƒ /nekretnine
+├   /nekretnine/[slug]
+│ ├ ● /nekretnine/demo-dvosoban-stan-novogradnja-zabjelo
+│ ├ ● /nekretnine/demo-dvosoban-stan-becici
+│ ├ ● /nekretnine/demo-jednosoban-stan-seljanovo-tivat
+│ └ ● [+11 more paths]
+├ ○ /o-nama
+├ ƒ /prodaja
+├ ○ /robots.txt
+├ ○ /sacuvano
+├ ○ /sitemap.xml
+└   /tim/[slug]
+  ├ ● /tim/ivan-aleksic-1
+  └ ● /tim/ivan-aleksic-2
+
+
+○  (Static)   prerendered as static content
+●  (SSG)      prerendered as static HTML (uses generateStaticParams)
+ƒ  (Dynamic)  server-rendered on demand
+
+exit 0

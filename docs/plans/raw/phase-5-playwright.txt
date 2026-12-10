@@ -1,0 +1,60 @@
+
+Running 48 tests using 5 workers
+
+[1/48] [desktop] › e2e/site.spec.ts:31:1 › homepage search forwards sale filters to the catalog
+[2/48] [desktop] › e2e/site.spec.ts:6:1 › homepage hero shows the approved copy
+[3/48] [desktop] › e2e/site.spec.ts:14:1 › homepage search: "Sve" default, live count, dependent neighbourhoods
+[4/48] [desktop] › e2e/admin.spec.ts:37:1 › lista oglasa: pretraga, filteri i paginacija rade; nema horizontalnog overflowa
+[5/48] [desktop] › e2e/site.spec.ts:42:1 › homepage search never mixes rental and sale prices
+[WebServer] 2026-12-08T08:01:46.456Z WARN [Better Auth]: Rate limiting could not determine a client IP and is falling back to a single shared per-path bucket. Ensure your runtime forwards a trusted client IP header, then set `advanced.ipAddress.ipAddressHeaders` or `advanced.ipAddress.trustedProxies` so the address can be resolved.
+
+[6/48] [desktop] › e2e/site.spec.ts:58:1 › homepage city search leads to a sale catalog with only that city
+[7/48] [desktop] › e2e/site.spec.ts:72:1 › all-properties catalog: offer type, additional filters and filter tags
+[8/48] [desktop] › e2e/site.spec.ts:93:1 › catalog filters, sorting and empty state use the URL
+[9/48] [desktop] › e2e/site.spec.ts:123:1 › detail page gallery opens, navigates by keyboard and restores focus
+[10/48] [desktop] › e2e/site.spec.ts:156:1 › saved properties persist and update the menu counter
+[11/48] [desktop] › e2e/site.spec.ts:178:1 › inquiry form validates and never fakes delivery
+[12/48] [desktop] › e2e/site.spec.ts:192:1 › header menu is an accessible dialog on every screen size
+[13/48] [desktop] › e2e/site.spec.ts:207:1 › header is transparent over the hero and turns solid and compact on scroll
+[14/48] [desktop] › e2e/site.spec.ts:238:1 › hero starts at the top, leaves the search visible and downloads one photo
+[15/48] [desktop] › e2e/admin.spec.ts:61:1 › novi oglas: validacija pokazuje poruke i čuva unos; ispravan unos pravi nacrt; objava je zaključana (razlog vidljiv)
+[16/48] [desktop] › e2e/site.spec.ts:270:1 › unknown property returns 404
+[17/48] [desktop] › e2e/site.spec.ts:276:1 › no horizontal overflow at 320px
+[18/48] [desktop] › e2e/site.spec.ts:286:3 › prijava osoblja (faza 4) › gost na /admin završava na prijavi, bez sadržaja admin stranice
+[19/48] [desktop] › e2e/site.spec.ts:293:3 › prijava osoblja (faza 4) › pogrešna prijava prikazuje poruku i ne otkriva da li nalog postoji
+[20/48] [desktop] › e2e/site.spec.ts:302:3 › prijava osoblja (faza 4) › stranica prijave nema horizontalni overflow na 320 px i nije indeksirana
+[WebServer] 2026-12-08T08:01:50.926Z WARN [Better Auth]: User not found
+
+[21/48] [mobile] › e2e/admin.spec.ts:37:1 › lista oglasa: pretraga, filteri i paginacija rade; nema horizontalnog overflowa
+[22/48] [mobile] › e2e/site.spec.ts:6:1 › homepage hero shows the approved copy
+[23/48] [mobile] › e2e/site.spec.ts:14:1 › homepage search: "Sve" default, live count, dependent neighbourhoods
+[24/48] [mobile] › e2e/site.spec.ts:31:1 › homepage search forwards sale filters to the catalog
+[25/48] [mobile] › e2e/site.spec.ts:42:1 › homepage search never mixes rental and sale prices
+[26/48] [mobile] › e2e/admin.spec.ts:61:1 › novi oglas: validacija pokazuje poruke i čuva unos; ispravan unos pravi nacrt; objava je zaključana (razlog vidljiv)
+[27/48] [mobile] › e2e/admin.spec.ts:100:1 › izmjena, pregled, dostupnost i brisanje nacrta kroz UI
+[28/48] [mobile] › e2e/admin.spec.ts:136:1 › objavljen (demo) oglas: uređivanje, status panel i istaknuti; objava/arhiva dugmad prema stanju
+[29/48] [mobile] › e2e/admin.spec.ts:149:1 › 320 px: lista i forma su upotrebljive bez horizontalnog skrola
+[30/48] [mobile] › e2e/admin.spec.ts:157:1 › tastatura: Tab dolazi do polja forme i fokus je vidljiv
+[31/48] [mobile] › e2e/site.spec.ts:58:1 › homepage city search leads to a sale catalog with only that city
+[32/48] [mobile] › e2e/site.spec.ts:72:1 › all-properties catalog: offer type, additional filters and filter tags
+[33/48] [mobile] › e2e/site.spec.ts:93:1 › catalog filters, sorting and empty state use the URL
+[34/48] [mobile] › e2e/site.spec.ts:123:1 › detail page gallery opens, navigates by keyboard and restores focus
+[35/48] [mobile] › e2e/site.spec.ts:156:1 › saved properties persist and update the menu counter
+[36/48] [desktop] › e2e/admin.spec.ts:100:1 › izmjena, pregled, dostupnost i brisanje nacrta kroz UI
+[37/48] [mobile] › e2e/site.spec.ts:178:1 › inquiry form validates and never fakes delivery
+[38/48] [mobile] › e2e/site.spec.ts:192:1 › header menu is an accessible dialog on every screen size
+[39/48] [mobile] › e2e/site.spec.ts:207:1 › header is transparent over the hero and turns solid and compact on scroll
+[40/48] [mobile] › e2e/site.spec.ts:238:1 › hero starts at the top, leaves the search visible and downloads one photo
+[41/48] [mobile] › e2e/site.spec.ts:270:1 › unknown property returns 404
+[42/48] [mobile] › e2e/site.spec.ts:276:1 › no horizontal overflow at 320px
+[43/48] [mobile] › e2e/site.spec.ts:286:3 › prijava osoblja (faza 4) › gost na /admin završava na prijavi, bez sadržaja admin stranice
+[44/48] [mobile] › e2e/site.spec.ts:293:3 › prijava osoblja (faza 4) › pogrešna prijava prikazuje poruku i ne otkriva da li nalog postoji
+[45/48] [mobile] › e2e/site.spec.ts:302:3 › prijava osoblja (faza 4) › stranica prijave nema horizontalni overflow na 320 px i nije indeksirana
+[WebServer] 2026-12-08T08:01:55.161Z WARN [Better Auth]: User not found
+
+[46/48] [desktop] › e2e/admin.spec.ts:136:1 › objavljen (demo) oglas: uređivanje, status panel i istaknuti; objava/arhiva dugmad prema stanju
+[47/48] [desktop] › e2e/admin.spec.ts:149:1 › 320 px: lista i forma su upotrebljive bez horizontalnog skrola
+[48/48] [desktop] › e2e/admin.spec.ts:157:1 › tastatura: Tab dolazi do polja forme i fokus je vidljiv
+  6 skipped
+  42 passed (30.3s)
+exit 0

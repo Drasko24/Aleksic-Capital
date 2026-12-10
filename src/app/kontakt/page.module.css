@@ -1,0 +1,159 @@
+/* Contact page — two architectural cards (details + map, inquiry form) on the page canvas.
+ * Theme colours come from the shared tokens only. */
+
+.page {
+  width: min(100% - 2 * var(--gutter), 1280px);
+  margin-inline: auto;
+  padding-top: var(--space-6);
+  padding-bottom: var(--space-10); /* 80px to the footer */
+}
+
+.grid {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  container-type: inline-size;
+}
+
+.cardBody {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  padding: var(--space-6) var(--space-5);
+}
+
+.cardTitle {
+  font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+  line-height: 1.15;
+}
+
+.lead {
+  color: var(--color-muted-foreground);
+}
+
+/* Contact rows: icon tile, small label, value; hairlines between rows. */
+.list {
+  display: grid;
+  margin: var(--space-2) 0 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.row {
+  display: flex;
+  gap: var(--space-4);
+  align-items: flex-start;
+  padding-block: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.rowIcon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  color: var(--color-accent-strong);
+}
+
+.rowBody {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.rowLabel {
+  color: var(--color-muted-foreground);
+  font-size: var(--text-meta);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: var(--leading-meta);
+  text-transform: uppercase;
+}
+
+.rowValue {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: 1.0625rem;
+  overflow-wrap: anywhere;
+}
+
+.rowValue a {
+  text-decoration: none;
+}
+
+.rowValue a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.phone {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.phone > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+}
+
+.quick {
+  display: inline-flex;
+  gap: var(--space-2);
+}
+
+.quickLink {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  transition:
+    background-color var(--duration) var(--ease-out),
+    border-color var(--duration) var(--ease-out);
+}
+
+.quickLink:hover {
+  border-color: var(--color-control-border);
+  background: var(--color-secondary-hover);
+  text-decoration: none;
+}
+
+.quickLink:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+@media (min-width: 900px) {
+  .page {
+    padding-top: var(--space-7);
+  }
+  .grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: var(--space-6);
+    align-items: stretch;
+  }
+  .cardBody {
+    padding: var(--space-7);
+  }
+}

@@ -1,0 +1,231 @@
+/* Photographic hero, starting at the very top of the viewport (the homepage header is
+ * fixed and transparent above it).
+ *
+ *   ┌──────────────────── photo ────────────────────┐
+ *   │                                               │
+ *   │       ALEKSIĆ CAPITAL / Real Estate Montenegro│  ← above the middle of the screen
+ *   │   Nekretnine koje imaju vrijednost. Vaša …    │
+ *   │   ┌────────────── search panel ─────────────┐ │
+ *   └───┼─────────────────────────────────────────┼─┘  ← photo ends here
+ *       └─────────────────────────────────────────┘    ← --search-overlap below the photo
+ *                                                      ← --search-gap, then the screen ends
+ *
+ * Photo + search fill exactly one screen. The section is a flex column anchored to the
+ * bottom, so on very short viewports it grows with its content instead of squeezing it. */
+
+.hero {
+  --search-overlap: 2.25rem;
+  --search-gap: var(--space-5);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 100vh;
+  /* svh = viewport with mobile browser bars shown: stable while the address bar collapses. */
+  min-height: 100svh;
+  padding-top: calc(var(--header-height) + env(safe-area-inset-top, 0px) + var(--space-6));
+  padding-bottom: var(--search-gap);
+}
+
+.media {
+  position: absolute;
+  inset: 0 0 calc(var(--search-overlap) + var(--search-gap));
+  z-index: -1;
+  overflow: hidden;
+  background-color: var(--hero-color-desktop);
+}
+
+/* Functional legibility scrim: a soft darkening towards the bottom of the photograph,
+ * where the text sits. No visible edge or box. */
+.media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgb(20 22 19 / 0.45) 0%,
+    rgb(20 22 19 / 0.3) 30%,
+    rgb(20 22 19 / 0.24) 55%,
+    rgb(20 22 19 / 0.1) 80%,
+    rgb(20 22 19 / 0.04) 100%
+  );
+  pointer-events: none;
+}
+
+.image {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--hero-position-desktop);
+}
+
+/* Theme layers: day below, night above. Which one is visible follows <html data-theme>
+ * until HeroMedia has decoded the target photograph and sets data-show on .media; from then
+ * on data-show wins, so a photograph that is not ready yet is never swapped in. */
+.layer {
+  position: absolute;
+  inset: 0;
+}
+
+.nightLayer {
+  opacity: 0;
+  transition: opacity 700ms ease;
+  pointer-events: none;
+}
+
+.nightLayer .image {
+  object-position: var(--hero-night-position-desktop);
+}
+
+:global(:root[data-theme='night']) .media:not([data-show]) .nightLayer,
+.media[data-show='night'] .nightLayer {
+  opacity: 1;
+}
+
+:global(:root[data-theme='night']) .media {
+  background-color: #0d0f12;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nightLayer {
+    transition: none;
+  }
+}
+
+/* Text group: fills the space between the header and the search panel; the extra
+ * bottom padding lifts it above the middle of the screen. ----------------------- */
+
+.content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-inline: var(--gutter);
+  padding-bottom: var(--space-6);
+  color: #ffffff;
+  text-align: center;
+  text-shadow: 0 1px 18px rgb(0 0 0 / 0.28);
+}
+
+/* Agency name — tracked serif capitals. */
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.25rem, 1.2rem + 4.4vw, 2.5rem);
+  letter-spacing: 0.1em;
+  line-height: 1.15;
+  text-transform: uppercase;
+  white-space: nowrap;
+  /* Optical centring: tracking adds space after the last letter. */
+  padding-left: 0.1em;
+}
+
+/* "REAL ESTATE MONTENEGRO" — small tracked capitals under the name. */
+.descriptor {
+  margin: var(--space-3) 0 0;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  white-space: nowrap;
+  padding-left: 0.3em;
+}
+
+.line {
+  margin: var(--space-5) 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.375rem, 1.15rem + 0.9vw, 1.625rem);
+  letter-spacing: 0.01em;
+  line-height: 1.25;
+}
+
+.linePart {
+  display: block;
+  white-space: nowrap;
+}
+
+/* Search slot -------------------------------------------------------------- */
+
+.search {
+  width: 100%;
+  padding-inline: var(--gutter);
+}
+
+@media (min-width: 640px) {
+  .descriptor {
+    font-size: 0.75rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .line {
+    white-space: nowrap;
+  }
+  .linePart {
+    display: inline;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero {
+    --search-overlap: 2.375rem;
+  }
+  .content {
+    /* Centre of the text group at roughly 38% of the screen height. */
+    padding-bottom: 26vh;
+    padding-bottom: 26svh;
+  }
+  .title {
+    font-size: clamp(2.5rem, 0.8rem + 2.6vw, 4rem);
+    letter-spacing: 0.12em;
+    padding-left: 0.12em;
+  }
+  .descriptor {
+    margin-top: var(--space-4);
+    font-size: 0.8125rem;
+    letter-spacing: 0.34em;
+    padding-left: 0.34em;
+  }
+  .line {
+    margin-top: var(--space-6);
+    font-size: clamp(1.625rem, 1.2rem + 0.75vw, 2.125rem);
+  }
+}
+
+/* Must match HERO_PORTRAIT_QUERY in src/data/images/hero.ts */
+@media (orientation: portrait) {
+  .media {
+    background-color: var(--hero-color-mobile);
+  }
+  /* In portrait the text sits on the bright sky, so the scrim reaches further up. */
+  .media::after {
+    background: linear-gradient(
+      to top,
+      rgb(20 22 19 / 0.5) 0%,
+      rgb(20 22 19 / 0.36) 35%,
+      rgb(20 22 19 / 0.26) 60%,
+      rgb(20 22 19 / 0.14) 85%,
+      rgb(20 22 19 / 0.06) 100%
+    );
+  }
+  .content {
+    text-shadow: 0 1px 16px rgb(0 0 0 / 0.3);
+  }
+
+  .image {
+    object-position: var(--hero-position-mobile);
+  }
+  .nightLayer .image {
+    object-position: var(--hero-night-position-mobile);
+  }
+  :global(:root[data-theme='night']) .media {
+    background-color: #0d0f12;
+  }
+}

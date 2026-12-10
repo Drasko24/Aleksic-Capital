@@ -1,0 +1,143 @@
+/* Owners section (Taluma reference): full-width charcoal band, tall photograph on the
+ * left, editorial headline, lead, one bordered information block and a champagne CTA. */
+
+.section {
+  padding-block: clamp(var(--space-9), 7vw, var(--space-12));
+  background: var(--color-dark-surface);
+  color: var(--color-on-dark);
+}
+
+.grid {
+  display: grid;
+  gap: var(--space-7);
+}
+
+.media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--color-border-on-dark);
+}
+
+.image {
+  object-fit: cover;
+  object-position: 45% 50%;
+}
+
+.content {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-accent-on-dark);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.eyebrow::before {
+  content: '';
+  width: 2rem;
+  height: 1px;
+  background: currentColor;
+}
+
+.title {
+  max-width: 14ch;
+  margin-top: var(--space-5);
+  font-size: clamp(2.5rem, 1.6rem + 3vw, 4.5rem);
+  line-height: 1.05;
+}
+
+.lead {
+  max-width: 34rem;
+  margin-top: var(--space-6);
+  color: var(--color-muted-on-dark);
+  font-size: clamp(1rem, 0.95rem + 0.25vw, 1.1875rem);
+  line-height: 1.6;
+}
+
+.info {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-4);
+  align-self: stretch;
+  margin-top: var(--space-6);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border-on-dark);
+}
+
+.infoIcon {
+  margin-top: 0.125rem;
+  color: var(--color-accent-on-dark);
+}
+
+.infoTitle {
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.4;
+}
+
+.infoText {
+  margin-top: var(--space-1);
+  color: var(--color-muted-on-dark);
+  font-size: var(--text-body-small);
+}
+
+/* Champagne action with graphite text (4.97:1); hover dark bronze with white text. */
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 3.25rem;
+  margin-top: var(--space-6);
+  padding: 0 1.5rem;
+  border-radius: var(--radius-control);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color var(--duration) var(--ease-out),
+    color var(--duration) var(--ease-out);
+}
+
+.cta svg {
+  transition: transform var(--duration) var(--ease-out);
+}
+
+.cta:hover {
+  background: var(--color-accent-dark);
+  color: var(--color-on-accent-dark);
+}
+
+.cta:hover svg {
+  transform: translateX(3px);
+}
+
+.cta:focus-visible {
+  outline: 2px solid var(--color-focus-ring-on-dark);
+  outline-offset: 3px;
+}
+
+@media (min-width: 1024px) {
+  .grid {
+    /* Text left, photograph right (visual order only; the photo stays first on mobile). */
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    gap: clamp(var(--space-9), 8vw, var(--space-12));
+    align-items: center;
+  }
+  .media {
+    order: 2;
+    aspect-ratio: 4 / 5;
+  }
+}

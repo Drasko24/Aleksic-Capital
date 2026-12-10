@@ -1,0 +1,34 @@
+
+Running 30 tests using 5 workers
+
+[1/30] [desktop] › e2e/site.spec.ts:31:1 › homepage search forwards sale filters to the catalog
+[2/30] [desktop] › e2e/site.spec.ts:14:1 › homepage search: "Sve" default, live count, dependent neighbourhoods
+[3/30] [desktop] › e2e/site.spec.ts:42:1 › homepage search never mixes rental and sale prices
+[4/30] [desktop] › e2e/site.spec.ts:58:1 › homepage city search leads to a sale catalog with only that city
+[5/30] [desktop] › e2e/site.spec.ts:6:1 › homepage hero shows the approved copy
+[6/30] [desktop] › e2e/site.spec.ts:72:1 › all-properties catalog: offer type, additional filters and filter tags
+[7/30] [desktop] › e2e/site.spec.ts:93:1 › catalog filters, sorting and empty state use the URL
+[8/30] [desktop] › e2e/site.spec.ts:123:1 › detail page gallery opens, navigates by keyboard and restores focus
+[9/30] [desktop] › e2e/site.spec.ts:156:1 › saved properties persist and update the menu counter
+[10/30] [desktop] › e2e/site.spec.ts:178:1 › inquiry form validates and never fakes delivery
+[11/30] [desktop] › e2e/site.spec.ts:192:1 › header menu is an accessible dialog on every screen size
+[12/30] [desktop] › e2e/site.spec.ts:207:1 › header is transparent over the hero and turns solid and compact on scroll
+[13/30] [desktop] › e2e/site.spec.ts:238:1 › hero starts at the top, leaves the search visible and downloads one photo
+[14/30] [desktop] › e2e/site.spec.ts:270:1 › unknown property returns 404
+[15/30] [desktop] › e2e/site.spec.ts:276:1 › no horizontal overflow at 320px
+[16/30] [mobile] › e2e/site.spec.ts:6:1 › homepage hero shows the approved copy
+[17/30] [mobile] › e2e/site.spec.ts:14:1 › homepage search: "Sve" default, live count, dependent neighbourhoods
+[18/30] [mobile] › e2e/site.spec.ts:31:1 › homepage search forwards sale filters to the catalog
+[19/30] [mobile] › e2e/site.spec.ts:72:1 › all-properties catalog: offer type, additional filters and filter tags
+[20/30] [mobile] › e2e/site.spec.ts:93:1 › catalog filters, sorting and empty state use the URL
+[21/30] [mobile] › e2e/site.spec.ts:42:1 › homepage search never mixes rental and sale prices
+[22/30] [mobile] › e2e/site.spec.ts:58:1 › homepage city search leads to a sale catalog with only that city
+[23/30] [mobile] › e2e/site.spec.ts:123:1 › detail page gallery opens, navigates by keyboard and restores focus
+[24/30] [mobile] › e2e/site.spec.ts:156:1 › saved properties persist and update the menu counter
+[25/30] [mobile] › e2e/site.spec.ts:178:1 › inquiry form validates and never fakes delivery
+[26/30] [mobile] › e2e/site.spec.ts:192:1 › header menu is an accessible dialog on every screen size
+[27/30] [mobile] › e2e/site.spec.ts:207:1 › header is transparent over the hero and turns solid and compact on scroll
+[28/30] [mobile] › e2e/site.spec.ts:238:1 › hero starts at the top, leaves the search visible and downloads one photo
+[29/30] [mobile] › e2e/site.spec.ts:270:1 › unknown property returns 404
+[30/30] [mobile] › e2e/site.spec.ts:276:1 › no horizontal overflow at 320px
+  30 passed (8.0s)

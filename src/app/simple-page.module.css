@@ -1,0 +1,19 @@
+.page {
+  padding-top: clamp(var(--space-6), 4vw, var(--space-9));
+  padding-bottom: var(--section-space);
+}
+
+.header {
+  display: grid;
+  gap: var(--space-3);
+  margin-bottom: var(--space-7);
+}
+
+.title {
+  font-size: var(--text-section);
+}
+
+.intro {
+  max-width: 60ch;
+  color: var(--color-muted-foreground);
+}

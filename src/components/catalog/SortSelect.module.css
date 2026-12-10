@@ -1,0 +1,44 @@
+.sort {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.label {
+  font-size: var(--text-meta);
+  font-weight: 600;
+  color: var(--color-muted-foreground);
+  white-space: nowrap;
+}
+
+.select {
+  width: auto;
+  min-width: 12.5rem;
+  background-color: transparent;
+}
+
+@media (max-width: 479px) {
+  .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+  .sort {
+    flex: 1;
+  }
+  .select {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+/* Same height as the catalog filter controls. */
+.select {
+  min-height: 0;
+  height: 2.25rem;
+  min-width: 11rem;
+  border-color: var(--color-border);
+  font-size: 0.875rem;
+}

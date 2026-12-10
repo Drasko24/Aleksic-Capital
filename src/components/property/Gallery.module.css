@@ -1,0 +1,418 @@
+/* Property gallery: one large photograph (swipe on touch, arrows on desktop) with
+ * location and counter over its lower edge, and a strip of thumbnails below. */
+
+.gallery {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.empty {
+  aspect-ratio: 16 / 9;
+  background: var(--color-surface-secondary);
+}
+
+.stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--color-surface-secondary);
+}
+
+.track {
+  display: flex;
+  aspect-ratio: 4 / 3;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.track::-webkit-scrollbar {
+  display: none;
+}
+
+.item {
+  position: relative;
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+}
+
+.open {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.open:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: -4px;
+}
+
+.image {
+  object-fit: cover;
+}
+
+/* Location and counter over the lower edge, on a soft functional scrim. */
+.caption {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-8) var(--space-4) var(--space-3);
+  background: linear-gradient(to top, rgb(20 22 19 / 0.55), rgb(20 22 19 / 0));
+  color: #ffffff;
+  pointer-events: none;
+}
+
+.place {
+  display: flex;
+  gap: 0.35em;
+  min-width: 0;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.placeText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.counter {
+  flex: none;
+}
+
+.illustrative {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  padding: 0.25rem 0.5rem;
+  border-radius: 2px;
+  background: rgb(32 36 33 / 0.72);
+  color: var(--color-on-dark);
+  font-size: 0.75rem;
+  font-weight: 500;
+  pointer-events: none;
+}
+
+.stageNav {
+  position: absolute;
+  top: 50%;
+  display: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.92);
+  color: #181a1f;
+  transform: translateY(-50%);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.stageNav:hover {
+  background: #ffffff;
+}
+
+.stagePrev {
+  left: var(--space-4);
+}
+
+.stageNext {
+  right: var(--space-4);
+}
+
+.viewAll {
+  pointer-events: auto;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.25rem;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.92);
+  color: #181a1f;
+  font: inherit;
+  font-size: var(--text-meta);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: pointer;
+}
+
+.viewAll:hover {
+  background: #ffffff;
+}
+
+/* Item overlays used only by the desktop grid. */
+.bentoPlace,
+.bentoAll {
+  display: none;
+}
+
+/* Desktop (≥1024px): the same track becomes the 1 + 4 bento grid. The stage wrapper is
+ * transparent (display: contents) and the phone controls are hidden. */
+@media (min-width: 1024px) {
+  .gallery {
+    position: relative;
+  }
+  .stage {
+    display: contents;
+  }
+  .stageNav,
+  .caption {
+    display: none;
+  }
+  .track {
+    display: grid;
+    gap: 8px;
+    height: clamp(26rem, 38vw, 36rem);
+    aspect-ratio: auto;
+    overflow: visible;
+    scroll-snap-type: none;
+    grid-template-columns: 3fr 2fr;
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    grid-template-areas: 'a b' 'a c';
+  }
+  .item {
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    border-radius: 3px;
+    background: var(--color-surface-secondary);
+  }
+  .item[data-extra] {
+    display: none;
+  }
+  .item:nth-child(1) {
+    grid-area: a;
+  }
+  .gallery[data-count='1'] .track {
+    grid-template-columns: 1fr;
+    grid-template-areas: 'a' 'a';
+  }
+  .gallery[data-count='2'] .item:nth-child(2) {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+  }
+  .gallery[data-count='3'] .item:nth-child(2) {
+    grid-area: b;
+  }
+  .gallery[data-count='3'] .item:nth-child(3) {
+    grid-area: c;
+  }
+  .gallery[data-count='4'] .track {
+    grid-template-columns: 6fr 2fr 2fr;
+    grid-template-areas: 'a b b' 'a c d';
+  }
+  .gallery[data-count='5'] .track {
+    grid-template-columns: 6fr 2fr 2fr;
+    grid-template-areas: 'a b c' 'a d e';
+  }
+  .gallery[data-count='4'] .item:nth-child(2),
+  .gallery[data-count='5'] .item:nth-child(2) {
+    grid-area: b;
+  }
+  .gallery[data-count='4'] .item:nth-child(3),
+  .gallery[data-count='5'] .item:nth-child(3) {
+    grid-area: c;
+  }
+  .gallery[data-count='4'] .item:nth-child(4),
+  .gallery[data-count='5'] .item:nth-child(4) {
+    grid-area: d;
+  }
+  .gallery[data-count='5'] .item:nth-child(5) {
+    grid-area: e;
+  }
+  .bentoPlace {
+    position: absolute;
+    left: var(--space-3);
+    bottom: var(--space-3);
+    display: block;
+    padding: 0.3125rem 0.625rem;
+    border-radius: 2px;
+    background: rgb(20 22 19 / 0.66);
+    color: #ffffff;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    line-height: 1.3;
+    text-transform: uppercase;
+    pointer-events: none;
+  }
+  .bentoAll {
+    position: absolute;
+    right: var(--space-3);
+    bottom: var(--space-3);
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 2.25rem;
+    padding: 0 0.75rem;
+    border: 0;
+    border-radius: 2px;
+    background: rgb(255 255 255 / 0.92);
+    color: #181a1f;
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color var(--duration-fast) var(--ease-out);
+  }
+  .bentoAll:hover {
+    background: #ffffff;
+  }
+  .bentoAll:focus-visible {
+    outline: 2px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
+  .image {
+    transition: transform 600ms var(--ease-out);
+  }
+  .item:hover .image {
+    transform: scale(1.03);
+  }
+  .illustrative {
+    top: var(--space-3);
+    left: var(--space-3);
+  }
+}
+
+/* Tablets (640–1023px): a wider, flatter swipeable photograph. */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .track {
+    aspect-ratio: 16 / 10;
+  }
+  .stageNav {
+    display: grid;
+  }
+}
+
+.lightbox {
+  width: 100vw;
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #1b1d1a;
+  color: var(--color-on-dark);
+  overflow: hidden;
+}
+
+.lightbox[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.lightbox::backdrop {
+  background: #1b1d1a;
+}
+
+.lightbox :focus-visible {
+  outline-color: var(--color-focus-ring-on-dark);
+}
+
+.lightboxBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
+}
+
+.lightboxCounter {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.lightboxClose,
+.nav {
+  display: inline-grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-on-dark);
+  transition: background-color var(--duration) var(--ease-out);
+}
+
+.lightboxClose:hover,
+.nav:hover {
+  background: rgb(244 241 235 / 0.12);
+}
+
+.lightboxTrack {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  min-height: 0;
+}
+
+.lightboxTrack::-webkit-scrollbar {
+  display: none;
+}
+
+.lightboxSlide {
+  position: relative;
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+}
+
+.lightboxImage {
+  object-fit: contain;
+}
+
+.nav {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  display: none;
+  background: rgb(27 29 26 / 0.55);
+}
+
+.prev {
+  left: var(--space-4);
+}
+
+.next {
+  right: var(--space-4);
+}
+
+.lightboxCaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-5);
+  padding: var(--space-3) var(--space-5) var(--space-4);
+  font-size: var(--text-meta);
+}
+
+.credit {
+  color: var(--color-muted-on-dark);
+}
+
+@media (min-width: 768px) {
+  .nav {
+    display: inline-grid;
+  }
+}

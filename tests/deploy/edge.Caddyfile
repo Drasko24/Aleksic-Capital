@@ -1,0 +1,10 @@
+# Edge za simulaciju (tests/deploy/simulate.sh): kao infra/edge, ali sa lokalnim sertifikatom.
+# Bez trusted_proxies: edge je prvi hop i sam postavlja X-Forwarded-For na adresu klijenta.
+{
+	admin off
+}
+
+ac.test {
+	tls internal
+	reverse_proxy aleksic-capital-web:80
+}

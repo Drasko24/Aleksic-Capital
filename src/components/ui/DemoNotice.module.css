@@ -1,0 +1,18 @@
+.notice {
+  --color-accent-strong: var(--color-accent-on-secondary);
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  padding: var(--space-3) var(--space-4);
+  border-left: 2px solid var(--color-accent);
+  background: var(--color-notice-bg);
+  font-size: var(--text-meta);
+  line-height: var(--leading-meta);
+  color: var(--color-foreground);
+}
+
+.icon {
+  flex-shrink: 0;
+  margin-top: 0.05rem;
+  color: var(--color-accent-strong);
+}

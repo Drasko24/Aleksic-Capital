@@ -1,0 +1,26 @@
+
+> aleksic-capital@0.1.0 test:db
+> vitest run --config vitest.db.config.ts --reporter=dot
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.db.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /Users/petar/Desktop/WEBDEV/Claude Websites/AleksicCapital
+
+stdout | tests/server/memory.test.ts > memorija obrade > 12 MP
+MEM 12MP: file 0 MB, 4000x3000, RSS before 188 MB, peak 253 MB (+65), 457 ms
+
+·stdout | tests/server/memory.test.ts > memorija obrade > ~48 MP
+MEM 48MP: file 1 MB, 8000x6000, RSS before 597 MB, peak 733 MB (+136), 738 ms
+
+················································
+
+ Test Files  7 passed (7)
+      Tests  49 passed (49)
+   Start at  14:07:54
+   Duration  3.11s (tests 91%, import 8%, transform 1%)
+
+    Isolate  7 workers spawned · ~53ms startup each (spawn + environment, per file)
+             at least ~318ms faster with isolate: false — reuses workers across files instead of one per file
+

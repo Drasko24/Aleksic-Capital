@@ -1,0 +1,56 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border: 1px solid var(--color-control-border);
+  color: var(--color-foreground);
+  transition:
+    background-color var(--duration) var(--ease-out),
+    border-color var(--duration) var(--ease-out),
+    color var(--duration) var(--ease-out);
+}
+
+.icon {
+  transition: transform var(--duration) var(--ease-out);
+}
+
+.button:active .icon {
+  transform: scale(0.88);
+}
+
+.button[data-saved] {
+  color: var(--color-accent-dark);
+}
+
+.overlay {
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border-color: transparent;
+  border-radius: 50%;
+  background: var(--color-background);
+}
+
+.overlay:hover {
+  background: var(--color-surface);
+}
+
+.labeled {
+  min-height: 2.75rem;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-control);
+  background: transparent;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.labeled:hover {
+  background: var(--color-secondary-hover);
+  border-color: var(--color-foreground);
+}
+
+.labeled[data-saved] {
+  border-color: var(--color-accent-dark);
+  color: var(--color-accent-strong);
+}

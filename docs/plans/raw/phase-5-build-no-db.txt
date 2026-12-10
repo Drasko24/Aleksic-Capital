@@ -1,0 +1,51 @@
+▲ Next.js 16.4.6 (Turbopack)
+- Environments: .env
+✓ Running next.config.ts took 13ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 2.6s
+  Running TypeScript ...
+  Finished TypeScript in 3.2s ...
+  Collecting page data using 10 workers ...
+  Generating static pages using 10 workers (0/13) ...
+  Generating static pages using 10 workers (3/13) 
+  Generating static pages using 10 workers (6/13) 
+  Generating static pages using 10 workers (9/13) 
+✓ Generating static pages using 10 workers (13/13) in 178ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ƒ /
+├ ○ /_not-found
+├ ƒ /admin
+├ ƒ /admin/nekretnine/[id]
+├ ƒ /admin/nekretnine/[id]/pregled
+├ ƒ /admin/nekretnine/nova
+├ ƒ /admin/tim
+├ ƒ /api/admin/photos
+├ ƒ /api/auth/[...all]
+├ ƒ /api/nekretnine
+├ ○ /icon.svg
+├ ƒ /izdavanje
+├ ○ /kontakt
+├ ƒ /media/[...path]
+├ ƒ /nekretnine
+├ ● /nekretnine/[slug]
+├ ○ /o-nama
+├ ƒ /prijava
+├ ƒ /prodaja
+├ ○ /robots.txt
+├ ○ /sacuvano
+├ ƒ /sitemap.xml
+└   /tim/[slug]
+  ├ ● /tim/ivan-aleksic-1
+  └ ● /tim/ivan-aleksic-2
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+●  (SSG)      prerendered as static HTML (uses generateStaticParams)
+ƒ  (Dynamic)  server-rendered on demand
+
+exit 0

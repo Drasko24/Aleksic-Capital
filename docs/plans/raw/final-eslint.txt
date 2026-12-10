@@ -1,0 +1,7 @@
+
+/Users/petar/Desktop/WEBDEV/Claude Websites/AleksicCapital/docs/security/poc/04-upload-media.poc.ts
+  5:81  warning  'statSync' is defined but never used  @typescript-eslint/no-unused-vars
+
+✖ 1 problem (0 errors, 1 warning)
+
+rc=0

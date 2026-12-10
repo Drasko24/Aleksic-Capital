@@ -1,0 +1,10 @@
+# SAMO lokalni test (nije produkciona infrastruktura): HTTPS sa internim CA, reverse proxy na Next na hostu.
+{
+	auto_https disable_redirects
+	skip_install_trust
+}
+
+https://localhost:8443 {
+	tls internal
+	reverse_proxy {$UPSTREAM_HOST:host.docker.internal}:{$UPSTREAM_PORT}
+}

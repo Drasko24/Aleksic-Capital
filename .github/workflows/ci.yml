@@ -1,0 +1,165 @@
+# Provjere za svaki PR ka main, push na dev i (kroz workflow_call) prije deploy-a. Obrazac: SE ci.yml.
+# Bez tajni: sve vrijednosti ovdje su lažne (.env.example) i važe samo za CI kontejnere.
+name: ci
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [dev]
+  workflow_call:
+
+permissions: {}
+
+env:
+  NODE_VERSION: 24.24.0
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+
+  # test:db kao lokalno: Postgres 17 i Mailpit iz docker-compose.yml (projekat aleksic-capital-dev: testovi se u bazu
+  # spajaju i kroz `docker exec aleksic-capital-dev-db-1`, pa kontejner mora imati to ime). Uloge i test baze pravi
+  # scripts/db/init-roles.sh pri prvom pokretanju; tests/global-setup.ts je i sam osigurava (deploy/db-roles.sh) i
+  # primjenjuje migracije kao owner (svjež Postgres nema tabele), pa redoslijed koraka ne zavisi od ranijih pokretanja.
+  # Build za HTTP testove radi isti global-setup.
+  test-db:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: .env za testove (lažne vrijednosti iz .env.example)
+        run: cp .env.example .env
+      - name: "Playwright browseri (tests/security/jsonld-xss.test.ts: chromium i webkit)"
+        run: npx playwright install --with-deps chromium webkit
+      - name: Postgres 17 i Mailpit
+        run: docker compose up -d --wait --wait-timeout 120
+      - name: Caddy slika za tests/auth/caddy-tls.test.ts
+        run: docker pull caddy:2-alpine
+      - run: npm run test:db
+      - name: Logovi pri padu
+        if: failure()
+        run: docker compose logs --no-color --tail 80
+      - name: Čišćenje
+        if: always()
+        run: docker compose down -v --remove-orphans
+
+  # Playwright (e2e) samo za main: spor je, a PR i dev već prolaze ostalo. Isto važi kad ga zove deploy.yml.
+  e2e:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: cp .env.example .env
+      - run: docker compose up -d --wait --wait-timeout 120
+      - name: Browseri (chromium i webkit za projekat upload-webkit)
+        run: npx playwright install --with-deps chromium webkit
+      - run: npx playwright test --reporter=line
+      - name: Logovi pri padu
+        if: failure()
+        run: docker compose logs --no-color --tail 80
+      - name: Čišćenje
+        if: always()
+        run: docker compose down -v --remove-orphans
+
+  gitleaks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # Gitleaks Action sam gradi opseg `<prvi commit>^..HEAD`, što pada jer repo ima root commite
+      # bez roditelja. Zato se pinovani binar (provjera SHA-256) pokreće direktno nad cijelom istorijom.
+      # .gitleaksignore se čita iz korijena repoa; --redact skriva tajne u logu; nalaz ili greška = exit 1.
+      - name: Gitleaks (cijela istorija)
+        env:
+          GITLEAKS_VERSION: 8.30.1
+          GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          set -euo pipefail
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -fsSL -o "${RUNNER_TEMP}/${archive}" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archive}"
+          echo "${GITLEAKS_SHA256}  ${RUNNER_TEMP}/${archive}" | sha256sum -c -
+          tar -xzf "${RUNNER_TEMP}/${archive}" -C "${RUNNER_TEMP}" gitleaks
+          "${RUNNER_TEMP}/gitleaks" git --log-opts="--all" --redact --verbose --exit-code 1 --no-banner .
+
+  # Isti Dockerfile kao produkcija, bez pusha: ugovor deploy/ bundle-a, provjera image-a (bez dev alata, sharp),
+  # simulacija produkcije (tests/deploy/simulate.sh) i Trivy (CRITICAL/HIGH sa popravkom blokira).
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # simulate.sh: test kompatibilnosti traži stariji commit
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64
+          push: false
+          load: true
+          provenance: false
+          tags: aleksic-capital:ci
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Docker potvrđuje compose.yml (sintaksa i interpolacija, lažni IMAGE_TAG)
+        run: |
+          d=$(mktemp -d); echo SENTINEL=1 > "$d/.env"
+          IMAGE_TAG=0123456789abcdef0123456789abcdef01234567 docker compose --project-directory "$d" -f deploy/compose.yml --profile migrate --profile import config --quiet
+      - name: Ugovor deploy/ (compose.yml, Caddyfile)
+        run: node --test tests/deploy/compose-contract.test.mjs
+      - name: Image bez dev alata, USER node, sharp, skripte
+        run: bash tests/deploy/image-check.sh aleksic-capital:ci
+      - name: Simulacija produkcije (edge, web, app, db)
+        run: bash tests/deploy/simulate.sh
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.70.0
+          image-ref: aleksic-capital:ci
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"

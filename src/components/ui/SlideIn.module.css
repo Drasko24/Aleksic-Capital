@@ -1,0 +1,24 @@
+/* Transform + opacity only: no layout shift. Hidden only after mount (see SlideIn.tsx). */
+.slide {
+  transition:
+    transform 800ms var(--ease-out),
+    opacity 800ms var(--ease-out);
+}
+
+.slide[data-state='hidden'] {
+  opacity: 0;
+  transition: none;
+}
+
+.slide[data-state='hidden'][data-from='left'] {
+  transform: translateX(-14vw);
+}
+
+.slide[data-state='hidden'][data-from='right'] {
+  transform: translateX(14vw);
+}
+
+.slide[data-state='shown'] {
+  opacity: 1;
+  transform: none;
+}

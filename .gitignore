@@ -1,0 +1,27 @@
+node_modules/
+.next/
+.next-*/
+out/
+coverage/
+test-results/
+playwright-report/
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts
+.env*
+!.env.example
+.claude/settings.local.json
+.claude/.headroom_wrap_marker.json
+/screenshots/
+/assets/source-images/
+/data/
+
+# sirovi izlazi bezbjednosne recenzije
+docs/security/raw/
+
+# sirove fotografije i opisi stvarnih stanova (privatni podaci)
+docs/assets/raw/STANOVI/
+
+# izlazi skripti (logovi uvoza, kontakt listovi); Playwright briše test-results/, pa ovdje ne idu
+.artifacts/
+tests/deploy/.site/

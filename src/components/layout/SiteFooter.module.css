@@ -1,0 +1,99 @@
+.footer {
+  background: var(--color-surface-secondary);
+  color: var(--color-on-dark);
+  padding-top: var(--space-9);
+}
+
+.grid {
+  display: grid;
+  gap: var(--space-7) var(--grid-gap);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding-bottom: var(--space-8);
+}
+
+.identity {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+}
+
+.tagline {
+  max-width: 28ch;
+  color: var(--color-muted-on-dark);
+  font-size: var(--text-body-small);
+}
+
+.column {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+}
+
+.heading {
+  font-family: var(--font-sans);
+  font-size: var(--text-meta);
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--color-muted-on-dark);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.25rem;
+  font-size: var(--text-body-small);
+  text-decoration: none;
+}
+
+/* Hover and tap: champagne text, no underline (#A88D60 by day, #D4AF7A at night = --color-accent). */
+.link {
+  transition: color var(--duration) var(--ease-out);
+}
+
+.link:hover,
+.link:active {
+  color: var(--color-accent);
+}
+
+.plain {
+  font-size: var(--text-body-small);
+}
+
+.bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-6);
+  padding-block: var(--space-5);
+  border-top: 1px solid var(--color-border-on-dark);
+  font-size: var(--text-meta);
+  color: var(--color-muted-on-dark);
+}
+
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+  }
+  .identity {
+    grid-column: auto;
+  }
+}
+
+.footer :focus-visible {
+  outline-color: var(--color-focus-ring-on-dark);
+}
+
+/* Day: light footer (#EFECE6) — the on-dark tokens are remapped to dark-on-light for this block. */
+:global(:root:not([data-theme='night'])) .footer {
+  --color-on-dark: #181a1f;
+  --color-muted-on-dark: #5c616b;
+  --color-border-on-dark: #e2ddd5;
+  --color-focus-ring-on-dark: #9e7647;
+}
+
+/* Night: footer is the elevated surface (#16191E) on the #0D0F12 contact section. */
+:global(:root[data-theme='night']) .footer {
+  background: var(--color-surface);
+}

@@ -1,0 +1,10 @@
+Svjež next start (port 3363). JPEG 8000×6250 (50.0 MP), 3.9 MB.
+RSS servera (proces + djeca): svjež start 219 MB; poslije zagrijavanja (5 javnih stranica) 226 MB.
+Upload 1 × ~50 MP: status 201, 983 ms. VRH 453 MB, PRIRAŠTAJ (vrh − zagrijana bazna) 227 MB, 3 s poslije obrade 453 MB.
+Serija 1: statusi 201,201,201,201,503,503,503; RSS 3 s poslije obrade 433 MB
+Serija 2: statusi 201,201,503,503,201,201,503; RSS 3 s poslije obrade 450 MB
+Serija 3: statusi 201,201,503,503,503,201,201; RSS 3 s poslije obrade 467 MB
+Serija 4: statusi 201,201,503,503,201,201,503; RSS 3 s poslije obrade 475 MB
+Serija 5: statusi 201,201,201,201,503,503,503; RSS 3 s poslije obrade 475 MB
+RSS u mirovanju po serijama (MB): 433 → 450 → 467 → 475 → 475; rast serija 1→5: 42 MB; vrh tokom serija 731 MB.
+Orphans --delete: 44 pokretanja (44 dok je upload trajao); statusi uploada 201,201,201; ukupno obrisano 1 (planirani stari orphan).

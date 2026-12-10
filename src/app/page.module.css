@@ -1,0 +1,13 @@
+.section {
+  padding-block: var(--section-space);
+}
+
+.locations {
+  padding-top: 0;
+}
+
+/* Night: second section is a full-width contrasting band (#16191E), so it needs its own top padding. */
+:global(:root[data-theme='night']) .locations {
+  padding-top: var(--section-space);
+  background: var(--color-surface-secondary);
+}

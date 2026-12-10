@@ -1,0 +1,174 @@
+/* Team cards: portrait on top (clean, no overlay), information block below.
+ * Two columns on desktop, stacked on mobile; equal card heights. */
+
+.grid {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.item {
+  display: flex;
+  min-width: 0;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--color-surface);
+}
+
+/* One framing for every portrait; per-member zoom (config) equalises head size. */
+.portrait {
+  position: relative;
+  width: 50%; /* half the card width, centred */
+  margin: var(--space-5) auto 0;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #ffffff; /* portraits are cut out on white */
+}
+
+.image {
+  object-fit: cover;
+  object-position: 50% 0;
+  transition: transform 700ms var(--ease-out);
+}
+
+.body {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-5);
+}
+
+.name {
+  font-size: clamp(1.5rem, 1.3rem + 0.7vw, 1.875rem);
+  line-height: 1.15;
+}
+
+/* Stretched link: the whole card opens the biography. */
+.link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.link:focus-visible {
+  outline: none;
+}
+
+.card:has(.link:focus-visible) {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 3px;
+}
+
+.role {
+  font-size: var(--text-meta);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--color-accent-strong);
+}
+
+.excerpt {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  overflow: hidden;
+  margin-top: var(--space-2);
+  color: var(--color-muted-foreground);
+  font-size: var(--text-body-small);
+  line-height: 1.65;
+}
+
+/* Statistics row: big numerals, small labels, one vertical hairline between. */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: auto;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.stats > div {
+  display: grid;
+  gap: 0.125rem;
+  padding-block: var(--space-4) var(--space-1);
+}
+
+.stat + .stat {
+  padding-left: var(--space-5);
+  border-left: 1px solid var(--color-border);
+}
+
+.value {
+  order: 1;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 2.25rem;
+  line-height: 1;
+  color: var(--color-foreground);
+}
+
+.label {
+  order: 2;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-muted-foreground);
+}
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-foreground);
+}
+
+.more svg {
+  transition: transform var(--duration) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .card:hover .image {
+    transform: scale(1.03);
+  }
+  .card:hover .more svg {
+    transform: translateX(4px);
+  }
+  .card:hover .more {
+    color: var(--color-accent-strong);
+  }
+}
+
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: calc(var(--space-6) * 2); /* 64px: twice the previous gap */
+    width: 60%; /* cards 40% smaller than the full container width */
+    margin-inline: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .image,
+  .more svg {
+    transition: none;
+  }
+}

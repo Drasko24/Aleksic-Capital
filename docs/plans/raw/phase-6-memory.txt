@@ -1,0 +1,6 @@
+6 paralelnih zahtjeva >15 MB: svi 413 (RSS prije 483 MB, vrh 486 MB). 4 paralelne slike 52 MP: svi 400 too_many_pixels (RSS vrh 486 MB).
+5 paralelnih uploada, pravi JPEG 12 MP (4000×3000), veličine MB: 2.7, 2.8, 4.1, 1.9, 4.3
+statusi: 503, 201, 201, 503, 503
+RSS servera (proces + djeca): prije 487 MB, vrh 499 MB, trajanje 1487 ms
+10 paralelnih uploada: statusi 201, 503, 503, 201, 503, 503, 503, 503, 503, 503 (503: 8); RSS prije 499 MB, vrh 514 MB, trajanje 1268 ms
+Odbijeni su ponovljeni sa istim uploadId: ukupno 10 fotografija, bez duplikata.
