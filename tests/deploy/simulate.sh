@@ -69,24 +69,37 @@ wait_health() { # <broj pokušaja>
   return 1
 }
 
+# Fajlove u $SITE prave kontejneri (npr. UID 1000), a runner je drugi korisnik: sa hosta rm pada (Docker Desktop to maskira).
+# Zato se sadržaj briše kroz kontejner (već povučena Caddy/alpine slika), pa tek onda sa hosta.
+wipe_site() {
+  [[ -e $SITE ]] || return 0
+  docker run --rm -v "$SITE:/d" --entrypoint sh "$EDGE_CADDY" -c 'rm -rf /d/* /d/.[!.]* /d/..?*' >/dev/null 2>&1
+  rm -rf "$SITE" 2>/dev/null
+  [[ ! -e $SITE ]]
+}
+
 cleanup() {
-  local rc=$? # izlaz skripte određuju provjere, nikad čišćenje (na Linuxu fajlovi kontejnera mogu biti tuđi, pa rm pada)
+  local rc=$? crc=0 # rc = ishod provjera; čišćenje ga ne prikriva, a njegova greška se nikad ne guta
   set +e
   compose --profile migrate --profile import down -v --remove-orphans >/dev/null 2>&1 || true
   docker rm -f ac-sim-edge >/dev/null 2>&1 || true
   ((CREATED_EDGE)) && docker network rm edge >/dev/null 2>&1 || true
   [[ -n $OLD_IMAGE ]] && docker rmi -f "$OLD_IMAGE" >/dev/null 2>&1 || true
-  rm -rf "$SITE" 2>/dev/null || { chmod -R u+rwX "$SITE" 2>/dev/null; rm -rf "$SITE" 2>/dev/null; }
-  if [[ -e $SITE ]]; then # fajlovi drugog uid-a: briše kontejner
-    docker run --rm -v "$SITE:/s" --entrypoint sh "$IMAGE" -c 'rm -rf /s/* /s/.[!.]* 2>/dev/null' >/dev/null 2>&1
-    rm -rf "$SITE" 2>/dev/null
+  if ! wipe_site; then
+    echo "cleanup: $SITE se nije dao obrisati (fajlovi drugog korisnika?):" >&2
+    ls -la "$SITE" 2>&1 | head -n 10 | sed 's/^/cleanup:   /' >&2
+    crc=1
+  fi
+  if ((rc == 0 && crc != 0)); then
+    echo "cleanup: provjere su prošle, ali čišćenje nije; izlaz 1" >&2
+    exit 1
   fi
   exit "$rc"
 }
 trap cleanup EXIT
 
 echo "== image $IMAGE"
-rm -rf "$SITE" && mkdir -p "$SITE/bundle" "$SITE/state" "$SITE/uploads" "$SITE/import" "$SITE/in"
+wipe_site && mkdir -p "$SITE/bundle" "$SITE/state" "$SITE/uploads" "$SITE/import" "$SITE/in"
 git archive --format=tar HEAD:deploy | tar -x -C "$SITE/bundle"
 BUNDLE_HASH=$(sh tests/deploy/bundle-hash.sh "$SITE/bundle")
 if [[ ${SKIP_BUILD:-} != 1 ]] || ! docker image inspect "$IMAGE" >/dev/null 2>&1; then
