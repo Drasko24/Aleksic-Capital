@@ -7,6 +7,8 @@ const isProd = process.env.NODE_ENV === 'production';
 const nextConfig: NextConfig = {
   // Testovi grade i služe iz svog direktorija (NEXT_DIST_DIR), da nikad ne dijele keš s dev serverom.
   distDir: process.env.NEXT_DIST_DIR || '.next',
+  // Docker image (Dockerfile) gradi samostalni server; obični build i `next start` u testovima ostaju kakvi jesu.
+  ...(process.env.NEXT_OUTPUT_STANDALONE === '1' && { output: 'standalone' as const }),
   // Samo dev: `npm run dev:lan` (telefon u lokalnoj mreži) dozvoljava dev resurse sa LAN adrese. U produkciji se ne koristi.
   // Bez ovoga Next 16 blokira /_next/hmr i klijentske dev resurse za origin koji nije `localhost` (npr. 127.0.0.1), pa se
   // stranica ne hidrira i header ostaje statičan.
