@@ -31,4 +31,5 @@ export const AUDIT_LABELS: Record<string, string> = {
   'property.cover_changed': 'Naslovna fotografija promijenjena',
   'property.photo_files_cleanup_failed': 'Brisanje fajlova fotografije nije uspjelo',
   'property.cache_invalidation_failed': 'Osvježavanje javnog sajta nije uspjelo',
+  'property.imported': 'Uvoz oglasa iz skripte',
 };

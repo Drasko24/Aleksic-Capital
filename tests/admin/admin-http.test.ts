@@ -219,7 +219,13 @@ describe('izolacija Data Cache-a između dvije baze na ISTOM buildu, bez brisanj
   beforeAll(async () => {
     await ins(env.owner, 'P5http Izolacija iz baze A');
     await ins(ownerB, 'P5http Izolacija iz baze B');
-  });
+    // Uzrok nestabilnosti: raniji testovi u fajlu griju keš servera A (indeks `catalog`), a ovaj test umeće redove direktno u
+    // bazu, bez invalidacije; pa je /prodaja bez novog oglasa kad se test pokrene poslije njih (a prolazi kad se pokrene sam).
+    // Zato server A ovdje kreće hladan (novi proces, obrisan keš) NAKON umetanja. Sesija iz DB-a važi i dalje.
+    await server.stop();
+    server = await startServer(PORT_A, { TRUSTED_PROXIES: '127.0.0.1' });
+  }, 120_000);
+
   afterAll(async () => {
     await serverB?.stop();
   });

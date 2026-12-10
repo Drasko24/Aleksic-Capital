@@ -121,7 +121,7 @@ async function lockProperty(t: Tx, id: string) {
   return row ?? null;
 }
 
-const log = (t: Tx, actorId: string, action: AuditAction, id: string, details: Record<string, unknown>) =>
+const log = (t: Tx, actorId: string | null, action: AuditAction, id: string, details: Record<string, unknown>) =>
   audit(t, { action, actorId, entity: 'property', entityId: id, details });
 
 // ---- Kreiranje -----------------------------------------------------------------------------------------------------------
@@ -135,7 +135,7 @@ async function freeSlug(t: Tx, base: string): Promise<string> {
   }
 }
 
-export async function createProperty(db: Db, actorId: string, input: PropertyInput): Promise<MutationResult> {
+export async function createProperty(db: Db, actorId: string | null, input: PropertyInput): Promise<MutationResult> {
   for (let attempt = 0; attempt < 6; attempt++) {
     const id = randomUUID();
     const result = await tx(db, async (t): Promise<MutationResult> => {
@@ -168,7 +168,7 @@ export async function createProperty(db: Db, actorId: string, input: PropertyInp
 }
 
 // ---- Izmjena -------------------------------------------------------------------------------------------------------------
-export async function updateProperty(db: Db, actorId: string, id: string, input: PropertyInput): Promise<MutationResult> {
+export async function updateProperty(db: Db, actorId: string | null, id: string, input: PropertyInput): Promise<MutationResult> {
   return tx(db, async (t): Promise<MutationResult> => {
     const before = await lockProperty(t, id);
     if (!before) return fail('not_found', 'Oglas ne postoji.');
@@ -193,7 +193,7 @@ export async function updateProperty(db: Db, actorId: string, id: string, input:
 }
 
 // ---- Status objave -------------------------------------------------------------------------------------------------------
-export async function setPublication(db: Db, actorId: string, id: string, to: Exclude<Publication, 'draft'>): Promise<MutationResult> {
+export async function setPublication(db: Db, actorId: string | null, id: string, to: Exclude<Publication, 'draft'>): Promise<MutationResult> {
   return tx(db, async (t): Promise<MutationResult> => {
     const before = await lockProperty(t, id);
     if (!before) return fail('not_found', 'Oglas ne postoji.');
@@ -217,7 +217,7 @@ export async function setPublication(db: Db, actorId: string, id: string, to: Ex
   });
 }
 
-export async function setAvailability(db: Db, actorId: string, id: string, to: (typeof AVAILABILITIES)[number]): Promise<MutationResult> {
+export async function setAvailability(db: Db, actorId: string | null, id: string, to: (typeof AVAILABILITIES)[number]): Promise<MutationResult> {
   return tx(db, async (t): Promise<MutationResult> => {
     const before = await lockProperty(t, id);
     if (!before) return fail('not_found', 'Oglas ne postoji.');
@@ -234,7 +234,7 @@ export async function setAvailability(db: Db, actorId: string, id: string, to: (
 /** Ključ advisory lock-a: serijalizuje SVE promjene istaknutih (provjera broja + upis), pa dva paralelna zahtjeva ne mogu probiti granicu. */
 const FEATURED_LOCK = sql`pg_advisory_xact_lock(hashtext('ac:featured-limit'))`;
 
-export async function setFeatured(db: Db, actorId: string, id: string, featured: boolean): Promise<MutationResult> {
+export async function setFeatured(db: Db, actorId: string | null, id: string, featured: boolean): Promise<MutationResult> {
   return tx(db, async (t): Promise<MutationResult> => {
     await t.execute(sql`SELECT ${FEATURED_LOCK}`);
     const before = await lockProperty(t, id);
@@ -251,7 +251,7 @@ export async function setFeatured(db: Db, actorId: string, id: string, featured:
 }
 
 // ---- Brisanje (samo draft) -----------------------------------------------------------------------------------------------
-export async function deleteDraft(db: Db, actorId: string, id: string): Promise<MutationResult> {
+export async function deleteDraft(db: Db, actorId: string | null, id: string): Promise<MutationResult> {
   return tx(db, async (t): Promise<MutationResult> => {
     const before = await lockProperty(t, id);
     if (!before) return fail('not_found', 'Oglas ne postoji.');

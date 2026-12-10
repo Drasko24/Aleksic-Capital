@@ -1,6 +1,6 @@
 import Link from 'next/link';
-import { agency } from '@/config/agency';
 import { cityIds, getCity } from '@/data/locations';
+import { showDemoNotice } from '@/data/demo-notice';
 import { propertyRepository } from '@/data/repository';
 import { plural } from '@/lib/format';
 import { buildFacets } from '@/lib/properties/facets';
@@ -40,7 +40,7 @@ export const catalogCopy: Record<CatalogScope, { title: string; intro: string }>
 /** Shared catalog for /nekretnine (all), /prodaja and /izdavanje. All state lives in URL params. */
 export async function CatalogView({ scope, searchParams }: { scope: CatalogScope; searchParams: SearchParamsInput }) {
   const filters = parseFilters(searchParams, cityIds);
-  const [result, index] = await Promise.all([propertyRepository.list(scope, filters), propertyRepository.listFilterIndex()]);
+  const [result, index, demoNotice] = await Promise.all([propertyRepository.list(scope, filters), propertyRepository.listFilterIndex(), showDemoNotice()]);
   const facets = buildFacets(index);
   const basePath = scopePath(scope);
   const city = filters.city ? getCity(filters.city) : undefined;
@@ -82,7 +82,7 @@ export async function CatalogView({ scope, searchParams }: { scope: CatalogScope
             <SortSelect />
           </div>
 
-          {agency.demoMode && result.total > 0 && (
+          {demoNotice && result.total > 0 && (
             <DemoNotice className={styles.notice}>
               Svi prikazani oglasi su demonstracijski primjeri sa ilustrativnim fotografijama, a ne stvarna ponuda
               agencije.

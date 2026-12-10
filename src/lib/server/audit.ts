@@ -40,7 +40,8 @@ export type AuditAction =
   | 'property.photos_reordered'
   | 'property.cover_changed'
   | 'property.photo_files_cleanup_failed'
-  | 'property.cache_invalidation_failed';
+  | 'property.cache_invalidation_failed'
+  | 'property.imported';
 
 const SENSITIVE_KEY = /pass|pwd|token|secret|cookie|authorization|email|hash|otp|code|session[-_]?id/i;
 const EMAIL_VALUE = /[^\s@]+@[^\s@]+\.[^\s@]+/;

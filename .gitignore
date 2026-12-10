@@ -18,3 +18,9 @@ next-env.d.ts
 
 # sirovi izlazi bezbjednosne recenzije
 docs/security/raw/
+
+# sirove fotografije i opisi stvarnih stanova (privatni podaci)
+docs/assets/raw/STANOVI/
+
+# izlazi skripti (logovi uvoza, kontakt listovi); Playwright briše test-results/, pa ovdje ne idu
+.artifacts/

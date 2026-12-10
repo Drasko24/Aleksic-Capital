@@ -1,8 +1,12 @@
 import type { MetadataRoute } from 'next';
-import { agency, siteUrl } from '@/config/agency';
+import { siteUrl } from '@/config/agency';
+import { isIndexable } from '@/config/indexing';
+
+// Čita env pri svakom zahtjevu (ne pri buildu).
+export const dynamic = 'force-dynamic';
 
 export default function robots(): MetadataRoute.Robots {
-  // While the site shows demonstration content it must not be indexed.
-  if (agency.demoMode) return { rules: { userAgent: '*', disallow: '/' } };
+  // Bez SITE_INDEXABLE=true sajt se ne indeksira.
+  if (!isIndexable()) return { rules: { userAgent: '*', disallow: '/' } };
   return { rules: { userAgent: '*', allow: '/', disallow: ['/api/', '/sacuvano'] }, sitemap: `${siteUrl}/sitemap.xml` };
 }
