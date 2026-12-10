@@ -30,6 +30,8 @@ const journalCount = async () =>
 
 describe("scripts/migrate.mjs", () => {
   it("već primijenjene migracije: exit 0 i 0 novih", () => {
+    // Ne zavisi od toga je li global setup već migrirao: prvi prolaz dovodi bazu u stanje „sve primijenjeno”.
+    expect(run().status).toBe(0);
     const r = run();
     expect(r.status).toBe(0);
     expect(r.out).toContain("Primijenjeno migracija: 0");

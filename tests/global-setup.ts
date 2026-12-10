@@ -1,7 +1,7 @@
 // Gradi produkcijski build za HTTP testove u .next-test (nikad .next dev servera), bez baze (DATABASE_URL prazan),
 // i preskače gradnju ako je build svjež u odnosu na izvorni kod.
-import { execFileSync } from 'node:child_process';
-import { readdirSync, statSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 
 const DIST = '.next-test';
@@ -36,7 +36,44 @@ async function dropStrayTestObjects() {
   }
 }
 
+const CONTAINER = 'aleksic-capital-dev-db-1';
+// Baze koje testovi i Playwright očekuju (isto kao scripts/db/init-roles.sh). Migrira se samo _test; _b_test i _e2e
+// dobijaju šemu od vlastitih testova (admin-http, e2e-prepare).
+const APP_DATABASES = ['aleksic_capital_test', 'aleksic_capital_b_test', 'aleksic_capital_e2e'];
+
+function adminPsql(db: string, input: string, env: string[] = []) {
+  const args = ['exec', '-i', ...env.flatMap((e) => ['-e', e]), CONTAINER, 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'ac_admin', '-d', db, '-At'];
+  return execFileSync('docker', args, { input, stdio: ['pipe', 'pipe', 'pipe'] }).toString();
+}
+
+/**
+ * Hermetičnost: na praznom serveru (svjež Postgres u CI-ju) pravi test baze, uloge i grantove istom skriptom kao deploy
+ * (deploy/db-roles.sh, po bazi), pa primjenjuje migracije kao owner. Idempotentno; nikad ne dira dev bazu.
+ * Kontejner ima ime iz docker-compose.yml (projekat aleksic-capital-dev), isto kao u tests/db/migration-chain.test.ts.
+ */
+async function ensureTestDatabases() {
+  const { testUrls } = await import('./db/guard');
+  let urls: ReturnType<typeof testUrls>;
+  try {
+    urls = testUrls();
+  } catch {
+    return; // bez TEST_* konfiguracije (npr. samo unit testovi) nema šta pripremati
+  }
+  const rolesScript = readFileSync('deploy/db-roles.sh', 'utf8');
+  for (const db of APP_DATABASES) {
+    if (!/^[a-z0-9_]+_(test|e2e)$/.test(db)) throw new Error(`ensureTestDatabases: neočekivano ime baze ${db}`);
+    adminPsql('postgres', `SELECT 'CREATE DATABASE ${db}' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = '${db}') \\gexec\n`);
+    execFileSync('docker', ['exec', '-i', '-e', `POSTGRES_DB=${db}`, CONTAINER, 'sh', '-s'], { input: rolesScript, stdio: ['pipe', 'pipe', 'pipe'] });
+  }
+  const r = spawnSync(process.execPath, ['scripts/migrate.mjs'], {
+    env: { ...process.env, MIGRATE_DATABASE_URL: urls.owner },
+    encoding: 'utf8',
+  });
+  if (r.status !== 0) throw new Error(`migracije _test baze nisu prošle: ${(r.stdout ?? '') + (r.stderr ?? '')}`.replace(/postgres:\/\/\S+/g, '[url]'));
+}
+
 export default async function setup() {
+  await ensureTestDatabases();
   await dropStrayTestObjects();
   let builtAt = 0;
   try {

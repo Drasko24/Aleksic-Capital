@@ -35,7 +35,9 @@ jobs:
 
   # test:db kao lokalno: Postgres 17 i Mailpit iz docker-compose.yml (projekat aleksic-capital-dev: testovi se u bazu
   # spajaju i kroz `docker exec aleksic-capital-dev-db-1`, pa kontejner mora imati to ime). Uloge i test baze pravi
-  # scripts/db/init-roles.sh pri prvom pokretanju. Build za HTTP testove radi tests/global-setup.ts.
+  # scripts/db/init-roles.sh pri prvom pokretanju; tests/global-setup.ts je i sam osigurava (deploy/db-roles.sh) i
+  # primjenjuje migracije kao owner (svjež Postgres nema tabele), pa redoslijed koraka ne zavisi od ranijih pokretanja.
+  # Build za HTTP testove radi isti global-setup.
   test-db:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
