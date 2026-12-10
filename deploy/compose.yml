@@ -16,14 +16,9 @@ x-hardening: &hardening
 
 x-image: &image ghcr.io/drasko24/aleksic-capital:${IMAGE_TAG:?IMAGE_TAG nije postavljen}
 
-# Uploads na /data (mrežni disk). Bez create_host_path kontejner ne starta ako /data nije montiran.
+# Uploads na /data (mrežni disk): mount je napisan eksplicitno u app, web i import (bez YAML anchora).
+# create_host_path: false — bez toga kontejner ne bi odbio start kad /data nije montiran.
 # Vlasnik foldera na serveru je 1000:1000 (USER node u Dockerfile-u).
-x-uploads: &uploads
-  type: bind
-  source: /data/sites/aleksic-capital/uploads
-  target: /app/uploads
-  bind:
-    create_host_path: false
 
 # App ne smije imati lozinke vlasnika i superuser-a baze (ac_app: samo DML). `environment` ima prednost
 # nad env_file, pa se ovdje prazne.
@@ -110,7 +105,11 @@ services:
       start_period: 20s
       retries: 3
     volumes:
-      - *uploads
+      - type: bind
+        source: /data/sites/aleksic-capital/uploads
+        target: /app/uploads
+        bind:
+          create_host_path: false
     # egress: samo app izlazi na internet (SMTP, HIBP).
     networks: [internal, egress]
 
@@ -144,9 +143,12 @@ services:
       # Sam bundle/, ne bundle/caddy: kopiranje bundle-a (find -mindepth 1 -delete) briše i pravi
       # ponovo sve ispod bundle/, a mount obrisanog foldera bi ostao prazan.
       - ./bundle:/etc/ac-bundle:ro
-      - <<: *uploads
+      - type: bind
+        source: /data/sites/aleksic-capital/uploads
         target: /srv/uploads
         read_only: true
+        bind:
+          create_host_path: false
     networks:
       internal:
         # TRUSTED_PROXIES app-a (.env) sadrži ovu adresu.
@@ -180,7 +182,11 @@ services:
         read_only: true
         bind:
           create_host_path: false
-      - *uploads
+      - type: bind
+        source: /data/sites/aleksic-capital/uploads
+        target: /app/uploads
+        bind:
+          create_host_path: false
     networks: [internal]
 
 volumes:

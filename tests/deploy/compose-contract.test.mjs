@@ -89,17 +89,22 @@ test('uploads: bind dugom sintaksom, create_host_path false; web ga čita samo z
     const v = svc[n].volumes.find((x) => x.target === '/app/uploads');
     assert.equal(v.type, 'bind');
     assert.equal(v.source, '/data/sites/aleksic-capital/uploads');
-    assert.equal(v.bind.create_host_path, false);
+    assert.equal(v.bind?.create_host_path ?? false, false);
     assert.ok(!v.read_only);
   }
   const w = svc.web.volumes.find((x) => x.target === '/srv/uploads');
   assert.equal(w.source, '/data/sites/aleksic-capital/uploads');
   assert.equal(w.read_only, true);
-  assert.equal(w.bind.create_host_path, false);
+  assert.equal(w.bind?.create_host_path ?? false, false);
   const imp = svc.import.volumes.find((x) => x.target === '/import');
   assert.equal(imp.source, '/data/sites/aleksic-capital/import');
   assert.equal(imp.read_only, true);
-  assert.equal(imp.bind.create_host_path, false);
+  assert.equal(imp.bind?.create_host_path ?? false, false);
+  // `docker compose config` (po verziji) izostavlja false, pa se izričitost provjerava i u izvornom fajlu:
+  // app, web, import/uploads i import/import; i nijedan YAML anchor za uploads.
+  assert.equal((raw.replace(/^\s*#.*$/gm, '').match(/create_host_path: false/g) ?? []).length, 4);
+  assert.ok(!/create_host_path: true/.test(raw));
+  assert.ok(!/\*uploads|&uploads/.test(raw));
   assert.deepEqual(svc.import.profiles, ['import']);
   assert.deepEqual(svc.import.entrypoint, ['node', 'scripts/import-stanovi.mjs']);
 });

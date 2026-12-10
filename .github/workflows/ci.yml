@@ -136,6 +136,10 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: ${{ env.NODE_VERSION }}
+      - name: Docker potvrđuje compose.yml (sintaksa i interpolacija, lažni IMAGE_TAG)
+        run: |
+          d=$(mktemp -d); echo SENTINEL=1 > "$d/.env"
+          IMAGE_TAG=0123456789abcdef0123456789abcdef01234567 docker compose --project-directory "$d" -f deploy/compose.yml --profile migrate --profile import config --quiet
       - name: Ugovor deploy/ (compose.yml, Caddyfile)
         run: node --test tests/deploy/compose-contract.test.mjs
       - name: Image bez dev alata, USER node, sharp, skripte
