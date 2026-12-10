@@ -1,0 +1,158 @@
+# Deploy na server (infra: docs/site-contract.md). Obrazac: SE deploy.yml.
+#   push na main      -> ci.yml -> build + Trivy -> isti image u GHCR (tag = pun SHA) -> deploy
+#   workflow_dispatch -> rollback na postojeći image (ulaz sha), bez builda, samo sa main
+# Zaštita je u uslovima `if` (samo main) i u okruženju `production` (tajne deploy-a). Korisnički ulaz (inputs.sha)
+# ide samo kroz env i provjerava se regexom prije upotrebe; nikad direktno u `run:`.
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: "Pun (40 hex) commit SHA image-a za rollback"
+        required: true
+        type: string
+
+permissions: {}
+
+# Cijeli tok po sajtu, ne samo deploy job: inače build-ovi dva brza pusha mogu završiti obrnutim
+# redom i stariji SHA bi bio deployovan poslije novijeg. Bez cancel-in-progress (deploy se ne prekida).
+concurrency:
+  group: deploy-aleksic-capital
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/drasko24/aleksic-capital
+  # Domen za build (NEXT_PUBLIC_SITE_URL: canonical, sitemap, JSON-LD). Isti image služi beta i apex.
+  SITE_DOMAIN: aleksiccapital.me
+
+jobs:
+  ci:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    needs: ci
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Hash deploy/ iz istog commita, tačno kao na serveru (git archive -> bundle/).
+      - name: Hash bundle-a
+        id: bundle
+        run: |
+          set -euo pipefail
+          d=$(mktemp -d)
+          git archive --format=tar "$GITHUB_SHA:deploy" | tar -x -C "$d"
+          echo "sha256=$(sh tests/deploy/bundle-hash.sh "$d")" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      # Jedan build: image ide u lokalni Docker, Trivy skenira baš njega, pa se taj isti image
+      # pushuje (bez ponovnog builda). Pad skeniranja zaustavlja job prije logina i pusha, pa i deploy.
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64
+          push: false
+          load: true
+          provenance: false
+          tags: ${{ env.IMAGE }}:${{ github.sha }}
+          build-args: |
+            SITE_DOMAIN=${{ env.SITE_DOMAIN }}
+            REVISION=${{ github.sha }}
+            SOURCE=${{ github.server_url }}/${{ github.repository }}
+            BUNDLE_SHA256=${{ steps.bundle.outputs.sha256 }}
+      # Isti kriterijum kao ci.yml (CRITICAL/HIGH sa popravkom); samo lokalni image, nikad registry.
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        env:
+          TRIVY_IMAGE_SRC: docker
+        with:
+          version: v0.70.0
+          image-ref: ${{ env.IMAGE }}:${{ github.sha }}
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+      # Login tek poslije skeniranja: skener ne vidi kredencijale registra.
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Push skeniranog image-a
+        env:
+          REF: ${{ env.IMAGE }}:${{ github.sha }}
+        run: docker push "$REF"
+
+  # Rollback: samo postojeći image, samo kad je workflow pokrenut sa main.
+  rollback-check:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      packages: read
+    outputs:
+      sha: ${{ steps.sha.outputs.sha }}
+    steps:
+      - name: Provjera ulaza
+        id: sha
+        env:
+          INPUT_SHA: ${{ inputs.sha }}
+        run: |
+          set -euo pipefail
+          if [[ ! $INPUT_SHA =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::sha mora biti 40 malih hex znakova"
+            exit 1
+          fi
+          echo "sha=$INPUT_SHA" >> "$GITHUB_OUTPUT"
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Image postoji u GHCR-u
+        env:
+          SHA: ${{ steps.sha.outputs.sha }}
+        run: docker buildx imagetools inspect "$IMAGE:$SHA" > /dev/null
+
+  deploy:
+    needs: [build, rollback-check]
+    # Push na main: poslije uspješnog builda. Dispatch: poslije uspješne provjere ulaza.
+    if: >-
+      always() && github.ref == 'refs/heads/main' && (
+        (github.event_name == 'push' && needs.build.result == 'success') ||
+        (github.event_name == 'workflow_dispatch' && needs.rollback-check.result == 'success')
+      )
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: production
+    permissions: {}
+    steps:
+      - name: site-deploy na serveru
+        env:
+          SHA: ${{ github.event_name == 'push' && github.sha || needs.rollback-check.outputs.sha }}
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          [[ $SHA =~ ^[0-9a-f]{40}$ ]] || { echo "::error::neispravan sha"; exit 1; }
+          [[ $DEPLOY_HOST =~ ^[A-Za-z0-9.-]+$ ]] || { echo "::error::DEPLOY_HOST nije postavljen ili je neispravan"; exit 1; }
+          [[ -n $DEPLOY_SSH_KEY && -n $DEPLOY_KNOWN_HOSTS ]] || { echo "::error::nedostaje DEPLOY_SSH_KEY ili DEPLOY_KNOWN_HOSTS"; exit 1; }
+          d=$(mktemp -d)
+          trap 'rm -rf "$d"' EXIT
+          (umask 077 && printf '%s\n' "$DEPLOY_SSH_KEY" > "$d/key" && printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$d/known_hosts")
+          chmod 0600 "$d/key"
+          # Izlaz site-deploy-a ide u log; izlazni kod != 0 obara job.
+          ssh -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$d/known_hosts" \
+            -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 \
+            -i "$d/key" "deploy@$DEPLOY_HOST" "deploy $SHA"
