@@ -1,0 +1,20 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.db.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /Users/petar/Desktop/WEBDEV/Claude Websites/AleksicCapital
+
+···············stdout | tests/server/memory.test.ts > memorija obrade > 12 MP
+MEM 12MP: file 0 MB, 4000x3000, RSS before 188 MB, peak 245 MB (+56), 468 ms
+
+·stdout | tests/server/memory.test.ts > memorija obrade > ~48 MP
+MEM 48MP: file 1 MB, 8000x6000, RSS before 588 MB, peak 722 MB (+134), 762 ms
+
+···················································
+
+ Test Files  10 passed (10)
+      Tests  67 passed (67)
+   Start at  14:17:38
+   Duration  18.86s (tests 96%, import 4%)
+
+exit 0

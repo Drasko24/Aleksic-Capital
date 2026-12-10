@@ -1,0 +1,47 @@
+/* Kontrole u redu tima: jedna linija na širokom ekranu, prelom na uskom. */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.controls > * {
+  flex: 0 0 auto;
+}
+
+.message {
+  flex-basis: 100%;
+}
+
+/* Redak naloga: kontrole zauzimaju kolone 2–4 mreže reda, pa su rola, „Sačuvaj ulogu“ i „Deaktiviraj“ u jednoj liniji. */
+.memberControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+.memberControls button {
+  white-space: nowrap;
+}
+@media (min-width: 1024px) {
+  .memberControls {
+    grid-column: 2 / -1;
+    flex-wrap: wrap;
+  }
+}
+
+/* Uski ekrani: forme u redu naloga (ime, uloga, deaktivacija) ne smiju širiti stranicu. */
+.memberControls {
+  min-width: 0;
+  max-width: 100%;
+}
+.memberControls > form,
+.memberControls .controls > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.memberControls input,
+.memberControls select {
+  max-width: 100%;
+}

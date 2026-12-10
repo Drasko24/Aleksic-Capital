@@ -1,0 +1,526 @@
+/* Admin panel: mobilni prvo, postojeći tokeni (boje, razmaci, tipografija). Bez kartica i „dashboard“ pločica:
+   lista je tipografski red sa tankim linijama, forma su odjeljci sa naslovima. */
+.shell {
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-5);
+  min-height: 3.25rem;
+  padding-block: var(--space-2);
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: var(--text-meta);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-muted-foreground);
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin-right: auto;
+}
+
+.navLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: var(--text-body-small);
+  font-weight: 600;
+  color: var(--color-foreground);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+}
+.navLink:hover {
+  border-bottom-color: var(--color-accent);
+}
+.navLink[aria-current='page'] {
+  font-weight: 800;
+  color: var(--color-accent-strong);
+  border-bottom-color: var(--color-accent);
+}
+.navLink:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-meta);
+  color: var(--color-muted-foreground);
+}
+
+.page {
+  padding-top: var(--space-6);
+  padding-bottom: var(--space-9);
+  display: grid;
+  gap: var(--space-6);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.title {
+  font-size: var(--text-section);
+  margin: 0;
+}
+
+.sub {
+  margin: var(--space-2) 0 0;
+  color: var(--color-muted-foreground);
+  font-size: var(--text-body-small);
+  max-width: 60ch;
+}
+
+/* ---- Lista ------------------------------------------------------------------------------------------------ */
+.filters {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: 1fr 1fr;
+  align-items: end;
+}
+.filters .search {
+  grid-column: 1 / -1;
+}
+.filters .actions {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.count {
+  margin: 0;
+  font-size: var(--text-meta);
+  color: var(--color-muted-foreground);
+}
+
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--color-foreground);
+}
+
+.row {
+  display: grid;
+  gap: var(--space-2);
+  padding-block: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.rowTitle {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  line-height: var(--leading-tight);
+  color: var(--color-foreground);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.rowTitle:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rowTitle:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  font-size: var(--text-meta);
+  color: var(--color-muted-foreground);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  font-size: var(--text-meta);
+  font-weight: 600;
+  color: var(--color-foreground);
+  background: var(--color-background);
+}
+.tagPublished {
+  border-color: var(--color-success);
+  color: var(--color-success);
+}
+.tagDraft {
+  border-style: dashed;
+  color: var(--color-muted-foreground);
+}
+.tagArchived {
+  color: var(--color-muted-foreground);
+  background: var(--color-surface-secondary);
+}
+.tagFeatured {
+  border-color: var(--color-accent);
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.empty {
+  padding-block: var(--space-7);
+  border-top: 1px solid var(--color-foreground);
+  color: var(--color-muted-foreground);
+}
+
+@media (min-width: 768px) {
+  .filters {
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+  }
+  .filters .search {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1024px) {
+  .filters {
+    grid-template-columns: 2.4fr 1fr 1fr 1fr 1fr auto;
+  }
+  .filters .search {
+    grid-column: auto;
+  }
+  .filters .actions {
+    grid-column: auto;
+  }
+  .row {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 1.4fr) minmax(0, 2fr) 7rem;
+    align-items: center;
+    gap: var(--space-5);
+  }
+  .rowEnd {
+    justify-self: end;
+  }
+}
+
+/* ---- Forma i uređivanje ------------------------------------------------------------------------------------- */
+.editor {
+  display: grid;
+  gap: var(--space-7);
+}
+
+@media (min-width: 1024px) {
+  .editor {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    align-items: start;
+    gap: var(--space-8);
+  }
+  .side {
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-4));
+  }
+}
+
+.form {
+  display: grid;
+  gap: var(--space-7);
+  min-width: 0;
+}
+
+.section {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.sectionTitle {
+  padding: 0 0 var(--space-2);
+  margin: 0;
+  width: 100%;
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  border-bottom: 1px solid var(--color-foreground);
+}
+
+.grid {
+  display: grid;
+  align-items: start;
+  gap: var(--space-4);
+  grid-template-columns: 1fr;
+}
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .span2 {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 1440px) {
+  .grid3 {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+}
+
+.checks {
+  display: grid;
+  gap: var(--space-1) var(--space-4);
+  grid-template-columns: 1fr;
+}
+@media (min-width: 768px) {
+  .checks {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.submitBar {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--gutter);
+  margin-inline: calc(var(--gutter) * -1);
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+}
+@media (min-width: 1024px) {
+  .submitBar {
+    position: static;
+    padding: var(--space-4) 0 0;
+    margin-inline: 0;
+    background: none;
+  }
+}
+
+.notice {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--color-accent);
+  background: var(--color-notice-bg);
+  font-size: var(--text-body-small);
+}
+.noticeError {
+  border-left-color: var(--color-error);
+  color: var(--color-error);
+}
+.noticeOk {
+  border-left-color: var(--color-success);
+}
+
+/* ---- Status panel ------------------------------------------------------------------------------------------------ */
+.panel {
+  display: grid;
+  gap: var(--space-5);
+  padding-block: var(--space-4);
+  border-top: 1px solid var(--color-foreground);
+}
+.panelBlock {
+  display: grid;
+  gap: var(--space-2);
+}
+.panelTitle {
+  margin: 0;
+  font-size: var(--text-meta);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-muted-foreground);
+}
+.blockers {
+  margin: 0;
+  padding-left: var(--space-5);
+  font-size: var(--text-body-small);
+  color: var(--color-muted-foreground);
+}
+.inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: end;
+}
+.inline > :first-child {
+  flex: 1 1 10rem;
+}
+.danger {
+  color: var(--color-error);
+}
+
+.dialog {
+  max-width: min(28rem, calc(100vw - 2rem));
+  padding: var(--space-6);
+  border: 1px solid var(--color-foreground);
+  border-radius: var(--radius-dialog);
+  background: var(--color-surface);
+  color: var(--color-foreground);
+}
+.dialog::backdrop {
+  background: var(--scrim-bottom, rgb(0 0 0 / 0.5));
+}
+.dialogActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+/* ---- Pregled --------------------------------------------------------------------------------------------------------- */
+.preview {
+  display: grid;
+  gap: var(--space-5);
+  max-width: 62rem;
+}
+.previewBanner {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+.previewTitle {
+  font-size: var(--text-property-title);
+  margin: 0;
+}
+.previewPrice {
+  font-family: var(--font-display);
+  font-size: var(--text-price);
+  margin: 0;
+}
+.prose {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 68ch;
+}
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- Fotografije -------------------------------------------------------------------------------------------------- */
+.uploadBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+}
+.uploadBar label {
+  position: relative;
+  cursor: pointer;
+}
+.uploadBar label:focus-within {
+  outline: 2px solid var(--color-focus, var(--color-foreground));
+  outline-offset: 2px;
+}
+.disabledLabel {
+  opacity: 0.5;
+  pointer-events: none;
+}
+.uploadList {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.uploadItem {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border, var(--color-foreground));
+  min-width: 0;
+}
+.uploadName {
+  overflow-wrap: anywhere;
+  font-size: var(--text-body-small);
+}
+.uploadProgress {
+  width: 100%;
+  height: 0.5rem;
+  accent-color: var(--color-accent);
+}
+.uploadStatus {
+  margin: 0;
+  font-size: var(--text-body-small);
+}
+.uploadActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.photoGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.photoCard {
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+  min-width: 0;
+}
+.photoImg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: var(--color-surface);
+}
+.photoLabel {
+  margin: 0;
+  font-size: var(--text-body-small);
+}
+.photoActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.photoActions button {
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+}
+.uploadActions button {
+  min-height: 2.75rem;
+}
+.main {
+  display: grid;
+  gap: var(--space-7);
+  min-width: 0;
+}

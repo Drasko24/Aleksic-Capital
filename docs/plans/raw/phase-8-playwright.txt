@@ -1,0 +1,169 @@
+
+Running 81 tests using 5 workers
+
+[1/81] [desktop] › e2e/admin.spec.ts:38:1 › lista oglasa: pretraga, filteri i paginacija rade; nema horizontalnog overflowa
+[2/81] [setup] › e2e/auth.setup.ts:12:1 › prijava osoblja na mobilnom viewportu
+[3/81] [desktop] › e2e/site.spec.ts:31:1 › homepage search forwards sale filters to the catalog
+[4/81] [desktop] › e2e/site.spec.ts:6:1 › homepage hero shows the approved copy
+[5/81] [desktop] › e2e/site.spec.ts:14:1 › homepage search: "Sve" default, live count, dependent neighbourhoods
+[WebServer] 2026-12-08T13:19:08.264Z WARN [Better Auth]: Rate limiting could not determine a client IP and is falling back to a single shared per-path bucket. Ensure your runtime forwards a trusted client IP header, then set `advanced.ipAddress.ipAddressHeaders` or `advanced.ipAddress.trustedProxies` so the address can be resolved.
+
+[6/81] [desktop] › e2e/site.spec.ts:42:1 › homepage search never mixes rental and sale prices
+[7/81] [desktop] › e2e/site.spec.ts:58:1 › homepage city search leads to a sale catalog with only that city
+[8/81] [desktop] › e2e/site.spec.ts:72:1 › all-properties catalog: offer type, additional filters and filter tags
+[9/81] [desktop] › e2e/site.spec.ts:123:1 › detail page gallery opens, navigates by keyboard and restores focus
+[10/81] [desktop] › e2e/site.spec.ts:156:1 › saved properties persist and update the menu counter
+[11/81] [desktop] › e2e/site.spec.ts:93:1 › catalog filters, sorting and empty state use the URL
+[12/81] [desktop] › e2e/site.spec.ts:178:1 › inquiry form validates and never fakes delivery
+[13/81] [desktop] › e2e/site.spec.ts:192:1 › header menu is an accessible dialog on every screen size
+[14/81] [desktop] › e2e/site.spec.ts:207:1 › header is transparent over the hero and turns solid and compact on scroll
+[15/81] [desktop] › e2e/admin.spec.ts:62:1 › novi oglas: validacija pokazuje poruke i čuva unos; ispravan unos pravi nacrt; objava je zaključana (razlog vidljiv)
+[16/81] [desktop] › e2e/site.spec.ts:238:1 › hero starts at the top, leaves the search visible and downloads one photo
+[17/81] [desktop] › e2e/site.spec.ts:270:1 › unknown property returns 404
+[18/81] [desktop] › e2e/site.spec.ts:276:1 › no horizontal overflow at 320px
+[19/81] [desktop] › e2e/site.spec.ts:286:3 › prijava osoblja (faza 4) › gost na /admin završava na prijavi, bez sadržaja admin stranice
+[20/81] [desktop] › e2e/site.spec.ts:293:3 › prijava osoblja (faza 4) › pogrešna prijava prikazuje poruku i ne otkriva da li nalog postoji
+[21/81] [desktop] › e2e/site.spec.ts:302:3 › prijava osoblja (faza 4) › stranica prijave nema horizontalni overflow na 320 px i nije indeksirana
+[WebServer] 2026-12-08T13:19:12.839Z WARN [Better Auth]: User not found
+
+[22/81] [mobile] › e2e/admin.spec.ts:38:1 › lista oglasa: pretraga, filteri i paginacija rade; nema horizontalnog overflowa
+[23/81] [mobile] › e2e/site.spec.ts:6:1 › homepage hero shows the approved copy
+[24/81] [mobile] › e2e/site.spec.ts:14:1 › homepage search: "Sve" default, live count, dependent neighbourhoods
+[25/81] [mobile] › e2e/site.spec.ts:31:1 › homepage search forwards sale filters to the catalog
+[26/81] [mobile] › e2e/site.spec.ts:42:1 › homepage search never mixes rental and sale prices
+[27/81] [mobile] › e2e/site.spec.ts:58:1 › homepage city search leads to a sale catalog with only that city
+[28/81] [mobile] › e2e/admin.spec.ts:62:1 › novi oglas: validacija pokazuje poruke i čuva unos; ispravan unos pravi nacrt; objava je zaključana (razlog vidljiv)
+[29/81] [mobile] › e2e/admin.spec.ts:101:1 › izmjena, pregled, dostupnost i brisanje nacrta kroz UI
+[30/81] [mobile] › e2e/admin.spec.ts:137:1 › objavljen (demo) oglas: uređivanje, status panel i istaknuti; objava/arhiva dugmad prema stanju
+[31/81] [mobile] › e2e/site.spec.ts:72:1 › all-properties catalog: offer type, additional filters and filter tags
+[32/81] [mobile] › e2e/admin.spec.ts:150:1 › 320 px: lista i forma su upotrebljive bez horizontalnog skrola
+[33/81] [mobile] › e2e/admin.spec.ts:158:1 › tastatura: Tab dolazi do polja forme i fokus je vidljiv
+[34/81] [mobile] › e2e/site.spec.ts:93:1 › catalog filters, sorting and empty state use the URL
+[35/81] [mobile] › e2e/site.spec.ts:123:1 › detail page gallery opens, navigates by keyboard and restores focus
+[36/81] [mobile] › e2e/site.spec.ts:156:1 › saved properties persist and update the menu counter
+[37/81] [desktop] › e2e/admin.spec.ts:101:1 › izmjena, pregled, dostupnost i brisanje nacrta kroz UI
+[38/81] [mobile] › e2e/site.spec.ts:178:1 › inquiry form validates and never fakes delivery
+[39/81] [mobile] › e2e/site.spec.ts:192:1 › header menu is an accessible dialog on every screen size
+[40/81] [mobile] › e2e/site.spec.ts:207:1 › header is transparent over the hero and turns solid and compact on scroll
+[41/81] [mobile] › e2e/site.spec.ts:238:1 › hero starts at the top, leaves the search visible and downloads one photo
+[42/81] [mobile] › e2e/site.spec.ts:270:1 › unknown property returns 404
+[43/81] [mobile] › e2e/site.spec.ts:276:1 › no horizontal overflow at 320px
+[44/81] [mobile] › e2e/site.spec.ts:286:3 › prijava osoblja (faza 4) › gost na /admin završava na prijavi, bez sadržaja admin stranice
+[45/81] [mobile] › e2e/site.spec.ts:293:3 › prijava osoblja (faza 4) › pogrešna prijava prikazuje poruku i ne otkriva da li nalog postoji
+[46/81] [mobile] › e2e/site.spec.ts:302:3 › prijava osoblja (faza 4) › stranica prijave nema horizontalni overflow na 320 px i nije indeksirana
+[47/81] [desktop] › e2e/admin.spec.ts:137:1 › objavljen (demo) oglas: uređivanje, status panel i istaknuti; objava/arhiva dugmad prema stanju
+[WebServer] 2026-12-08T13:19:17.118Z WARN [Better Auth]: User not found
+
+[48/81] [desktop] › e2e/admin.spec.ts:150:1 › 320 px: lista i forma su upotrebljive bez horizontalnog skrola
+[49/81] [desktop] › e2e/admin.spec.ts:158:1 › tastatura: Tab dolazi do polja forme i fokus je vidljiv
+[50/81] [mobile-flow] › e2e/admin-flow.spec.ts:30:1 › novi nacrt: popuna, čuvanje i izmjena naslova; objava zaključana bez fotografije
+[51/81] [desktop-flow] › e2e/admin-flow.spec.ts:30:1 › novi nacrt: popuna, čuvanje i izmjena naslova; objava zaključana bez fotografije
+[52/81] [desktop-flow] › e2e/admin-flow.spec.ts:55:1 › greške uploada: HEIC i prevelik fajl odbijeni prije slanja, neispravan sadržaj odbijen na serveru, bez dugmeta Ponovi
+[53/81] [mobile-flow] › e2e/admin-flow.spec.ts:55:1 › greške uploada: HEIC i prevelik fajl odbijeni prije slanja, neispravan sadržaj odbijen na serveru, bez dugmeta Ponovi
+[54/81] [desktop-flow] › e2e/admin-flow.spec.ts:73:1 › upload dvije fotografije: progres po fajlu, kartice, objava se otključava
+[55/81] [mobile-flow] › e2e/admin-flow.spec.ts:73:1 › upload dvije fotografije: progres po fajlu, kartice, objava se otključava
+[56/81] [mobile-flow] › e2e/admin-flow.spec.ts:90:1 › redosljed i naslovna (touch i miš): Gore/Dolje i „Naslovna“; ciljevi dodira ≥ 44 px na telefonu
+[57/81] [desktop-flow] › e2e/admin-flow.spec.ts:90:1 › redosljed i naslovna (touch i miš): Gore/Dolje i „Naslovna“; ciljevi dodira ≥ 44 px na telefonu
+[58/81] [desktop-flow] › e2e/admin-flow.spec.ts:109:1 › objava, zabrana brisanja posljednje fotografije, arhiviranje
+[59/81] [mobile-flow] › e2e/admin-flow.spec.ts:109:1 › objava, zabrana brisanja posljednje fotografije, arhiviranje
+[60/81] [desktop-flow] › e2e/admin-flow.spec.ts:134:1 › 320 px: uređivanje sa fotografijama je upotrebljivo bez horizontalnog skrola
+[61/81] [mobile-flow] › e2e/admin-flow.spec.ts:134:1 › 320 px: uređivanje sa fotografijama je upotrebljivo bez horizontalnog skrola
+[62/81] [upload-chromium] › e2e/upload-queue.spec.ts:68:1 › pun red na serveru: 10 fotografija kroz UI, 503 se ponavlja sa istim uploadId, svih 10 bez duplikata
+[upload-chromium] › e2e/upload-queue.spec.ts:68:1 › pun red na serveru: 10 fotografija kroz UI, 503 se ponavlja sa istim uploadId, svih 10 bez duplikata
+[upload-queue pritisak chromium] UI odgovori: 503,201,201,201,201,201,201,201,201,201,201; mrežne greške: 0; pokušaji po uploadId: 2,1,1,1,1,1,1,1,1,1; pozadina 201=22 503=18
+
+[63/81] [upload-chromium] › e2e/upload-queue.spec.ts:92:1 › 503 prije čitanja tijela viđen kao mrežna greška: prvi pokušaj svakog fajla pada, ponavlja se sa istim uploadId
+[upload-chromium] › e2e/upload-queue.spec.ts:92:1 › 503 prije čitanja tijela viđen kao mrežna greška: prvi pokušaj svakog fajla pada, ponavlja se sa istim uploadId
+[upload-queue mreza chromium] pokušaji po uploadId: 2,2,2,2,2,2,2,2,2,2; odgovori: 201,201,201,201,201,201,201,201,201,201
+
+[64/81] [upload-webkit] › e2e/upload-queue.spec.ts:68:1 › pun red na serveru: 10 fotografija kroz UI, 503 se ponavlja sa istim uploadId, svih 10 bez duplikata
+[upload-webkit] › e2e/upload-queue.spec.ts:68:1 › pun red na serveru: 10 fotografija kroz UI, 503 se ponavlja sa istim uploadId, svih 10 bez duplikata
+[upload-queue pritisak webkit] UI odgovori: 503,201,201,201,201,201,201,201,201,201,201; mrežne greške: 0; pokušaji po uploadId: 2,1,1,1,1,1,1,1,1,1; pozadina 201=22 503=18
+
+[65/81] [upload-webkit] › e2e/upload-queue.spec.ts:92:1 › 503 prije čitanja tijela viđen kao mrežna greška: prvi pokušaj svakog fajla pada, ponavlja se sa istim uploadId
+[upload-webkit] › e2e/upload-queue.spec.ts:92:1 › 503 prije čitanja tijela viđen kao mrežna greška: prvi pokušaj svakog fajla pada, ponavlja se sa istim uploadId
+[upload-queue mreza webkit] pokušaji po uploadId: 2,2,2,2,2,2,2,2,2,2; odgovori: 201,201,201,201,201,201,201,201,201,201
+
+[66/81] [team-desktop] › e2e/team-flow.spec.ts:64:1 › vlasnik šalje pozivnicu: poruka o slanju, stavka na čekanju, duplikat se odbija
+[67/81] [team-mobile] › e2e/team-flow.spec.ts:64:1 › vlasnik šalje pozivnicu: poruka o slanju, stavka na čekanju, duplikat se odbija
+[68/81] [team-mobile] › e2e/team-flow.spec.ts:79:1 › prihvatanje: token iz fragmenta se uklanja iz adrese, pogrešan email odbijen, ispravan pravi nalog
+[69/81] [team-desktop] › e2e/team-flow.spec.ts:79:1 › prihvatanje: token iz fragmenta se uklanja iz adrese, pogrešan email odbijen, ispravan pravi nalog
+[70/81] [team-mobile] › e2e/team-flow.spec.ts:115:1 › novi član: prijava kao administrator, nema Tim/Audit, /admin/tim je 404; promjena lozinke u nalogu
+[71/81] [team-desktop] › e2e/team-flow.spec.ts:115:1 › novi član: prijava kao administrator, nema Tim/Audit, /admin/tim je 404; promjena lozinke u nalogu
+[72/81] [team-mobile] › e2e/team-flow.spec.ts:141:1 › deaktivacija gasi sesiju novog člana i blokira prijavu; aktivacija vraća pristup
+[73/81] [team-desktop] › e2e/team-flow.spec.ts:141:1 › deaktivacija gasi sesiju novog člana i blokira prijavu; aktivacija vraća pristup
+[74/81] [team-mobile] › e2e/team-flow.spec.ts:166:1 › zaboravljena lozinka: isti odgovor za nepostojeći nalog, mejl, reset, stari link ne radi, prijava novom lozinkom
+[75/81] [team-desktop] › e2e/team-flow.spec.ts:166:1 › zaboravljena lozinka: isti odgovor za nepostojeći nalog, mejl, reset, stari link ne radi, prijava novom lozinkom
+[WebServer] 2026-12-08T13:20:34.883Z WARN [Better Auth]: Invalid password
+
+[WebServer] 2026-12-08T13:20:34.884Z WARN [Better Auth]: Invalid password
+
+[76/81] [team-desktop] › e2e/team-flow.spec.ts:210:1 › audit (vlasnik): događaji tima bez emailova i tokena; tabela se pomjera, nema horizontalnog preliva stranice
+[77/81] [team-mobile] › e2e/team-flow.spec.ts:210:1 › audit (vlasnik): događaji tima bez emailova i tokena; tabela se pomjera, nema horizontalnog preliva stranice
+[78/81] [security] › e2e/security.spec.ts:51:3 › admin bez CSP prekršaja i hydration grešaka (1440)
+[79/81] [security] › e2e/security.spec.ts:51:3 › admin bez CSP prekršaja i hydration grešaka (390)
+[80/81] [security] › e2e/security.spec.ts:28:3 › javni dio bez CSP prekršaja i hydration grešaka (1440)
+[81/81] [security] › e2e/security.spec.ts:28:3 › javni dio bez CSP prekršaja i hydration grešaka (390)
+  1) [security] › e2e/security.spec.ts:51:3 › admin bez CSP prekršaja i hydration grešaka (390) ────
+
+    Error: /admin
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "'unsafe-inline'"
+    Received string:        "default-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; script-src 'self' 'nonce-RefZBIMA8sRebXIbDNd+0A==' 'sha256-2VlRcamm3Vuw/Tlu3r/a0QeFHP86hCA4O3A/FRHbfYw='"
+
+      58 |       const csp = res?.headers()['content-security-policy'] ?? '';
+      59 |       expect(csp, path).toMatch(/script-src 'self' 'nonce-/);
+    > 60 |       expect(csp, path).not.toContain("'unsafe-inline'");
+         |                             ^
+      61 |       expect(await hydrated(page), `${path}: React nije hydrirao`).toBe(true);
+      62 |       expect(await violations(page), path).toEqual([]);
+      63 |     }
+        at /Users/petar/Desktop/WEBDEV/Claude Websites/AleksicCapital/e2e/security.spec.ts:60:29
+
+    Error Context: test-results/security-admin-bez-CSP-prekršaja-i-hydration-grešaka-390--security/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/security-admin-bez-CSP-prekršaja-i-hydration-grešaka-390--security/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/security-admin-bez-CSP-prekršaja-i-hydration-grešaka-390--security/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  2) [security] › e2e/security.spec.ts:51:3 › admin bez CSP prekršaja i hydration grešaka (1440) ───
+
+    Error: /admin
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "'unsafe-inline'"
+    Received string:        "default-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; script-src 'self' 'nonce-0kgv2OrJ5dMpYxpalcS5lQ==' 'sha256-2VlRcamm3Vuw/Tlu3r/a0QeFHP86hCA4O3A/FRHbfYw='"
+
+      58 |       const csp = res?.headers()['content-security-policy'] ?? '';
+      59 |       expect(csp, path).toMatch(/script-src 'self' 'nonce-/);
+    > 60 |       expect(csp, path).not.toContain("'unsafe-inline'");
+         |                             ^
+      61 |       expect(await hydrated(page), `${path}: React nije hydrirao`).toBe(true);
+      62 |       expect(await violations(page), path).toEqual([]);
+      63 |     }
+        at /Users/petar/Desktop/WEBDEV/Claude Websites/AleksicCapital/e2e/security.spec.ts:60:29
+
+    Error Context: test-results/security-admin-bez-CSP-prekršaja-i-hydration-grešaka-1440--security/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/security-admin-bez-CSP-prekršaja-i-hydration-grešaka-1440--security/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/security-admin-bez-CSP-prekršaja-i-hydration-grešaka-1440--security/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  2 failed
+    [security] › e2e/security.spec.ts:51:3 › admin bez CSP prekršaja i hydration grešaka (1440) ────
+    [security] › e2e/security.spec.ts:51:3 › admin bez CSP prekršaja i hydration grešaka (390) ─────
+  6 skipped
+  73 passed (1.9m)

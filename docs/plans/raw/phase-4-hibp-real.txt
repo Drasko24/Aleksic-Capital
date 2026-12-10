@@ -1,0 +1,4 @@
+poznata kompromitovana ("password"): {"ok":false,"code":"pwned","message":"Ova lozinka se pojavljuje u javno poznatim curenjima podataka. Izaberite drugu."}
+nasumična lozinka: {"ok":true}
+timeout 1 ms (zatvoreno): {"ok":false,"code":"hibp_unavailable","message":"Provjera lozinke trenutno nije dostupna. Pokušajte ponovo za nekoliko minuta."}
+HIBP STVARNI POZIV: OK

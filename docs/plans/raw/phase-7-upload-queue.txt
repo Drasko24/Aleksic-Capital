@@ -1,0 +1,6 @@
+Playwright e2e/upload-queue.spec.ts (5 prošlo: setup + 2 testa × Chromium, WebKit 27.2). 10 fotografija odjednom kroz UI.
+Pritisak (pozadinski paralelni 12 MP uploadi pune red obrade, UI dobija stvarne 503):
+  chromium: UI odgovori 503,201×10; mrežne greške 0; pokušaji po uploadId 2,1,1,1,1,1,1,1,1,1; pozadina 201=22 503=18
+  webkit:   UI odgovori 503,201,201,503,201×8; mrežne greške 0; pokušaji po uploadId 2,1,2,1,1,1,1,1,1,1; pozadina 201=18 503=14
+Prekid veze umjesto 503 (route.abort connectionreset, prvi pokušaj svakog fajla): u oba browsera 10 uploadId, svaki 2 pokušaja, odgovori 201×10.
+U svim slučajevima: 10 kartica u oglasu i poslije reload-a, 10 jedinstvenih uploadId, bez duplikata.

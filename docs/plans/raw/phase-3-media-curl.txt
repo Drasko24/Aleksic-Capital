@@ -1,0 +1,13 @@
+# seedovana fotografija (dev baza, next start :3200)
+HTTP/1.1 200 OK
+cache-control: public, max-age=31536000, immutable
+content-type: image/webp
+x-content-type-options: nosniff
+# nepostojeci kljuc
+404
+# path traversal
+/media/../../.env -> 404
+/media/properties/demo-01/..%2F..%2F..%2F.env -> 404
+/media/%2e%2e/%2e%2e/package.json -> 404
+/media/properties/..%2f..%2f..%2fpackage.json-480.webp -> 404
+/media/%2Fetc%2Fpasswd -> 404

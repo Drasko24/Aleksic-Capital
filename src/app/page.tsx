@@ -12,6 +12,9 @@ import { agency } from '@/config/agency';
 import { propertyRepository } from '@/data/repository';
 import styles from './page.module.css';
 
+// Podaci dolaze iz baze (Data Cache sa tagovima); početna se ne prerenderuje u buildu, da build ne traži bazu.
+export const dynamic = 'force-dynamic';
+
 export default async function HomePage() {
   const [featured, searchIndex] = await Promise.all([
     propertyRepository.listFeatured(6),

@@ -1,0 +1,15 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.db.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /Users/petar/Desktop/WEBDEV/Claude Websites/AleksicCapital
+
+NOTICE:  database "aleksic_capital_chain_test" does not exist, skipping
+NOTICE:  database "aleksic_capital_upg_test" does not exist, skipping
+
+ Test Files  42 passed (42)
+      Tests  425 passed (425)
+   Start at  21:53:49
+   Duration  207.42s (tests 95%, import 5%)
+
+rc=0

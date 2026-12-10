@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { activeHeroVariant, heroVariants } from '../src/config/hero';
 
 const isMobile = (testInfo: { project: { name: string } }) => testInfo.project.name === 'mobile';
 
@@ -41,21 +42,34 @@ test('homepage search forwards sale filters to the catalog', async ({ page }) =>
 test('homepage search never mixes rental and sale prices', async ({ page }) => {
   await page.goto('/');
   const search = page.getByRole('search', { name: 'Pretraga nekretnina' });
-  // With "Sve", a monthly price option switches the selector to rentals.
-  await search.getByLabel('Cijena do').selectOption('rent:700');
-  await expect(search.getByRole('radio', { name: 'Izdavanje' })).toBeChecked();
+  // With "Sve" only the monthly (rental) price chips are offered, never purchase prices, and choosing
+  // one narrows the search to rentals.
+  const prices = search.getByRole('group', { name: /Cijena do/ });
+  await expect(prices.getByRole('button', { name: '600 €' })).toBeVisible();
+  await expect(prices.getByRole('button', { name: '80.000 €' })).toHaveCount(0);
+  await prices.getByRole('button', { name: '600 €' }).click();
+  await expect(prices.getByRole('button', { name: '600 €' })).toHaveAttribute('aria-pressed', 'true');
   await search.getByRole('button', { name: /Pretraži/ }).click();
-  await expect(page).toHaveURL(/\/izdavanje\?cijenaDo=700$/);
-  await expect(page.locator('#results-count')).toContainText('3');
+  await expect(page).toHaveURL(/\/izdavanje\?cijenaDo=600$/);
+  // Demo rentals: 430, 480, 620 and 950 € per month → two at or below 600 €.
+  await expect(page.locator('#results-count')).toContainText('2');
 });
 
-test('location panel links to a filtered catalog', async ({ page }) => {
+test('homepage city search leads to a sale catalog with only that city', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: /Tivat/ }).first().click();
+  const search = page.getByRole('search', { name: 'Pretraga nekretnina' });
+  await search.getByRole('radio', { name: 'Prodaja' }).check();
+  await search.getByLabel('Grad').selectOption('tivat');
+  await search.getByRole('button', { name: /Pretraži/ }).click();
   await expect(page).toHaveURL(/\/prodaja\?grad=tivat/);
+  // Demo sales in Tivat: one available and one reserved listing (the rental in Tivat is not a sale).
+  await expect(page.locator('#results-count')).toContainText('2');
+  const cards = page.locator('article');
+  await expect(cards).toHaveCount(2);
+  for (const card of await cards.all()) await expect(card).toContainText('Tivat');
 });
 
-test('all-properties catalog: offer type, additional filters and filter tags', async ({ page }, testInfo) => {
+test('all-properties catalog: offer type, additional filters and filter tags', async ({ page }) => {
   await page.goto('/nekretnine');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sve nekretnine');
   await expect(page.locator('#results-count')).toContainText('14');
@@ -63,19 +77,20 @@ test('all-properties catalog: offer type, additional filters and filter tags', a
   await expect(page).toHaveURL(/\/izdavanje$/);
   await expect(page.locator('#results-count')).toContainText('4');
 
-  if (!isMobile(testInfo)) {
-    await page.goto('/nekretnine?grad=budva');
-    await page.getByRole('button', { name: 'Više filtera' }).click();
-    await page.getByRole('group', { name: 'Dodatni filteri' }).getByLabel('Kupatila').selectOption('2');
-    await expect(page).toHaveURL(/kupatila=2/);
-    await expect(page.locator('#results-count')).toContainText('1');
-    await page.getByRole('button', { name: /Kupatila: 2\+/ }).click();
-    await expect(page).not.toHaveURL(/kupatila/);
-    await expect(page).toHaveURL(/grad=budva/);
-  }
+  // Additional filters live in the "Svi filteri" drawer and apply with its confirm button.
+  await page.goto('/nekretnine?grad=budva');
+  await page.getByRole('button', { name: /Svi filteri/ }).click();
+  const drawer = page.getByRole('dialog', { name: 'Svi filteri' });
+  await drawer.getByRole('group', { name: 'Kupatila' }).getByRole('button', { name: '2+' }).click();
+  await drawer.getByRole('button', { name: /^Prikaži \d+/ }).click();
+  await expect(page).toHaveURL(/kupatila=2/);
+  await expect(page.locator('#results-count')).toContainText('1');
+  await page.getByRole('button', { name: /Kupatila: 2\+/ }).click();
+  await expect(page).not.toHaveURL(/kupatila/);
+  await expect(page).toHaveURL(/grad=budva/);
 });
 
-test('catalog filters, sorting and empty state use the URL', async ({ page }, testInfo) => {
+test('catalog filters, sorting and empty state use the URL', async ({ page }) => {
   await page.goto('/prodaja');
   await expect(page.locator('#results-count')).toContainText('10');
 
@@ -86,25 +101,14 @@ test('catalog filters, sorting and empty state use the URL', async ({ page }, te
   expect(numbers.length).toBeGreaterThan(1);
   expect(numbers).toEqual([...numbers].sort((a, b) => a - b));
 
-  if (isMobile(testInfo)) {
-    // On mobile every filter lives in the sheet; the apply button shows the live count.
-    await page.getByRole('button', { name: /^Filteri/ }).click();
-    const drawer = page.getByRole('dialog', { name: 'Filteri' });
-    await expect(drawer).toBeVisible();
-    await drawer.getByLabel('Broj soba').selectOption('one-bedroom');
-    await drawer.getByLabel('Lift').check();
-    await drawer.getByRole('button', { name: /Prikaži \d+ rezultat/ }).click();
-    await expect(drawer).toBeHidden();
-  } else {
-    // On desktop additional filters expand inline and apply immediately.
-    await page.getByRole('button', { name: 'Više filtera' }).click();
-    const more = page.getByRole('group', { name: 'Dodatni filteri' });
-    await more.getByLabel('Broj soba').selectOption('one-bedroom');
-    await expect(page).toHaveURL(/struktura=jednosoban/);
-    // Applies immediately: the checked state follows the URL after the navigation.
-    await more.getByLabel('Lift').click();
-    await expect(more.getByLabel('Lift')).toBeChecked();
-  }
+  // Every filter beyond the top bar lives in the "Svi filteri" drawer; its confirm button applies them.
+  await page.getByRole('button', { name: /Svi filteri/ }).click();
+  const drawer = page.getByRole('dialog', { name: 'Svi filteri' });
+  await expect(drawer).toBeVisible();
+  await drawer.getByRole('group', { name: 'Struktura' }).getByRole('button', { name: 'Jednosoban' }).click();
+  await drawer.getByRole('group', { name: 'Pogodnosti' }).getByRole('button', { name: 'Lift' }).click();
+  await drawer.getByRole('button', { name: /^Prikaži \d+/ }).click();
+  await expect(drawer).toBeHidden();
   await expect(page).toHaveURL(/struktura=jednosoban/);
   await expect(page).toHaveURL(/pogodnosti=lift/);
   await expect(page).toHaveURL(/sortiranje=cijena-rastuce/);
@@ -116,29 +120,34 @@ test('catalog filters, sorting and empty state use the URL', async ({ page }, te
   await expect(page).toHaveURL(/\/prodaja$/);
 });
 
-test('detail page gallery opens, navigates by keyboard and restores focus', async ({ page }) => {
+test('detail page gallery opens, navigates by keyboard and restores focus', async ({ page }, testInfo) => {
   await page.goto('/nekretnine/demo-jednosoban-stan-seljanovo-tivat');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Jednosoban stan sa dizajniranim enterijerom u Seljanovu');
   await expect(page.getByText('Ovo je demonstracijski oglas.')).toBeVisible();
 
-  // Inline gallery: arrows/thumbnails move the main photograph.
-  const counter = page.locator('[aria-roledescription="galerija"]').getByText(/^\d+ \/ 7$/);
-  await expect(counter).toHaveText('1 / 7');
-  await page.getByRole('button', { name: 'Prikaži fotografiju 3 od 7' }).click();
-  await expect(counter).toHaveText('3 / 7');
-
-  const trigger = page.getByRole('button', { name: /Sve fotografije/ });
+  // Desktop shows a photo grid (any tile opens the viewer at that photo); the phone shows a swipe track
+  // where the arrow keys move the current slide and its enlarge button opens the viewer.
+  const trigger = page.getByRole('button', { name: /^Uvećaj fotografiju 3 od 7/ });
+  if (isMobile(testInfo)) {
+    const gallery = page.locator('[aria-roledescription="galerija"]');
+    await expect(gallery.getByText('1 / 7', { exact: true })).toBeVisible();
+    // Arrow keys are handled while focus is inside the gallery: start from the current slide's button.
+    await gallery.getByRole('button', { name: /^Uvećaj fotografiju 1 od 7/ }).focus();
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    await expect(gallery.getByText('3 / 7', { exact: true })).toBeVisible();
+  }
   await trigger.click();
   const dialog = page.getByRole('dialog', { name: /Fotografije/ });
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByText('3 / 7')).toBeVisible();
+  await expect(dialog.getByText('3 / 7 fotografija')).toBeVisible();
   await page.keyboard.press('ArrowRight');
-  await expect(dialog.getByText('4 / 7')).toBeVisible();
+  await expect(dialog.getByText('4 / 7 fotografija')).toBeVisible();
   await page.keyboard.press('ArrowLeft');
   await page.keyboard.press('ArrowLeft');
   await page.keyboard.press('ArrowLeft');
   await page.keyboard.press('ArrowLeft');
-  await expect(dialog.getByText('7 / 7')).toBeVisible();
+  await expect(dialog.getByText('7 / 7 fotografija')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await expect(trigger).toBeFocused();
@@ -195,16 +204,17 @@ test('header menu is an accessible dialog on every screen size', async ({ page }
   await expect(menu).toBeHidden();
 });
 
-test('header is transparent over the hero and turns solid and compact on scroll', async ({ page }) => {
+test('header is transparent over the hero and turns solid and compact on scroll', async ({ page }, testInfo) => {
   await page.goto('/');
   const header = page.getByRole('banner');
   await expect(header).toHaveCSS('position', 'fixed');
   await expect(header).toHaveAttribute('data-state', 'transparent');
-  await expect(header).toHaveCSS('background-color', 'rgba(255, 255, 255, 0)');
-  // Only logo, contact action and menu button are visible in the header.
+  // Fully transparent; the (invisible) colour channels follow the theme token.
+  await expect(header).toHaveCSS('background-color', /^rgba\(\d+, \d+, \d+, 0\)$/);
+  // Logo, contact action and menu button on every screen; wide screens also show the text navigation.
   await expect(header.getByRole('link', { name: 'Kontakt' })).toBeVisible();
   await expect(header.getByRole('button', { name: 'Otvori meni' })).toBeVisible();
-  await expect(header.getByRole('link', { name: /Sačuvano/ })).toHaveCount(0);
+  await expect(header.getByRole('link', { name: /Sačuvano/ })).toHaveCount(isMobile(testInfo) ? 0 : 1);
 
   const full = (await header.boundingBox())!;
   await page.evaluate(() => window.scrollTo(0, 400));
@@ -226,14 +236,24 @@ test('header is transparent over the hero and turns solid and compact on scroll'
 });
 
 test('hero starts at the top, leaves the search visible and downloads one photo', async ({ page }, testInfo) => {
+  // Only the active photograph of the hero pair loads for this screen. The other theme's photograph is
+  // fetched once the page has loaded (HeroMedia warm-up), and other sections may also use files from
+  // /images/hero/, so the check is limited to the hero pair of src/config/hero.ts.
+  const variant = heroVariants[activeHeroVariant];
+  const mobile = isMobile(testInfo);
+  const dayName = (mobile ? variant.mobile : variant.desktop).image;
+  const otherOrientation = (mobile ? variant.desktop : variant.mobile).image;
+  const nightName = variant.night && (mobile ? variant.night.mobile : variant.night.desktop).image;
   const requested: string[] = [];
   page.on('request', (request) => {
     if (request.url().includes('/images/hero/')) requested.push(request.url());
   });
   await page.goto('/');
   await page.waitForLoadState('networkidle');
-  expect(requested).toHaveLength(1);
-  expect(requested[0]).toContain(isMobile(testInfo) ? '/vertical' : '/horizontal');
+  const named = (name: string) => requested.filter((url) => url.includes(`/images/hero/${name}-`));
+  expect(named(dayName)).toHaveLength(1);
+  expect(named(otherOrientation)).toHaveLength(0);
+  if (nightName) expect(named(nightName).length).toBeLessThanOrEqual(1);
 
   const viewport = page.viewportSize()!;
   // Measure the photo's frame: the <img> inside it is scaled by the slow zoom-in.
@@ -260,4 +280,30 @@ test('no horizontal overflow at 320px', async ({ page }) => {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow, path).toBeLessThanOrEqual(0);
   }
+});
+
+test.describe('prijava osoblja (faza 4)', () => {
+  test('gost na /admin dobija 404 i ostaje na /admin (bez automatskog preusmjeravanja na prijavu), bez sadržaja admin stranice', async ({ page }) => {
+    const res = await page.goto('/admin');
+    expect(res?.status()).toBe(404);
+    await expect(page).toHaveURL(/\/admin$/);
+    await expect(page.getByText('Administracija')).toHaveCount(0);
+    await expect(page.getByRole('heading', { level: 1, name: 'Prijava' })).toHaveCount(0);
+  });
+
+  test('pogrešna prijava prikazuje poruku i ne otkriva da li nalog postoji', async ({ page }) => {
+    await page.goto('/adminSs');
+    await page.getByLabel('Email').fill('nepoznat@p4test.invalid');
+    await page.getByLabel('Lozinka').fill('pogresna-lozinka-1');
+    await page.getByRole('button', { name: 'Prijavi se' }).click();
+    await expect(page.locator('#sadrzaj').getByRole('alert')).toHaveText(/Neispravan email ili lozinka|Previše pokušaja/);
+    await expect(page).toHaveURL(/\/adminSs/);
+  });
+
+  test('stranica prijave nema horizontalni overflow na 320 px i nije indeksirana', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 700 });
+    await page.goto('/adminSs');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+  });
 });

@@ -1,0 +1,236 @@
+[
+ {
+  "name": "prijava",
+  "w": 320,
+  "overflow": 0
+ },
+ {
+  "name": "oglasi",
+  "w": 320,
+  "overflow": 0
+ },
+ {
+  "name": "nova",
+  "w": 320,
+  "overflow": 0
+ },
+ {
+  "name": "uredjivanje",
+  "w": 320,
+  "overflow": 0
+ },
+ {
+  "name": "tim",
+  "w": 320,
+  "overflow": 0,
+  "deactivate": {
+   "h": 40,
+   "sameLineAsSave": false
+  }
+ },
+ {
+  "name": "audit",
+  "w": 320,
+  "overflow": 0
+ },
+ {
+  "name": "nalog",
+  "w": 320,
+  "overflow": 0
+ },
+ {
+  "name": "prijava",
+  "w": 390,
+  "overflow": 0
+ },
+ {
+  "name": "oglasi",
+  "w": 390,
+  "overflow": 0
+ },
+ {
+  "name": "nova",
+  "w": 390,
+  "overflow": 0
+ },
+ {
+  "name": "uredjivanje",
+  "w": 390,
+  "overflow": 0
+ },
+ {
+  "name": "tim",
+  "w": 390,
+  "overflow": 0,
+  "deactivate": {
+   "h": 40,
+   "sameLineAsSave": false
+  }
+ },
+ {
+  "name": "audit",
+  "w": 390,
+  "overflow": 0
+ },
+ {
+  "name": "nalog",
+  "w": 390,
+  "overflow": 0
+ },
+ {
+  "name": "prijava",
+  "w": 768,
+  "overflow": 0
+ },
+ {
+  "name": "oglasi",
+  "w": 768,
+  "overflow": 0
+ },
+ {
+  "name": "nova",
+  "w": 768,
+  "overflow": 0
+ },
+ {
+  "name": "uredjivanje",
+  "w": 768,
+  "overflow": 0
+ },
+ {
+  "name": "tim",
+  "w": 768,
+  "overflow": 0,
+  "deactivate": {
+   "h": 40,
+   "sameLineAsSave": true
+  }
+ },
+ {
+  "name": "audit",
+  "w": 768,
+  "overflow": 0
+ },
+ {
+  "name": "nalog",
+  "w": 768,
+  "overflow": 0
+ },
+ {
+  "name": "prijava",
+  "w": 1024,
+  "overflow": 0
+ },
+ {
+  "name": "oglasi",
+  "w": 1024,
+  "overflow": 0
+ },
+ {
+  "name": "nova",
+  "w": 1024,
+  "overflow": 0
+ },
+ {
+  "name": "uredjivanje",
+  "w": 1024,
+  "overflow": 0
+ },
+ {
+  "name": "tim",
+  "w": 1024,
+  "overflow": 0,
+  "deactivate": {
+   "h": 40,
+   "sameLineAsSave": true
+  }
+ },
+ {
+  "name": "audit",
+  "w": 1024,
+  "overflow": 0
+ },
+ {
+  "name": "nalog",
+  "w": 1024,
+  "overflow": 0
+ },
+ {
+  "name": "prijava",
+  "w": 1440,
+  "overflow": 0
+ },
+ {
+  "name": "oglasi",
+  "w": 1440,
+  "overflow": 0
+ },
+ {
+  "name": "nova",
+  "w": 1440,
+  "overflow": 0
+ },
+ {
+  "name": "uredjivanje",
+  "w": 1440,
+  "overflow": 0
+ },
+ {
+  "name": "tim",
+  "w": 1440,
+  "overflow": 0,
+  "deactivate": {
+   "h": 40,
+   "sameLineAsSave": true
+  }
+ },
+ {
+  "name": "audit",
+  "w": 1440,
+  "overflow": 0
+ },
+ {
+  "name": "nalog",
+  "w": 1440,
+  "overflow": 0
+ },
+ {
+  "name": "prijava",
+  "w": 1920,
+  "overflow": 0
+ },
+ {
+  "name": "oglasi",
+  "w": 1920,
+  "overflow": 0
+ },
+ {
+  "name": "nova",
+  "w": 1920,
+  "overflow": 0
+ },
+ {
+  "name": "uredjivanje",
+  "w": 1920,
+  "overflow": 0
+ },
+ {
+  "name": "tim",
+  "w": 1920,
+  "overflow": 0,
+  "deactivate": {
+   "h": 40,
+   "sameLineAsSave": true
+  }
+ },
+ {
+  "name": "audit",
+  "w": 1920,
+  "overflow": 0
+ },
+ {
+  "name": "nalog",
+  "w": 1920,
+  "overflow": 0
+ }
+]

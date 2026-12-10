@@ -16,15 +16,20 @@ import { getCity } from '@/data/locations';
 import { propertyRepository } from '@/data/repository';
 import { messages } from '@/i18n';
 import { formatDate, formatNumber, formatPrice, formatPricePerSquareMetre } from '@/lib/format';
+import { serializeJsonLd } from '@/lib/json-ld';
 import { detailedFactGroups, keyFacts } from '@/lib/properties/facts';
 import { transactionPath } from '@/lib/properties/filters';
 import styles from './page.module.css';
 
 type Params = { params: Promise<{ slug: string }> };
 
-export async function generateStaticParams() {
-  const slugs = await propertyRepository.listSlugs();
-  return slugs.map((slug) => ({ slug }));
+// Bez Full Route Cache-a: Next ga zapisuje na disk (uklj. 404 stranice) i servira poslije restarta i bez obzira na bazu.
+// Podaci su ionako u Data Cache-u sa tagovima (catalog, property:<slug>), pa invalidacija važi i za 404.
+export const dynamic = 'force-dynamic';
+
+// Build ne smije tražiti bazu: detalji se renderuju na zahtjev i keširaju kroz tagove (property:<slug>, catalog).
+export function generateStaticParams() {
+  return [];
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
@@ -75,7 +80,7 @@ export default async function PropertyPage({ params }: Params) {
   return (
     <div className={styles.page}>
       {!property.isDemo && (
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
       )}
       <div className={`container ${styles.narrow}`}>
         <div className={styles.topbar}>

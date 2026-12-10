@@ -156,3 +156,9 @@ export type PropertySummary = Pick<
   | 'bathrooms'
   | 'publishedAt'
 > & { cover: PropertyImage | null; imageCount: number };
+
+/**
+ * Lagan zapis za liste (kartice, filteri, sortiranje, povezani oglasi): sažetak plus polja koja filteri trebaju.
+ * Bez opisa i pune galerije (plan §8). Detalj ide zasebnim upitom.
+ */
+export type PropertyIndexEntry = PropertySummary & Pick<Property, 'amenities' | 'furnishing' | 'floor' | 'featured'>;

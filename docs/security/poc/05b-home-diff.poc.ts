@@ -1,0 +1,22 @@
+import { writeFileSync } from 'node:fs';
+import { afterAll, beforeAll, expect, it } from 'vitest';
+import { startServer, TEST_SECRET, type TestServer } from '../../../tests/helpers/next-server';
+import { cleanTestData, connect, emailOf, freshIp, makeAuth, makeUser, STRONG } from '../../../tests/helpers/auth-env';
+import { testUrls } from '../../../tests/db/guard';
+const env = connect();
+process.env.DATABASE_URL = testUrls().app; process.env.BETTER_AUTH_SECRET = TEST_SECRET;
+const PORT = 3406; const BASE = `http://127.0.0.1:${PORT}`; process.env.BETTER_AUTH_URL = BASE;
+const h = makeAuth(env, {}, BASE);
+let server: TestServer;
+beforeAll(async () => { await cleanTestData(env); await makeUser(h.auth, 'd-owner', 'owner'); server = await startServer(PORT, { TRUSTED_PROXIES: '127.0.0.1' }); });
+afterAll(async () => { await server.stop(); await cleanTestData(env); await env.app.end(); await env.owner.end(); });
+it('diff', async () => {
+  const l = await fetch(`${BASE}/api/auth/sign-in/email`, { method: 'POST', headers: { 'content-type': 'application/json', origin: BASE, 'x-forwarded-for': freshIp() }, body: JSON.stringify({ email: emailOf('d-owner'), password: STRONG }) });
+  const cookie = l.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
+  const a1 = await (await fetch(BASE + '/')).text(); const a2 = await (await fetch(BASE + '/')).text(); const b = await (await fetch(BASE + '/', { headers: { cookie } })).text();
+  const firstDiff = (x: string, y: string) => { let i = 0; while (i < x.length && x[i] === y[i]) i++; return i; };
+  const d12 = firstDiff(a1, a2); const d1b = firstDiff(a1, b);
+  const res = { anonVsAnonIdentical: a1 === a2, anonVsOwnerIdentical: a1 === b, lenA1: a1.length, lenB: b.length, anonAnonDiff: a1 === a2 ? null : [a1.slice(d12 - 60, d12 + 80), a2.slice(d12 - 60, d12 + 80)], anonOwnerDiff: a1 === b ? null : [a1.slice(d1b - 60, d1b + 80), b.slice(d1b - 60, d1b + 80)] };
+  writeFileSync('docs/security/raw/05b-home-diff.json', JSON.stringify(res, null, 1));
+  expect(true).toBe(true);
+});

@@ -1,4 +1,4 @@
-import type { Property, PropertySummary, TransactionType } from './types';
+import type { Property, PropertyIndexEntry, PropertySummary, TransactionType } from './types';
 import type { CatalogScope, FilterableProperty, PropertyFilters } from './filters';
 
 export interface PropertyPage {
@@ -29,23 +29,37 @@ export interface PropertyRepository {
   countByTransaction(): Promise<Record<TransactionType, number>>;
 }
 
-export function toSummary(property: Property): PropertySummary {
+/** Puni oglas → lagan zapis za liste. Izostavlja ključeve bez vrijednosti (isti oblik kao Property). */
+export function toIndexEntry(property: Property): PropertyIndexEntry {
+  const { amenities, furnishing, floor, featured } = property;
   return {
-    id: property.id,
-    slug: property.slug,
-    isDemo: property.isDemo,
-    status: property.status,
-    transaction: property.transaction,
-    kind: property.kind,
-    structure: property.structure,
-    title: property.title,
-    price: property.price,
-    location: property.location,
-    area: property.area,
-    bedrooms: property.bedrooms,
-    bathrooms: property.bathrooms,
-    publishedAt: property.publishedAt,
-    cover: property.images[0] ?? null,
-    imageCount: property.images.length,
+    ...toSummary(property),
+    amenities,
+    ...(furnishing === undefined ? {} : { furnishing }),
+    ...(floor === undefined ? {} : { floor }),
+    ...(featured === undefined ? {} : { featured }),
+  };
+}
+
+export function toSummary(source: Property | PropertyIndexEntry): PropertySummary {
+  const cover = 'images' in source ? (source.images[0] ?? null) : source.cover;
+  const imageCount = 'images' in source ? source.images.length : source.imageCount;
+  return {
+    id: source.id,
+    slug: source.slug,
+    isDemo: source.isDemo,
+    status: source.status,
+    transaction: source.transaction,
+    kind: source.kind,
+    structure: source.structure,
+    title: source.title,
+    price: source.price,
+    location: source.location,
+    area: source.area,
+    bedrooms: source.bedrooms,
+    bathrooms: source.bathrooms,
+    publishedAt: source.publishedAt,
+    cover,
+    imageCount,
   };
 }
