@@ -9,6 +9,9 @@ if (path.isAbsolute(dist) || dist.split(/[\\/]/).includes('..')) {
   console.error(`Odbijeno: NEXT_DIST_DIR mora biti relativan i unutar projekta (${dist}).`);
   process.exit(1);
 }
-const target = path.join(dist, 'cache');
-rmSync(target, { recursive: true, force: true });
-console.log(`Obrisano: ${target}. Restartujte server da se isprazni i memorijski keš.`);
+// `next dev` drži Data Cache u <distDir>/dev/cache, a build/start u <distDir>/cache.
+for (const target of [path.join(dist, 'cache'), path.join(dist, 'dev', 'cache')]) {
+  rmSync(target, { recursive: true, force: true });
+  console.log(`Obrisano: ${target}`);
+}
+console.log('Restartujte server da se isprazni i memorijski keš.');
