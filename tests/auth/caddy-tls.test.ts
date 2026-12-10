@@ -71,7 +71,7 @@ describe('iza Caddy-ja (tls internal)', () => {
   });
 
   it('TLS je stvaran (TLSv1.2+), a aplikacija vidi HTTPS preko proxyja', async () => {
-    const r = await https('GET', '/prijava');
+    const r = await https('GET', '/adminSs');
     expect(r.status).toBe(200);
     expect(r.cipher).toMatch(/^TLSv1\.[23]$/);
   });

@@ -12,7 +12,7 @@ const browser = await chromium.launch();
 
 const login = await browser.newContext({ viewport: { width: 1440, height: 900 } });
 const lp = await login.newPage();
-await lp.goto(base + '/prijava');
+await lp.goto(base + '/adminSs');
 await lp.getByLabel('Email').fill(OWNER.email);
 await lp.getByLabel('Lozinka').fill(OWNER.password);
 await lp.getByRole('button', { name: 'Prijavi se' }).click();
@@ -21,7 +21,7 @@ const state = await login.storageState();
 const firstEdit = await lp.locator('a[href^="/admin/nekretnine/"]:not([href$="/nova"])').first().getAttribute('href');
 await login.close();
 
-const pages = [['prijava', '/prijava', false], ['oglasi', '/admin', true], ['nova', '/admin/nekretnine/nova', true], ['uredjivanje', firstEdit, true], ['tim', '/admin/tim', true], ['audit', '/admin/audit', true], ['nalog', '/admin/nalog', true]];
+const pages = [['prijava', '/adminSs', false], ['oglasi', '/admin', true], ['nova', '/admin/nekretnine/nova', true], ['uredjivanje', firstEdit, true], ['tim', '/admin/tim', true], ['audit', '/admin/audit', true], ['nalog', '/admin/nalog', true]];
 const report = [];
 for (const w of sizes) {
   const ctx = await browser.newContext({ viewport: { width: w, height: 900 }, storageState: state, reducedMotion: 'reduce', hasTouch: w < 768 });

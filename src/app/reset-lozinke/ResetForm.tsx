@@ -6,7 +6,7 @@ import { NewPasswordFields } from '@/components/auth/PasswordFields';
 import { useFragmentToken } from '@/components/auth/token-fragment';
 import { buttonClass } from '@/components/ui/button';
 import form from '@/components/ui/form.module.css';
-import styles from '../prijava/LoginForm.module.css';
+import styles from '../adminSs/LoginForm.module.css';
 
 export function ResetForm() {
   const token = useFragmentToken();
@@ -36,7 +36,7 @@ export function ResetForm() {
     return (
       <div className={styles.form}>
         <p role="status">Lozinka je promijenjena. Sve prethodne sesije su odjavljene.</p>
-        <Link href="/prijava" className={buttonClass({ block: true })}>Prijava</Link>
+        <Link href="/adminSs" className={buttonClass({ block: true })}>Prijava</Link>
       </div>
     );
   }

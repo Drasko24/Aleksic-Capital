@@ -43,7 +43,7 @@ beforeAll(async () => {
   await env.owner`DELETE FROM admin_invitation WHERE email LIKE ${'%@' + DOMAIN}`;
   await cleanTestData(env);
   await makeUser(h.auth, 'th-owner', 'owner');
-  server = await startServer(PORT, { TRUSTED_PROXIES: '127.0.0.1' });
+  server = await startServer(PORT, { TRUSTED_PROXIES: '127.0.0.1', AUDIT_VIEWER_EMAIL: emailOf('th-owner') });
   down = await startServer(PORT + 1, { TRUSTED_PROXIES: '127.0.0.1', SMTP_HOST: '127.0.0.1', SMTP_PORT: '1' });
 }, 240_000);
 afterAll(async () => {
@@ -281,10 +281,15 @@ describe('stranice', () => {
     const owner = await signIn(h, emailOf('th-owner'), STRONG);
     const admin = await signIn(h, emailOf('th-admin'), STRONG);
     const get = (p: string, cookie?: string) => fetch(BASE + p, { redirect: 'manual', headers: cookie ? { cookie } : {} });
-    expect((await get('/admin/audit')).status).toBe(307);
+    expect((await get('/admin/audit')).status).toBe(404);
     expect((await get('/admin/audit', admin.cookie)).status).toBe(404);
+    // Drugi vlasnik (druga adresa) ne vidi audit, ali vidi Tim.
+    await makeUser(h.auth, 'th-owner2', 'owner');
+    const owner2 = await signIn(h, emailOf('th-owner2'), STRONG);
+    expect((await get('/admin/audit', owner2.cookie)).status).toBe(404);
+    expect((await get('/admin/tim', owner2.cookie)).status).toBe(200);
     expect((await get('/admin/tim', admin.cookie)).status).toBe(404);
-    expect((await get('/admin/nalog')).status).toBe(307);
+    expect((await get('/admin/nalog')).status).toBe(404);
     expect((await get('/admin/nalog', admin.cookie)).status).toBe(200);
     const page = await get('/admin/audit?n=200', owner.cookie);
     expect(page.status).toBe(200);

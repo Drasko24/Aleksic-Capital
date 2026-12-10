@@ -23,7 +23,7 @@ export const ROUTE_ACCESS: Record<string, AccessLevel> = {
   '/sitemap.xml': 'public',
   '/api/nekretnine': 'public',
   '/media/[...path]': 'public',
-  '/prijava': 'public',
+  '/adminSs': 'public',
   '/pozivnica': 'public',
   '/zaboravljena-lozinka': 'public',
   '/reset-lozinke': 'public',
@@ -45,6 +45,7 @@ export const ROUTE_ACCESS: Record<string, AccessLevel> = {
 export const ACTION_ACCESS: Record<string, AccessLevel> = {
   'src/app/admin/actions.ts#signOutAction': 'admin',
   'src/app/admin/nekretnine/actions.ts#createPropertyAction': 'admin',
+  'src/app/admin/nekretnine/actions.ts#createDraftAction': 'admin',
   'src/app/admin/nekretnine/actions.ts#updatePropertyAction': 'admin',
   'src/app/admin/nekretnine/actions.ts#publishPropertyAction': 'admin',
   'src/app/admin/nekretnine/actions.ts#archivePropertyAction': 'admin',
@@ -60,4 +61,5 @@ export const ACTION_ACCESS: Record<string, AccessLevel> = {
   'src/app/admin/tim/actions.ts#deactivateMemberAction': 'owner',
   'src/app/admin/tim/actions.ts#activateMemberAction': 'owner',
   'src/app/admin/tim/actions.ts#changeRoleAction': 'owner',
+  'src/app/admin/tim/actions.ts#renameMemberAction': 'owner',
 };

@@ -138,3 +138,65 @@ test('320 px: uređivanje sa fotografijama je upotrebljivo bez horizontalnog skr
   await expect(page.getByTestId('photo-card').first()).toBeVisible();
   await noOverflow();
 });
+
+test('novi oglas u jednom toku: podaci, fotografije, objava odmah i pregled na istoj stranici', async ({}, testInfo) => {
+  const title = `E2E jedan tok ${testInfo.project.name}`;
+  await page.setViewportSize(mobile ? { width: 390, height: 844 } : { width: 1440, height: 900 });
+  await page.goto('/admin/nekretnine/nova');
+  await expect(page.locator('#fotografije')).toBeVisible();
+  await L('Naslov').fill(title);
+  await L('Sažetak').fill('Probni sažetak oglasa za jedan tok.');
+  await L('Vrsta ponude').selectOption('sale');
+  await L('Tip nekretnine').selectOption('apartment');
+  await L('Struktura').selectOption('two-bedroom');
+  await L('Grad').selectOption('budva');
+  await L('Površina (m²)').fill('58');
+  await L('Cijena (€)').fill('150000');
+
+  // bez fotografije objava odmah nije moguća
+  await expect(page.getByLabel('Objavi oglas odmah')).toBeDisabled();
+  await page.getByTestId('photo-input').setInputFiles([
+    { name: 'a.jpg', mimeType: 'image/jpeg', buffer: await photo('docs/assets/raw/horizontal1.jpg') },
+    { name: 'b.jpg', mimeType: 'image/jpeg', buffer: await photo('docs/assets/raw/horizontal2.jpg', 'left') },
+  ]);
+  await expect(page.getByTestId('photo-card')).toHaveCount(2);
+  await noOverflow();
+  await page.screenshot({ path: `${SHOTS}/jedan-tok-${mobile ? 390 : 1440}.png`, fullPage: true });
+
+  await press(page.getByRole('button', { name: 'Pomjeri fotografiju 2 gore' }));
+  await page.getByLabel('Objavi oglas odmah').check();
+  await press(page.getByRole('button', { name: 'Sačuvaj i objavi' }));
+  await expect(page).toHaveURL(/\/admin\/nekretnine\/[0-9a-f-]{36}\?novo=1/, { timeout: 60_000 });
+  await expect(page.getByTestId('photo-card')).toHaveCount(2);
+  await expect(page.locator('#status').getByText('Objavljeno', { exact: true })).toBeVisible();
+
+  // pregled prikazuje otpremljene fotografije (galerija), ne samo njihov broj
+  await page.goto(`${page.url().split('?')[0]}/pregled`);
+  await expect(page.locator('article img').first()).toBeVisible();
+  expect(await page.locator('article img').evaluateAll((els) => els.filter((e) => (e as HTMLImageElement).complete && (e as HTMLImageElement).naturalWidth > 0).length)).toBeGreaterThan(0);
+
+  // pregled iz istog toka
+  await page.goto('/admin/nekretnine/nova');
+  await L('Naslov').fill(`${title} pregled`);
+  await L('Sažetak').fill('Probni sažetak za pregled.');
+  await L('Vrsta ponude').selectOption('rent');
+  await L('Tip nekretnine').selectOption('apartment');
+  await L('Struktura').selectOption('studio');
+  await L('Grad').selectOption('budva');
+  await L('Površina (m²)').fill('30');
+  await press(page.getByRole('button', { name: 'Sačuvaj i otvori pregled' }));
+  await expect(page).toHaveURL(/\/admin\/nekretnine\/[0-9a-f-]{36}\/pregled/, { timeout: 30_000 });
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(`${title} pregled`);
+});
+
+test('nova nekretnina: neispravan unos prebacuje fokus i scroll na prvo obavezno polje', async () => {
+  await page.setViewportSize(mobile ? { width: 390, height: 844 } : { width: 1440, height: 900 });
+  await page.goto('/admin/nekretnine/nova');
+  await L('Naslov').fill('E2E fokus greške');
+  await page.getByRole('button', { name: 'Sačuvaj nacrt' }).scrollIntoViewIfNeeded();
+  await press(page.getByRole('button', { name: 'Sačuvaj nacrt' }));
+  const firstInvalid = page.locator('[aria-invalid="true"]').first();
+  await expect(firstInvalid).toBeVisible();
+  await expect(firstInvalid).toBeFocused();
+  await expect(firstInvalid).toBeInViewport();
+});

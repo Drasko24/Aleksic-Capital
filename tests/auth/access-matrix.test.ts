@@ -38,7 +38,7 @@ describe('otkrivanje: svaka ruta i akcija ima deklarisan nivo', () => {
       if (r.kind === 'handler' && level === 'admin') expect(src, r.file).toMatch(/adminRoute\(/);
       if (r.kind === 'handler' && level === 'owner') expect(src, r.file).toMatch(/ownerRoute\(/);
       if (r.kind === 'page' && level === 'admin') expect(src, r.file).toMatch(/requireAdmin\(\)/);
-      if (r.kind === 'page' && level === 'owner') expect(src, r.file).toMatch(/requireOwner\(\)/);
+      if (r.kind === 'page' && level === 'owner') expect(src, r.file).toMatch(/requireOwner\(\)|requireAuditViewer\(\)/); // audit je stroži od owner nivoa (jedan vlasnik)
     }
   });
 });
@@ -75,7 +75,7 @@ beforeAll(async () => {
   await env.owner`DELETE FROM property WHERE id = 'mx-prop-1'`;
   await env.owner`INSERT INTO property (id, slug, publication, transaction, kind, structure, title, summary, city, area)
                   VALUES ('mx-prop-1', 'mx-prop-1', 'draft', 'sale', 'apartment', 'studio', 'Matrica probni nacrt', 'Probni sažetak oglasa', 'tivat', 30)`;
-  server = await startServer(PORT, { TRUSTED_PROXIES: '127.0.0.1' });
+  server = await startServer(PORT, { TRUSTED_PROXIES: '127.0.0.1', AUDIT_VIEWER_EMAIL: emailOf('mx-owner') });
   cookies.admin = await login('mx-admin');
   cookies.owner = await login('mx-owner');
   cookies.banned = await login('mx-banned');
@@ -99,7 +99,7 @@ const call = (method: string, url: string, actor: Actor, extra: Record<string, s
   fetch(BASE + url, { method, redirect: 'manual', headers: { ...(cookies[actor] ? { cookie: cookies[actor]! } : {}), origin: BASE, ...extra } });
 
 describe('ponašanje: javne rute (isti ishod za sve aktere, bez prijave)', () => {
-  const routes = discoverRoutes().filter((r) => ROUTE_ACCESS[r.pattern] === 'public' && r.pattern !== '/prijava');
+  const routes = discoverRoutes().filter((r) => ROUTE_ACCESS[r.pattern] === 'public' && r.pattern !== '/adminSs');
   for (const r of routes) {
     it(`${r.pattern}`, async () => {
       const statuses = new Set<number>();
@@ -111,18 +111,19 @@ describe('ponašanje: javne rute (isti ishod za sve aktere, bez prijave)', () =>
       expect(statuses.size, `${r.pattern} ne smije zavisiti od aktera`).toBe(1);
     });
   }
-  it('/prijava: gost 200; prijavljen se preusmjerava na /admin; deaktiviran/istekao ostaju na prijavi', async () => {
-    expect((await call('GET', '/prijava', 'guest')).status).toBe(200);
-    for (const a of ['forged', 'banned', 'expired'] as const) expect((await call('GET', '/prijava', a)).status, a).toBe(200);
+  it('/adminSs: gost 200; prijavljen se preusmjerava na /admin; deaktiviran/istekao ostaju na prijavi', async () => {
+    expect((await call('GET', '/adminSs', 'guest')).status).toBe(200);
+    for (const a of ['forged', 'banned', 'expired'] as const) expect((await call('GET', '/adminSs', a)).status, a).toBe(200);
     for (const a of ['admin', 'owner'] as const) {
-      const res = await call('GET', '/prijava', a);
+      const res = await call('GET', '/adminSs', a);
       expect(res.status).toBe(307);
       expect(new URL(res.headers.get('location')!, BASE).pathname).toBe('/admin');
     }
   });
 });
 
-const redirectsToLogin = (res: Response) => res.status === 307 && new URL(res.headers.get('location')!, BASE).pathname === '/prijava';
+const isNotFoundDigest = (d: unknown) => /NEXT_HTTP_ERROR_FALLBACK;404/.test(String(d));
+const redirectsToLogin = (res: Response) => res.status === 307 && new URL(res.headers.get('location')!, BASE).pathname === '/adminSs';
 
 describe('ponašanje: stranice (admin i owner nivo)', () => {
   const pages = discoverRoutes().filter((r) => r.kind === 'page' && (ROUTE_ACCESS[r.pattern] === 'admin' || ROUTE_ACCESS[r.pattern] === 'owner'));
@@ -132,9 +133,11 @@ describe('ponašanje: stranice (admin i owner nivo)', () => {
   for (const p of pages) {
     const level = ROUTE_ACCESS[p.pattern] as AccessLevel;
     it(`${p.pattern} [${level}]`, async () => {
-      for (const a of ['guest', 'forged', 'banned', 'expired'] as const) {
+      const guest = await call('GET', fill(p.pattern), 'guest');
+      expect(guest.status, 'gost bez kolačića: 404, bez preusmjeravanja').toBe(404);
+      for (const a of ['forged', 'banned', 'expired'] as const) {
         const res = await call('GET', fill(p.pattern), a);
-        expect(redirectsToLogin(res), `${a} → /prijava (status ${res.status})`).toBe(true);
+        expect(redirectsToLogin(res), `${a} → /adminSs (status ${res.status})`).toBe(true);
       }
       const adminRes = await call('GET', fill(p.pattern), 'admin');
       expect(adminRes.status).toBe(level === 'admin' ? 200 : 404);
@@ -147,7 +150,7 @@ describe('ponašanje: stranice (admin i owner nivo)', () => {
     const res = await call('GET', '/admin', 'forged');
     expect(redirectsToLogin(res)).toBe(true);
     // Bez ikakvog kolačića redirect dolazi iz proxyja i nosi ?next=; sa lažnim iz stranice (bez ?next=)
-    expect(new URL((await call('GET', '/admin', 'guest')).headers.get('location')!, BASE).search).toContain('next=');
+    expect((await call('GET', '/admin', 'guest')).status).toBe(404); // bez kolačića: 404 iz proxyja, bez preusmjeravanja
     expect(new URL(res.headers.get('location')!, BASE).search).toBe('');
   });
 });
@@ -213,19 +216,19 @@ describe('ponašanje: self-protected rute', () => {
 
 // ---- Ponašanje: Server Actions (u procesu, sa stvarnim sesijama) ------------------------------------------------------
 let currentHeaders = new Headers();
-vi.mock('next/headers', () => ({ headers: async () => currentHeaders, cookies: async () => ({}) }));
+vi.mock('next/headers', () => ({ headers: async () => currentHeaders, cookies: async () => ({ has: (n: string) => new RegExp(`(^|;\\s*)${n.replace(/\./g, '\\.')}=`).test(currentHeaders.get('cookie') ?? '') }) }));
 
 describe('ponašanje: Server Actions', () => {
   // Akcije sa posebnom probom (odjava: „izvršena“ ⇔ sesija ugašena). SVE OSTALE (nove akcije) prolaze GENERIČKU probu bez
   // ikakve ručne registracije: poziva se bez argumenata, a „izvršena“ znači da je tijelo akcije doseglo iza omotača
-  // (nije redirect na /prijava niti AccessDeniedError). Loš ulaz akcija vraća kao poruku, ne kao grešku, pa je to bezbjedno.
+  // (nije redirect na /adminSs niti AccessDeniedError). Loš ulaz akcija vraća kao poruku, ne kao grešku, pa je to bezbjedno.
   type Mod = Record<string, (...a: never[]) => Promise<unknown>>;
   interface Probe { run: (mod: Mod, name: string) => Promise<unknown>; killsOwnSession: boolean; generic?: boolean }
   const PROBES: Record<string, Probe> = {
     'src/app/admin/actions.ts#signOutAction': { run: (mod) => mod.signOutAction!(), killsOwnSession: true },
   };
   const GENERIC: Probe = { run: (mod, name) => (mod[name] as () => Promise<unknown>)(), killsOwnSession: true, generic: true };
-  const isAuthError = (e: unknown) => /NEXT_REDIRECT.*\/prijava/.test(String((e as { digest?: string } | null)?.digest)) || (e as Error | null)?.name === 'AccessDeniedError';
+  const isAuthError = (e: unknown) => /NEXT_REDIRECT.*\/adminSs|NEXT_HTTP_ERROR_FALLBACK;404/.test(String((e as { digest?: string } | null)?.digest)) || (e as Error | null)?.name === 'AccessDeniedError';
   const alive = async (cookie: string) => Boolean(await h.auth.api.getSession({ headers: new Headers({ cookie }) }));
 
   it('nova Server Action ulazi u matricu automatski: ima nivo i generičku probu bez ručne registracije', () => {
@@ -254,7 +257,9 @@ describe('ponašanje: Server Actions', () => {
       };
       for (const a of ['guest', 'forged', 'banned', 'expired'] as const) {
         const r = await run(a);
-        expect(String((r.err as { digest?: string } | null)?.digest), a).toMatch(/NEXT_REDIRECT.*\/prijava/);
+        const digest = (r.err as { digest?: string } | null)?.digest;
+        if (a === 'guest') expect(isNotFoundDigest(digest), 'gost bez kolačića: 404').toBe(true);
+        else expect(String(digest), a).toMatch(/NEXT_REDIRECT.*\/adminSs/);
         expect(r.executed, `${a}: radnja se ne smije izvršiti`).toBe(false);
       }
       const allowed: Actor[] = level === 'owner' ? ['owner'] : ['admin', 'owner'];
@@ -300,8 +305,9 @@ describe('omotači adminRoute/ownerRoute/adminAction/ownerAction', () => {
       return a().then((v) => ({ v }), (e: { digest?: string; name?: string }) => ({ e }));
     };
     for (const a of ['guest', 'forged', 'banned', 'expired'] as const) {
-      expect(String(((await run(a, act)) as { e: { digest?: string } }).e.digest), a).toMatch(/NEXT_REDIRECT.*prijava/);
-      expect(String(((await run(a, actA)) as { e: { digest?: string } }).e.digest), a).toMatch(/NEXT_REDIRECT.*prijava/);
+      const expected = a === 'guest' ? /NEXT_HTTP_ERROR_FALLBACK;404/ : /NEXT_REDIRECT.*adminSs/; // gost bez kolačića: 404
+      expect(String(((await run(a, act)) as { e: { digest?: string } }).e.digest), a).toMatch(expected);
+      expect(String(((await run(a, actA)) as { e: { digest?: string } }).e.digest), a).toMatch(expected);
     }
     expect(((await run('admin', act)) as { e: { name: string } }).e.name).toBe('AccessDeniedError');
     expect(await run('owner', act)).toEqual({ v: 'owner' });

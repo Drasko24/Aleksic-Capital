@@ -20,6 +20,7 @@ export type AuditAction =
   | 'auth.password.reset_requested'
   | 'user.created'
   | 'user.role_changed'
+  | 'user.renamed'
   | 'invitation.created'
   | 'invitation.resent'
   | 'invitation.revoked'

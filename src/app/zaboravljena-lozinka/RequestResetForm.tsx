@@ -3,7 +3,7 @@
 import { type FormEvent, useState } from 'react';
 import { buttonClass } from '@/components/ui/button';
 import form from '@/components/ui/form.module.css';
-import styles from '../prijava/LoginForm.module.css';
+import styles from '../adminSs/LoginForm.module.css';
 
 export function RequestResetForm() {
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);

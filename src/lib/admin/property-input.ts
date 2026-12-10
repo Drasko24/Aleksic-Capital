@@ -22,8 +22,6 @@ export const MAX_FEATURED = 6;
 
 /** Gornje granice. Cijena u eurima (cijeli broj); u bazi bigint centi (×100), sigurno ispod 9·10^15. */
 export const LIMITS = {
-  title: { min: 3, max: 140 },
-  summary: { min: 10, max: 300 },
   paragraph: 2000,
   paragraphs: 20,
   text: 120,
@@ -66,8 +64,8 @@ const bool = z.preprocess((v) => v === true || v === 'on' || v === 'true' || v =
 
 export const propertyInputSchema = z
   .object({
-    title: z.string().trim().min(LIMITS.title.min, 'Naslov je prekratak.').max(LIMITS.title.max, 'Naslov je predugačak.'),
-    summary: z.string().trim().min(LIMITS.summary.min, 'Sažetak je prekratak.').max(LIMITS.summary.max, 'Sažetak je predugačak.'),
+    title: z.string().trim().min(1, 'Naslov je obavezan.'),
+    summary: z.string().trim().min(1, 'Sažetak je obavezan.'),
     description: z.array(z.string().trim().min(1).max(LIMITS.paragraph, 'Pasus je predugačak.')).max(LIMITS.paragraphs, 'Previše pasusa.'),
     slug: optional(z.string().trim().max(LIMITS.slug).regex(SLUG, 'Slug smije imati samo mala slova bez dijakritika, brojeve i crtice.')),
     reference: optText(LIMITS.reference),

@@ -13,7 +13,7 @@ describe('proxy.ts matcher', () => {
     for (const u of ['/api/admin/photos', '/api/admin/photos?x=1', '/api/admin/photos/', '/api/admin/drugo']) expect(matches(u), u).toBe(false);
   });
   it('ne obuhvata javni sajt, medije ni Better Auth', () => {
-    for (const u of ['/', '/prodaja', '/nekretnine/x', '/media/properties/a/b-480.webp', '/api/auth/sign-in/email', '/prijava', '/_next/static/x.js']) {
+    for (const u of ['/', '/prodaja', '/nekretnine/x', '/media/properties/a/b-480.webp', '/api/auth/sign-in/email', '/adminSs', '/_next/static/x.js']) {
       expect(matches(u), u).toBe(false);
     }
   });
@@ -22,14 +22,13 @@ describe('proxy.ts matcher', () => {
   });
 });
 
-describe('proxy() je samo UX preusmjerenje', () => {
+describe('proxy() je samo UX', () => {
   const req = (cookie?: string) => new NextRequest('http://localhost:3000/admin/tim', { headers: cookie ? { cookie } : {} });
-  it('bez kolačića: 307 na /prijava?next=…', () => {
+  it('bez kolačića: 404 (rewrite), bez preusmjeravanja i bez otkrivanja putanje prijave', () => {
     const res = proxy(req());
-    expect(res.status).toBe(307);
-    const loc = new URL(res.headers.get('location')!);
-    expect(loc.pathname).toBe('/prijava');
-    expect(loc.searchParams.get('next')).toBe('/admin/tim');
+    expect(res.status).toBe(404);
+    expect(res.headers.get('location')).toBeNull();
+    expect(res.headers.get('x-middleware-rewrite') ?? '').not.toContain('adminSs');
   });
   it('sa kolačićem bilo kakve vrijednosti propušta (validacija je u stranici, ne ovdje)', () => {
     for (const c of ['ac.session_token=bilo-sta', '__Secure-ac.session_token=x']) {
@@ -39,6 +38,6 @@ describe('proxy() je samo UX preusmjerenje', () => {
     }
   });
   it('tuđi kolačić ne propušta', () => {
-    expect(proxy(req('session_token=x; other=y')).status).toBe(307);
+    expect(proxy(req('session_token=x; other=y')).status).toBe(404);
   });
 });

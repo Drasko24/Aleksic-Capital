@@ -16,15 +16,30 @@ export function isLocalOrigin(url: string | undefined): boolean {
   }
 }
 
+const PRIVATE_IPV4 = /^(10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})$/;
+
+/**
+ * Lokalna ILI LAN adresa (privatni IPv4 literal), samo za `npm run start:lan` (ručni test sa telefona na produkcijskom
+ * buildu). Host se parsira iz URL-a; domena nikad ne prolazi, pa pravi javni origin ne može aktivirati lokalne izuzetke.
+ */
+export function isLocalOrLanOrigin(url: string | undefined): boolean {
+  if (isLocalOrigin(url)) return true;
+  try {
+    return PRIVATE_IPV4.test(new URL(url ?? '').hostname);
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Start-guard (plan, faza 7): u produkciji (`NODE_ENV=production`) SMTP host ne smije biti prazan, `mailpit`, `localhost`
  * ni `127.0.0.1`. Lokalni test produkcijskog builda (`next start` u testovima) to izričito dozvoljava sa
- * `AC_ALLOW_LOCAL_SMTP=1`, ali SAMO kad je host iz `BETTER_AUTH_URL` localhost ili 127.0.0.1; inače se varijabla ignoriše.
+ * `AC_ALLOW_LOCAL_SMTP=1`, ali SAMO kad je host iz `BETTER_AUTH_URL` localhost, 127.0.0.1 ili privatni LAN IPv4 (start:lan); inače se varijabla ignoriše.
  * Nikad se ne postavlja u pravom okruženju.
  */
 export function assertMailConfig(env: Record<string, string | undefined> = process.env): void {
   if (env.NODE_ENV !== 'production') return;
-  if (env.AC_ALLOW_LOCAL_SMTP === '1' && isLocalOrigin(env.BETTER_AUTH_URL)) return;
+  if (env.AC_ALLOW_LOCAL_SMTP === '1' && isLocalOrLanOrigin(env.BETTER_AUTH_URL)) return;
   const host = (env.SMTP_HOST ?? '').trim().toLowerCase();
   if (LOCAL_SMTP_HOSTS.has(host)) {
     throw new Error('SMTP_HOST u produkciji ne smije biti prazan, mailpit, localhost ni 127.0.0.1. Postavite pravi SMTP server.');

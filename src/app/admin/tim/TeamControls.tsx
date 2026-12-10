@@ -80,3 +80,24 @@ export function RoleForm({ action, id, role, name }: { action: TeamAction; id: s
     </form>
   );
 }
+
+/** Prikazano ime člana: razlikuje istoimene vlasnike (npr. „Ivan Aleksić (kum)“ i „Ivan Aleksić (bradonja)“). */
+export function NameForm({ action, id, name }: { action: TeamAction; id: string; name: string }) {
+  const [state, run, pending] = useActionState(action, null);
+  return (
+    <form action={run} className={tim.controls}>
+      <input type="hidden" name="id" value={id} />
+      <div className={form.field}>
+        <label htmlFor={`name-${id}`} className={form.label}>Prikazano ime</label>
+        <input id={`name-${id}`} name="name" type="text" required maxLength={80} defaultValue={name} autoComplete="off" className={form.control} />
+        <p className={form.hint}>Prikazuje se u zaglavlju, listi tima, auditu i mejlu pozivnice. Istoimenim članovima dodajte oznaku, npr. „Ivan Aleksić (kum)“.</p>
+      </div>
+      <button type="submit" className={buttonClass({ variant: 'secondary', size: 'small' })} disabled={pending}>Sačuvaj ime</button>
+      {(state?.message || state?.warning) && (
+        <div className={tim.message}>
+          <Message state={state} />
+        </div>
+      )}
+    </form>
+  );
+}

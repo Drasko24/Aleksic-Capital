@@ -2,7 +2,7 @@
 import { revalidatePath } from 'next/cache';
 import { ownerAction } from '@/lib/server/authz';
 import { getDb } from '@/lib/server/db';
-import { activateMember, changeMemberRole, createInvitation, deactivateMember, deliverInvitation, reissueInvitation, revokeInvitation, TeamError } from '@/lib/server/team';
+import { activateMember, changeMemberRole, createInvitation, deactivateMember, deliverInvitation, reissueInvitation, renameMember, revokeInvitation, TeamError } from '@/lib/server/team';
 
 // Tim (samo vlasnik): pozivnice i nalozi. Svaka radnja je Server Action iza ownerAction (autentifikacija, uloga iz baze, tačan Origin).
 // Loš ulaz se vraća kao poruka. Uloga nove pozivnice se bira ovdje na serveru (select vlasnika), nikad iz javnog zahtjeva.
@@ -95,5 +95,15 @@ export const changeRoleAction = ownerAction(async (staff, _prev: TeamState | nul
   return guarded(async () => {
     await changeMemberRole(getDb(), staff.id, id, str(formData, 'role'));
     return done('Uloga je promijenjena.');
+  });
+});
+
+export const renameMemberAction = ownerAction(async (staff, _prev: TeamState | null, formData: FormData): Promise<TeamState> => {
+  if (!(formData instanceof FormData)) return BAD;
+  const id = str(formData, 'id');
+  if (!ID.test(id)) return BAD;
+  return guarded(async () => {
+    await renameMember(getDb(), staff.id, id, str(formData, 'name'));
+    return done('Prikazano ime je sačuvano.');
   });
 });

@@ -45,6 +45,7 @@ export default defineConfig({
       E2E_MIGRATE_DATABASE_URL: e2e.owner,
       UPLOADS_DIR: './data/uploads-e2e',
       HIBP_ENABLED: 'false',
+      AUDIT_VIEWER_EMAIL: 'e2e-owner@e2e.invalid', // stranicu Audit vidi samo jedan vlasnik (E2E_OWNER_EMAIL)
       TRUSTED_PROXIES: '127.0.0.1,::1', // IP za rate limit iz X-Forwarded-For (testovi šalju zasebnu adresu po kontekstu)
       AC_ALLOW_LOCAL_SMTP: '1', // lokalni test produkcijskog builda (start-guard SMTP-a)
     },

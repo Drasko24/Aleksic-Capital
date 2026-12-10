@@ -40,8 +40,12 @@
   text-decoration: none;
   border-bottom: 2px solid transparent;
 }
-.navLink:hover,
+.navLink:hover {
+  border-bottom-color: var(--color-accent);
+}
 .navLink[aria-current='page'] {
+  font-weight: 800;
+  color: var(--color-accent-strong);
   border-bottom-color: var(--color-accent);
 }
 .navLink:focus-visible {

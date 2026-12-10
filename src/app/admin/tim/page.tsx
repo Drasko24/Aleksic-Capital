@@ -4,8 +4,8 @@ import { getDb } from '@/lib/server/db';
 import { listMembers, listPendingInvitations } from '@/lib/server/team';
 import styles from '../admin.module.css';
 import tim from './tim.module.css';
-import { activateMemberAction, changeRoleAction, deactivateMemberAction, inviteAction, resendInvitationAction, revokeInvitationAction } from './actions';
-import { InviteForm, RoleForm, RowButton } from './TeamControls';
+import { activateMemberAction, changeRoleAction, deactivateMemberAction, inviteAction, renameMemberAction, resendInvitationAction, revokeInvitationAction } from './actions';
+import { InviteForm, NameForm, RoleForm, RowButton } from './TeamControls';
 
 export const metadata: Metadata = { title: 'Tim', robots: { index: false, follow: false } };
 export const dynamic = 'force-dynamic';
@@ -76,16 +76,19 @@ export default async function TeamPage() {
                   {m.id === me.id && <span>Vi</span>}
                 </p>
               </div>
-              {m.id !== me.id && (
-                <div className={tim.memberControls}>
+              <div className={tim.memberControls}>
+                <NameForm action={renameMemberAction} id={m.id} name={m.name} />
+                {m.id !== me.id && (
+                  <>
                   <RoleForm action={changeRoleAction} id={m.id} role={m.role} name={m.name} />
                   {m.banned ? (
                     <RowButton action={activateMemberAction} id={m.id} label="Aktiviraj" ariaLabel={`Aktiviraj nalog: ${m.name}`} />
                   ) : (
                     <RowButton action={deactivateMemberAction} id={m.id} label="Deaktiviraj" ariaLabel={`Deaktiviraj nalog: ${m.name}`} danger />
                   )}
-                </div>
-              )}
+                  </>
+                )}
+              </div>
             </li>
           ))}
         </ul>

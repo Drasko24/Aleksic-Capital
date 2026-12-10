@@ -19,8 +19,12 @@ npx vitest run -c vitest.db.config.ts   # DB/HTTP/auth testovi (traže db:up, Do
 npx playwright test --reporter=line     # e2e (zasebna baza aleksic_capital_e2e)
 npm run photos:orphans        # izvještaj o siročadi (dry-run); --delete uz --min-age-minutes>=5
 npm run build                 # radi i bez baze
+npm run start:lan             # prod build na 0.0.0.0 za telefon (nakon npm run build); LAN_IP=192.168.x.x ili autodetekcija
 ```
 Testovi prave i brišu privremene baze `aleksic_capital_chain_test` i `aleksic_capital_upg_test` kroz `docker exec` (kontejner `aleksic-capital-dev-db-1`).
+
+## Ručno testiranje: `start:lan`, ne `dev:lan`
+Ručno testiranje (računar i telefon) radi se na **`npm run build && npm run start:lan`**, tj. na produkcijskom buildu, jer dev server ponaša drugačije (npr. React Strict Mode, dev overlay). `dev:lan` je samo za razvoj. `start:lan` ima iste zaštite kao `dev:lan`: prihvata samo privatnu IPv4 adresu (`LAN_IP` ili autodetekcija), `BETTER_AUTH_URL` i `BETTER_AUTH_TRUSTED_ORIGINS` postavlja samo na `localhost:<port>` i `http://<LAN_IP>:<port>`, a Origin provjere i pravila kolačića se ne slabe. Start-guard izuzeci (`AC_ALLOW_NO_TRUSTED_PROXIES`, `AC_ALLOW_LOCAL_SMTP`) važe samo uz localhost ili privatni LAN IPv4 literal u `BETTER_AUTH_URL`; domena ih nikad ne aktivira. Nije produkcijski način rada: nema HTTPS-a ni reverse proxyja, pa je rate limit na zajedničkom bucketu.
 
 ## Izlaz u nuždi: reset lozinke kad je reset mejl blokiran limitom
 Ako vlasnik ne može dobiti reset mejl (limit po mejlu, SMTP problem), neko sa pristupom serveru pokrene u interaktivnom terminalu `npm run auth:create-owner -- --reset-password`. Traži email naloga i novu lozinku (bez ehoa, samo TTY; lozinka nikad kroz argumente, env ni pipe), primjenjuje politiku lozinki, **briše sve sesije tog naloga** i upisuje audit zapis `auth.password.reset` (`via: cli`, bez lozinke). Test: `tests/auth/reset-password-cli.test.ts`.

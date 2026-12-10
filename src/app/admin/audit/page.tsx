@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { buttonClass } from '@/components/ui/button';
-import { requireOwner } from '@/lib/server/authz';
+import { requireAuditViewer } from '@/lib/server/authz';
 import { getDb } from '@/lib/server/db';
 import { AUDIT_PAGE_SIZES, listRecentAudit } from '@/lib/server/team';
 import { AUDIT_LABELS as LABELS } from '@/lib/admin/audit-labels';
@@ -13,7 +13,7 @@ export const dynamic = 'force-dynamic';
 
 
 export default async function AuditPage({ searchParams }: { searchParams: Promise<{ n?: string }> }) {
-  await requireOwner();
+  await requireAuditViewer();
   const requested = Number((await searchParams).n);
   const n = (AUDIT_PAGE_SIZES as readonly number[]).includes(requested) ? requested : 100;
   const rows = await listRecentAudit(getDb(), n);

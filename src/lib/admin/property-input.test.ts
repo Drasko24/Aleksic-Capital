@@ -89,8 +89,10 @@ describe('granice jednake CHECK-ovima u bazi', () => {
     expect(parse({ agentSlug: 'ivan-aleksic-1' }).ok).toBe(true);
   });
   it('obavezna polja i dužine', () => {
-    expect(errorsOf({ title: 'ab' }).title).toBeTruthy();
-    expect(errorsOf({ title: 'x'.repeat(LIMITS.title.max + 1) }).title).toBeTruthy();
+    expect(errorsOf({ title: '   ' }).title).toBeTruthy();
+    // naslov i sažetak nemaju ograničenje dužine (briga vlasnika); samo ne smiju biti prazni
+    expect(parse({ title: 'ab', summary: 'x' }).ok).toBe(true);
+    expect(parse({ title: 'x'.repeat(500), summary: 'y'.repeat(2000) }).ok).toBe(true);
     expect(errorsOf({ summary: '' }).summary).toBeTruthy();
     expect(errorsOf({ transaction: '' }).transaction).toBeTruthy();
     expect(errorsOf({ kind: 'zamak' }).kind).toBeTruthy();

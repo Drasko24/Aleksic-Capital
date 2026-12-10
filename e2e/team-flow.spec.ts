@@ -113,7 +113,7 @@ test('prihvatanje: token iz fragmenta se uklanja iz adrese, pogrešan email odbi
 });
 
 test('novi član: prijava kao administrator, nema Tim/Audit, /admin/tim je 404; promjena lozinke u nalogu', async () => {
-  await member.goto('/prijava');
+  await member.goto('/adminSs');
   await member.getByLabel('Email').fill(email);
   await member.getByLabel('Lozinka').fill(PW1);
   await press(member.getByRole('button', { name: 'Prijavi se' }));
@@ -153,7 +153,7 @@ test('deaktivacija gasi sesiju novog člana i blokira prijavu; aktivacija vraća
   await press(deact);
   await expect(owner.getByRole('status').filter({ hasText: 'Nalog je deaktiviran' })).toBeVisible();
   await member.goto('/admin');
-  await expect(member).toHaveURL(/\/prijava/);
+  await expect(member).toHaveURL(/\/adminSs/);
   await member.getByLabel('Email').fill(email);
   await member.getByLabel('Lozinka').fill(PW2);
   await press(member.getByRole('button', { name: 'Prijavi se' }));
@@ -166,7 +166,7 @@ test('deaktivacija gasi sesiju novog člana i blokira prijavu; aktivacija vraća
 test('zaboravljena lozinka: isti odgovor za nepostojeći nalog, mejl, reset, stari link ne radi, prijava novom lozinkom', async () => {
   await clearMail(email);
   const msg = 'Ako nalog postoji, poslali smo link';
-  await guest.goto('/prijava');
+  await guest.goto('/adminSs');
   await press(guest.getByRole('link', { name: 'Zaboravili ste lozinku?' }));
   await expect(guest).toHaveURL(/\/zaboravljena-lozinka$/);
   await guest.getByLabel('Email').fill(`nepostoji-${tag}@e2e.invalid`);
@@ -197,7 +197,7 @@ test('zaboravljena lozinka: isti odgovor za nepostojeći nalog, mejl, reset, sta
   await press(guest.getByRole('button', { name: 'Postavi lozinku' }));
   await expect(alertOf(guest)).toContainText('nije važeći');
 
-  await member.goto('/prijava');
+  await member.goto('/adminSs');
   await member.getByLabel('Email').fill(email);
   await member.getByLabel('Lozinka').fill(PW2);
   await press(member.getByRole('button', { name: 'Prijavi se' }));

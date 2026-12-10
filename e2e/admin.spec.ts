@@ -18,7 +18,7 @@ let page: Page;
 test.beforeAll(async ({ browser }) => {
   mkdirSync(SHOTS, { recursive: true });
   page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
-  await page.goto('/prijava');
+  await page.goto('/adminSs');
   await L('Email').fill(OWNER.email);
   await L('Lozinka').fill(OWNER.password);
   await page.getByRole('button', { name: 'Prijavi se' }).click();

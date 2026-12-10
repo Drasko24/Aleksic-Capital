@@ -12,6 +12,7 @@ export const AUDIT_LABELS: Record<string, string> = {
   'user.deactivated': 'Nalog deaktiviran',
   'user.activated': 'Nalog aktiviran',
   'user.role_changed': 'Uloga promijenjena',
+  'user.renamed': 'Prikazano ime promijenjeno',
   'invitation.created': 'Pozivnica kreirana',
   'invitation.resent': 'Pozivnica ponovo poslata',
   'invitation.revoked': 'Pozivnica povučena',

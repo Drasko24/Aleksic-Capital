@@ -23,15 +23,22 @@ function parseForm(form: FormData | null) {
   return parsePropertyInput(formToRaw(form), parseCtx);
 }
 
-export const createPropertyAction = adminAction(async (staff, _prev?: ActionState | null, form?: FormData): Promise<ActionState> => {
+async function createDraft(staff: { id: string }, form?: FormData): Promise<ActionState> {
   const parsed = parseForm(formOf(form));
   if (!parsed.ok) return { ok: false, errors: parsed.errors, message: parsed.message };
   const db = getDb();
   const result = await createProperty(db, staff.id, parsed.value);
-  const state = await finalizeMutation(result, { db, actorId: staff.id, successMessage: 'Nacrt je kreiran.' });
+  return finalizeMutation(result, { db, actorId: staff.id, successMessage: 'Nacrt je kreiran.' });
+}
+
+export const createPropertyAction = adminAction(async (staff, _prev?: ActionState | null, form?: FormData): Promise<ActionState> => {
+  const state = await createDraft(staff, form);
   if (state.ok && state.id) redirect(`/admin/nekretnine/${state.id}?novo=1`);
   return state;
 });
+
+/** Isto kao createPropertyAction, ali bez preusmjeravanja: stranica „Novi oglas“ poslije toga šalje fotografije i objavljuje u istom toku. */
+export const createDraftAction = adminAction(async (staff, _prev?: ActionState | null, form?: FormData): Promise<ActionState> => createDraft(staff, form));
 
 export const updatePropertyAction = adminAction(async (staff, id: string, _prev?: ActionState | null, form?: FormData): Promise<ActionState> => {
   const pid = idOf(id);

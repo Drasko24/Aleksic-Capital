@@ -1,5 +1,5 @@
 // Odjava: briše red sesije u bazi, a stari kolačić poslije toga daje neprijavljen pristup /admin
-// (getStaff() === null; requireAdmin() na toj osnovi preusmjerava na /prijava).
+// (getStaff() === null; requireAdmin() na toj osnovi preusmjerava na /adminSs).
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { TEST_SECRET } from '../helpers/next-server';
 import { cleanTestData, connect, emailOf, makeAuth, makeUser, signIn, STRONG } from '../helpers/auth-env';

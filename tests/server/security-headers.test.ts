@@ -59,7 +59,7 @@ function expectBase(res: Response, label: string) {
 const directive = (csp: string, name: string) => csp.split(';').map((d) => d.trim()).find((d) => d.startsWith(name + ' ')) ?? '';
 
 describe('javni dio', () => {
-  const PUBLIC = ['/', '/prodaja', '/izdavanje', '/o-nama', '/kontakt', '/sacuvano', '/prijava', '/zaboravljena-lozinka', '/pozivnica', '/reset-lozinke', '/robots.txt', '/sitemap.xml'];
+  const PUBLIC = ['/', '/prodaja', '/izdavanje', '/o-nama', '/kontakt', '/sacuvano', '/adminSs', '/zaboravljena-lozinka', '/pozivnica', '/reset-lozinke', '/robots.txt', '/sitemap.xml'];
   it.each(PUBLIC)('%s: osnovna zaglavlja i javna CSP', async (p) => {
     const res = await get(p);
     expect(res.status, p).toBe(200);
@@ -128,12 +128,13 @@ describe('admin', () => {
     await b.arrayBuffer();
   });
 
-  it('admin stranice se ne keširaju javno; gost se preusmjerava (307) i tada nema nonce-a', async () => {
+  it('admin stranice se ne keširaju javno; gost bez kolačića dobija 404 (bez preusmjeravanja) i nema nonce-a', async () => {
     const a = await get('/admin', { cookie });
     expect(a.headers.get('cache-control') ?? '').toMatch(/no-store|private/);
     await a.arrayBuffer();
     const g = await get('/admin');
-    expect(g.status).toBe(307);
+    expect(g.status).toBe(404);
+    expect(g.headers.get('location')).toBeNull();
     expectBase(g, 'redirect');
   });
 });

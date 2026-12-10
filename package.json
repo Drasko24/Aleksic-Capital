@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "dev:lan": "node scripts/dev-lan.mjs",
+    "start:lan": "node scripts/start-lan.mjs",
     "photos:orphans": "node scripts/orphans.mjs",
     "build": "next build",
     "start": "next start",

@@ -27,6 +27,21 @@
 @media (min-width: 1024px) {
   .memberControls {
     grid-column: 2 / -1;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
   }
+}
+
+/* Uski ekrani: forme u redu naloga (ime, uloga, deaktivacija) ne smiju širiti stranicu. */
+.memberControls {
+  min-width: 0;
+  max-width: 100%;
+}
+.memberControls > form,
+.memberControls .controls > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.memberControls input,
+.memberControls select {
+  max-width: 100%;
 }

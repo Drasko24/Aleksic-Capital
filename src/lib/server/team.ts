@@ -22,6 +22,7 @@ export const RESET_TTL_MS = 30 * 60 * 1000;
 export type TeamErrorCode =
   | 'invalid_email'
   | 'invalid_role'
+  | 'invalid_name'
   | 'user_exists'
   | 'pending_exists'
   | 'not_found'
@@ -32,6 +33,7 @@ export type TeamErrorCode =
 const TEAM_MESSAGES: Record<TeamErrorCode, string> = {
   invalid_email: 'Unesite ispravnu email adresu.',
   invalid_role: 'Nepoznata uloga.',
+  invalid_name: 'Unesite prikazano ime (do 80 znakova).',
   user_exists: 'Nalog sa tom email adresom već postoji.',
   pending_exists: 'Pozivnica za tu adresu već postoji. Pošaljite je ponovo iz liste.',
   not_found: 'Stavka nije pronađena.',
@@ -303,6 +305,18 @@ export async function changeMemberRole(db: Db, actorId: string, userId: string, 
     if (target.role === 'owner' && role === 'admin' && !target.banned && owners.length <= 1) throw new TeamError('last_owner');
     await tx.update(schema.user).set({ role, updatedAt: new Date() }).where(eq(schema.user.id, userId));
     await audit(tx, { action: 'user.role_changed', actorId, entity: 'user', entityId: userId, details: { from: target.role, to: role } });
+  });
+}
+
+/** Prikazano ime (npr. „Ivan Aleksić (kum)“) razlikuje istoimene članove u Timu, audit-u i mejlovima pozivnica. */
+export const MAX_DISPLAY_NAME = 80;
+export async function renameMember(db: Db, actorId: string, userId: string, rawName: unknown): Promise<void> {
+  const name = typeof rawName === 'string' ? rawName.replace(/\s+/g, ' ').trim() : '';
+  if (!name || name.length > MAX_DISPLAY_NAME || /[\u0000-\u001f\u007f]/.test(name)) throw new TeamError('invalid_name');
+  await db.transaction(async (tx) => {
+    const target = await loadTarget(tx, userId);
+    await tx.update(schema.user).set({ name, updatedAt: new Date() }).where(eq(schema.user.id, target.id));
+    await audit(tx, { action: 'user.renamed', actorId, entity: 'user', entityId: userId });
   });
 }
 

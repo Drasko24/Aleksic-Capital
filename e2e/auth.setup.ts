@@ -10,7 +10,7 @@ const OWNER = { email: 'e2e-owner@e2e.invalid', password: 'Zlatna-Obala-7391-kva
 setup.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
 setup('prijava osoblja na mobilnom viewportu', async ({ page }) => {
-  await page.goto('/prijava');
+  await page.goto('/adminSs');
   await page.getByLabel('Email').fill(OWNER.email);
   await page.getByLabel('Lozinka').fill(OWNER.password);
   await page.getByRole('button', { name: 'Prijavi se' }).tap();

@@ -3,7 +3,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const STORAGE = 'data/e2e-auth/owner.json';
-const PUBLIC = ['/', '/prodaja', '/izdavanje', '/nekretnine', '/nekretnine/demo-dvosoban-stan-becici', '/o-nama', '/kontakt', '/sacuvano', '/prijava', '/zaboravljena-lozinka'];
+const PUBLIC = ['/', '/prodaja', '/izdavanje', '/nekretnine', '/nekretnine/demo-dvosoban-stan-becici', '/o-nama', '/kontakt', '/sacuvano', '/adminSs', '/zaboravljena-lozinka'];
 const ADMIN = ['/admin', '/admin/nekretnine/nova', '/admin/tim', '/admin/audit', '/admin/nalog'];
 
 async function watch(page: Page) {

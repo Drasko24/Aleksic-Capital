@@ -7,5 +7,5 @@ import { adminAction } from '@/lib/server/authz';
 
 export const signOutAction = adminAction(async () => {
   await getAuth().api.signOut({ headers: await headers() });
-  redirect('/prijava');
+  redirect('/adminSs');
 });

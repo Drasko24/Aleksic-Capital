@@ -7,6 +7,18 @@ import { testUrls } from '../db/guard';
 
 const prod = { NODE_ENV: 'production', BETTER_AUTH_URL: 'https://aleksic.example', SMTP_HOST: 'smtp.example' };
 
+describe('start:lan izuzetak: samo localhost ili privatni LAN IPv4 literal', () => {
+  it('privatna LAN adresa prolazi uz izričite zastavice; domena i javna IP ne', () => {
+    for (const url of ['http://192.168.1.23:3000', 'http://10.0.0.5:3000', 'http://172.20.1.2:3000']) {
+      expect(() => assertProxyConfig({ ...prod, BETTER_AUTH_URL: url, AC_ALLOW_NO_TRUSTED_PROXIES: '1' }), url).not.toThrow();
+      expect(() => assertProxyConfig({ ...prod, BETTER_AUTH_URL: url }), url).toThrow(/TRUSTED_PROXIES/); // bez zastavice i dalje odbijeno
+    }
+    for (const url of ['http://8.8.8.8:3000', 'http://172.32.0.1:3000', 'http://192.168.1.23.evil.me', 'http://x@evil.me', 'https://aleksic.example']) {
+      expect(() => assertProxyConfig({ ...prod, BETTER_AUTH_URL: url, AC_ALLOW_NO_TRUSTED_PROXIES: '1' }), url).toThrow(/TRUSTED_PROXIES/);
+    }
+  });
+});
+
 describe('assertProxyConfig', () => {
   it('produkcija bez TRUSTED_PROXIES: greška; prazno i razmaci takođe', () => {
     expect(() => assertProxyConfig({ ...prod })).toThrow(/TRUSTED_PROXIES/);

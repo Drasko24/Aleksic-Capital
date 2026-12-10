@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { asc, eq } from 'drizzle-orm';
+import { propertyImage } from '@/db/schema';
+import { Gallery } from '@/components/property/Gallery';
 import { AmenityList } from '@/components/property/AmenityList';
 import { FactGroups, KeyFacts } from '@/components/property/KeyFacts';
 import { getCity } from '@/data/locations';
@@ -23,7 +26,8 @@ export default async function PreviewPage({ params }: { params: Promise<{ id: st
   const data = await getAdminProperty(getDb(), (await params).id);
   if (!data) notFound();
   // Nacrt nema published_at; za pregled se koristi datum kreiranja (mapper traži datum).
-  const p = rowToProperty({ ...data.row, publishedAt: data.row.publishedAt ?? data.row.createdAt }, []);
+  const images = await getDb().select().from(propertyImage).where(eq(propertyImage.propertyId, data.row.id)).orderBy(asc(propertyImage.position));
+  const p = rowToProperty({ ...data.row, publishedAt: data.row.publishedAt ?? data.row.createdAt }, images);
   const city = getCity(p.location.city);
   const place = [p.location.district, city?.name].filter(Boolean).join(', ');
   const groups = detailedFactGroups(p);
@@ -34,6 +38,7 @@ export default async function PreviewPage({ params }: { params: Promise<{ id: st
         <Link href={`/admin/nekretnine/${p.id}`}>Nazad na uređivanje</Link>
       </p>
       <article className={styles.preview}>
+        {p.images.length > 0 && <Gallery images={p.images} title={p.title} place={place} />}
         <p className={styles.eyebrow}>{messages.transaction[p.transaction]}{p.status !== 'available' ? ` · ${messages.property.status[p.status]}` : ''}</p>
         <h1 className={styles.previewTitle}>{p.title}</h1>
         <p className={styles.sub}>{[place, p.location.note].filter(Boolean).join(' — ')}</p>
@@ -45,7 +50,7 @@ export default async function PreviewPage({ params }: { params: Promise<{ id: st
         <div className={styles.prose}>{p.description.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</div>
         {p.amenities.length > 0 && <AmenityList amenities={p.amenities} />}
         {groups.length > 0 && <FactGroups groups={groups} />}
-        <p className={styles.count}>Fotografije: {data.imageCount}.</p>
+        {p.images.length === 0 && <p className={styles.count}>Oglas još nema fotografija.</p>}
       </article>
     </div>
   );
