@@ -2,10 +2,10 @@
 
 import { useRouter } from 'next/navigation';
 import { useId, useMemo, useState } from 'react';
-import { cities } from '@/data/locations';
+import { cityIds, getCity } from '@/data/locations';
 import { messages } from '@/i18n';
 import { formatNumber } from '@/lib/format';
-import { buildFacets } from '@/lib/properties/facets';
+import { buildFacets, defaultCity } from '@/lib/properties/facets';
 import {
   PARAM,
   PROPERTY_TYPE_SLUGS,
@@ -73,9 +73,10 @@ function Chip({ active, label, hint, onToggle }: { active: boolean; label: strin
 export function SearchStrip({ index }: { index: FilterableProperty[] }) {
   const id = useId();
   const router = useRouter();
-  const facets = useMemo(() => buildFacets(index), [index]);
+  const facets = useMemo(() => buildFacets(index, cityIds), [index]);
+  const onlyCity = defaultCity(facets) ?? '';
   const [scope, setScope] = useState<CatalogScope>('all');
-  const [city, setCity] = useState('');
+  const [city, setCity] = useState(onlyCity);
   const [district, setDistrict] = useState('');
   const [type, setType] = useState<PropertyType | ''>('');
   const [structures, setStructures] = useState<Structure[]>([]);
@@ -99,7 +100,7 @@ export function SearchStrip({ index }: { index: FilterableProperty[] }) {
     page: 1,
   };
   const count = index.filter((p) => matchesScope(p, effectiveScope) && matchesFilters(p, filters)).length;
-  const dirty = scope !== 'all' || Boolean(city || district || type || structures.length || price);
+  const dirty = scope !== 'all' || Boolean((city && city !== onlyCity) || district || type || structures.length || price);
 
   const changeScope = (next: CatalogScope) => {
     if (budgetTransactionFor(next) !== priceTransaction) setPrice(undefined);
@@ -119,7 +120,7 @@ export function SearchStrip({ index }: { index: FilterableProperty[] }) {
 
   const reset = () => {
     setScope('all');
-    setCity('');
+    setCity(onlyCity);
     setDistrict('');
     setType('');
     setStructures([]);
@@ -215,10 +216,10 @@ export function SearchStrip({ index }: { index: FilterableProperty[] }) {
             setDistrict('');
           }}
         >
-          <option value="">Svi gradovi</option>
-          {cities.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
+          {!onlyCity && <option value="">Svi gradovi</option>}
+          {facets.cities.map((id) => (
+            <option key={id} value={id}>
+              {getCity(id)?.name ?? id}
             </option>
           ))}
         </select>

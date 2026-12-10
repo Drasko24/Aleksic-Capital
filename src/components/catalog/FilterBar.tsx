@@ -40,7 +40,8 @@ export function FilterBar() {
   const { scope, filters, facets, update } = useCatalog();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const drawerButtonRef = useRef<HTMLButtonElement>(null);
-  const active = countActiveFilters(scope === 'all' ? { ...filters, priceMin: undefined, priceMax: undefined } : filters);
+  const onlyCity = facets.cities.length === 1;
+  const active = countActiveFilters({ ...(scope === 'all' ? { ...filters, priceMin: undefined, priceMax: undefined } : filters), ...(onlyCity && { city: undefined, district: undefined }) });
   const districts = districtOptions(facets, filters.city);
   const showStructure = typeSupports(filters.propertyType, 'structure');
 
@@ -84,8 +85,8 @@ export function FilterBar() {
                 value={filters.city ?? ''}
                 onChange={(e) => update({ city: e.target.value || undefined, district: undefined })}
               >
-                <option value="">Svi gradovi</option>
-                {cityOptions.map((o) => (
+                {facets.cities.length !== 1 && <option value="">Svi gradovi</option>}
+                {cityOptions(facets).map((o) => (
                   <option key={o.value} value={o.value}>
                     {o.label}
                   </option>

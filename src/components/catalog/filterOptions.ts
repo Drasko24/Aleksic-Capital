@@ -1,4 +1,4 @@
-import { cities, getCity } from '@/data/locations';
+import { getCity } from '@/data/locations';
 import { messages } from '@/i18n';
 import { formatNumber } from '@/lib/format';
 import type { SearchFacets } from '@/lib/properties/facets';
@@ -19,7 +19,8 @@ export interface Option<T extends string | number = string> {
   label: string;
 }
 
-export const cityOptions: Option[] = cities.map((c) => ({ value: c.id, label: c.name }));
+/** Samo gradovi koji imaju objavljene oglase; novi grad se pojavljuje čim dobije prvi oglas. */
+export const cityOptions = (facets: Pick<SearchFacets, 'cities'>): Option[] => facets.cities.map((id) => ({ value: id, label: getCity(id)?.name ?? id }));
 
 export const districtOptions = (facets: SearchFacets, city?: string): Option[] =>
   city ? (facets.districtsByCity[city] ?? []).map((d) => ({ value: d, label: d })) : [];
@@ -71,9 +72,10 @@ export interface ActiveFilter {
 }
 
 /** Human-readable list of applied filters, each removable on its own. */
-export function describeActiveFilters(filters: PropertyFilters, scope: CatalogScope): ActiveFilter[] {
+export function describeActiveFilters(filters: PropertyFilters, scope: CatalogScope, facets?: Pick<SearchFacets, 'cities'>): ActiveFilter[] {
   const list: ActiveFilter[] = [];
-  if (filters.city) {
+  // Jedini grad sa oglasima je podrazumijevan, pa nije "aktivan filter" koji se može ukloniti.
+  if (filters.city && !(facets && facets.cities.length === 1)) {
     list.push({
       key: 'city',
       label: getCity(filters.city)?.name ?? filters.city,

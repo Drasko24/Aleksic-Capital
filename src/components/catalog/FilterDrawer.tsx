@@ -315,8 +315,8 @@ export function FilterDrawer({ open, onClose }: { open: boolean; onClose: () => 
                   value={draft.city ?? ''}
                   onChange={(e) => patch({ city: e.target.value || undefined, district: undefined })}
                 >
-                  <option value="">Svi gradovi</option>
-                  {cityOptions.map((o) => (
+                  {facets.cities.length !== 1 && <option value="">Svi gradovi</option>}
+                  {cityOptions(facets).map((o) => (
                     <option key={o.value} value={o.value}>
                       {o.label}
                     </option>

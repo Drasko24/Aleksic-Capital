@@ -3,7 +3,7 @@ import { cityIds, getCity } from '@/data/locations';
 import { showDemoNotice } from '@/data/demo-notice';
 import { propertyRepository } from '@/data/repository';
 import { plural } from '@/lib/format';
-import { buildFacets } from '@/lib/properties/facets';
+import { buildFacets, defaultCity } from '@/lib/properties/facets';
 import {
   catalogHref,
   filtersForScope,
@@ -39,9 +39,12 @@ export const catalogCopy: Record<CatalogScope, { title: string; intro: string }>
 
 /** Shared catalog for /nekretnine (all), /prodaja and /izdavanje. All state lives in URL params. */
 export async function CatalogView({ scope, searchParams }: { scope: CatalogScope; searchParams: SearchParamsInput }) {
-  const filters = parseFilters(searchParams, cityIds);
-  const [result, index, demoNotice] = await Promise.all([propertyRepository.list(scope, filters), propertyRepository.listFilterIndex(), showDemoNotice()]);
-  const facets = buildFacets(index);
+  const parsed = parseFilters(searchParams, cityIds);
+  const index = await propertyRepository.listFilterIndex();
+  const facets = buildFacets(index, cityIds);
+  // Samo jedan grad sa oglasima: on je podrazumijevano izabran (bez grada u URL-u).
+  const filters = parsed.city ? parsed : { ...parsed, city: defaultCity(facets) };
+  const [result, demoNotice] = await Promise.all([propertyRepository.list(scope, filters), showDemoNotice()]);
   const basePath = scopePath(scope);
   const city = filters.city ? getCity(filters.city) : undefined;
   const copy = catalogCopy[scope];

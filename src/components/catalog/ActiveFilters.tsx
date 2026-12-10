@@ -7,8 +7,8 @@ import styles from './ActiveFilters.module.css';
 
 /** Applied filters as removable tags, plus "Poništi sve". Renders nothing when no filter is active. */
 export function ActiveFilters() {
-  const { scope, filters, update, reset } = useCatalog();
-  const active = describeActiveFilters(filters, scope);
+  const { scope, filters, facets, update, reset } = useCatalog();
+  const active = describeActiveFilters(filters, scope, facets);
   if (!active.length) return null;
 
   return (
