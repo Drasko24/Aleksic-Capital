@@ -18,8 +18,9 @@ const nextConfig: NextConfig = {
     loader: 'custom',
     loaderFile: './src/lib/media.ts',
     formats: ['image/avif', 'image/webp'],
-    deviceSizes: [390, 640, 768, 1024, 1280, 1440, 1920, 2560],
-    imageSizes: [96, 160, 240, 320, 480],
+    // Widths match the stored variants (src/lib/media.ts), so srcset has no near-duplicate candidates.
+    deviceSizes: [480, 640, 960, 1440, 1920, 2560],
+    imageSizes: [96, 192],
     qualities: [70, 75, 80],
     // Production: optimized variants are cached for 30 days (default is 4 hours). Replaced
     // photographs are picked up by bumping IMAGE_VERSION (src/config/assets.ts).

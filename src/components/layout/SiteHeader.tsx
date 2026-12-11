@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import { mainNavigation, isActivePath } from "@/config/navigation";
 import { messages } from "@/i18n";
 import { useSavedIds } from "@/lib/saved/store";
@@ -14,19 +14,13 @@ import styles from "./SiteHeader.module.css";
 
 /** Pages whose first section is a full-viewport photograph the header overlays. */
 const OVERLAY_PATHS = new Set(["/"]);
-/** The header turns solid as soon as scrolling starts (reference behaviour). */
-const SCROLL_THRESHOLD = 8;
-
-function subscribeToScroll(onChange: () => void) {
-  window.addEventListener("scroll", onChange, { passive: true });
-  window.addEventListener("resize", onChange);
-  return () => {
-    window.removeEventListener("scroll", onChange);
-    window.removeEventListener("resize", onChange);
-  };
-}
-const isScrolled = () => window.scrollY > SCROLL_THRESHOLD;
-const isScrolledOnServer = () => false;
+/**
+ * The header turns solid and compact after 24 px of scrolling and returns to its full size only
+ * below 8 px (hysteresis: no flicker around a single threshold). Two invisible sentinels at the
+ * top of the page are watched with IntersectionObserver, so no scroll listener runs.
+ */
+const COMPACT_AFTER = 24;
+const FULL_BELOW = 8;
 
 export function SiteHeader() {
   const pathname = usePathname();
@@ -34,12 +28,35 @@ export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
-  // Also correct after a reload at a scrolled position (scroll restoration fires a scroll event).
-  const scrolled = useSyncExternalStore(
-    subscribeToScroll,
-    isScrolled,
-    isScrolledOnServer,
-  );
+  const [{ scrolled, moved }, setScroll] = useState({ scrolled: false, moved: false });
+  // The size-change animation is only attached for the duration of a change (never left on the elements).
+  useEffect(() => {
+    if (!moved) return;
+    const timer = window.setTimeout(() => setScroll((prev) => ({ ...prev, moved: false })), 400);
+    return () => window.clearTimeout(timer);
+  }, [moved, scrolled]);
+  const nearTop = useRef<HTMLDivElement>(null);
+  const farTop = useRef<HTMLDivElement>(null);
+  // Also correct after a reload at a scrolled position: the observers report their initial state at once.
+  useEffect(() => {
+    const near = nearTop.current;
+    const far = farTop.current;
+    if (!near || !far) return;
+    let settled = false;
+    const set = (next: boolean) =>
+      setScroll((prev) => (prev.scrolled === next ? prev : { scrolled: next, moved: settled }));
+    const pastFar = new IntersectionObserver(([entry]) => entry && !entry.isIntersecting && set(true));
+    const backNear = new IntersectionObserver(([entry]) => entry && entry.isIntersecting && set(false));
+    pastFar.observe(far);
+    backNear.observe(near);
+    // Changes after the first frames animate; the initial state never does.
+    const raf = requestAnimationFrame(() => requestAnimationFrame(() => (settled = true)));
+    return () => {
+      cancelAnimationFrame(raf);
+      pastFar.disconnect();
+      backNear.disconnect();
+    };
+  }, []);
   const overlay = OVERLAY_PATHS.has(pathname);
   const state = overlay && !scrolled ? "transparent" : "solid";
   const size = scrolled ? "compact" : "full";
@@ -68,7 +85,9 @@ export function SiteHeader() {
       {/* The header is always fixed so that shrinking it never moves the page; this spacer
           reserves its full height on pages without a photograph underneath. */}
       {!overlay && <div className={styles.spacer} aria-hidden="true" />}
-      <header className={styles.header} data-state={state} data-size={size}>
+      <div ref={nearTop} className={styles.sentinel} style={{ height: FULL_BELOW }} aria-hidden="true" />
+      <div ref={farTop} className={styles.sentinel} style={{ height: COMPACT_AFTER }} aria-hidden="true" />
+      <header className={styles.header} data-state={state} data-size={size} data-motion={moved ? "" : undefined}>
         <div className={styles.inner}>
           <Link
             href="/"

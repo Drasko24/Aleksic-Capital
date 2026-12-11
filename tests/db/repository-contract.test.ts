@@ -1,5 +1,5 @@
 // Faza 2: contract test. Isti PropertyRepository ugovor nad fixture-ima i nad bazom (seed demo oglasa) mora dati
-// iste rezultate, uključujući datume i izostavljena polja. Jedina dozvoljena razlika je `src` fotografije.
+// iste rezultate, uključujući datume i izostavljena polja. Jedine dozvoljene razlike su `src` i `blurDataURL` fotografije.
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -28,13 +28,17 @@ process.env.UPLOADS_DIR = uploads;
 const fixtures = createListRepository(() => demoProperties.map(toIndexEntry));
 const fromDb = createDbPropertyRepository(() => db, { includeDemo: true });
 
-const MEDIA_SRC = /^\/media\/properties\/demo-\d+\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\?mw=(480|960|1440|1920|2560)$/;
+const MEDIA_SRC = /^\/media\/properties\/demo-\d+\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\?mw=(480|640|960|1440|1920|2560)$/;
 type WithImages = Pick<Property, 'images'>;
 /** Izdvaja `src` (provjerava se posebno): fixture ima /images/...?v=, baza /media/<ključ>. */
 function normalize<T extends Property | PropertySummary>(p: T): T {
-  const strip = (i: { src: string }) => {
+  const strip = (i: { src: string; blurDataURL?: string }) => {
     expect(i.src).toMatch(MEDIA_SRC);
-    return { ...i, src: '#' };
+    // Blur placeholder postoji samo u bazi (nastaje pri obradi fotografije); fixture ga nema.
+    expect(i.blurDataURL).toMatch(/^data:image\/webp;base64,/);
+    const rest: Record<string, unknown> = { ...i, src: '#' };
+    delete rest.blurDataURL;
+    return rest as typeof i;
   };
   if ('images' in p) return { ...p, images: (p as WithImages).images.map(strip) } as T;
   const cover = (p as PropertySummary).cover;

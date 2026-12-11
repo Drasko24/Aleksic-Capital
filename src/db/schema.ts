@@ -223,6 +223,8 @@ export const propertyImage = pgTable(
     position: integer("position").notNull(),
     credit: text("credit"),
     illustrative: boolean("illustrative").notNull().default(false),
+    // Sićušan WebP (~16 px) kao data URL: blur placeholder. NULL dok ga backfill ne dopuni (expand-only kolona).
+    blurDataUrl: text("blur_data_url"),
     createdAt: ts("created_at").notNull().defaultNow(),
   },
   (t) => [

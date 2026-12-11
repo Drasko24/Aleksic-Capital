@@ -29,6 +29,13 @@
       "when": 1796729860338,
       "tag": "0003_invitations_reuse_admin_invitation",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796997314356,
+      "tag": "0004_photo_blur",
+      "breakpoints": true
     }
   ]
 }

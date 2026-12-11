@@ -97,13 +97,13 @@ export async function seedDemo(db: Db, options: SeedOptions = {}): Promise<SeedR
     }
 
     // Prvo fajlovi (van transakcije), pa baza; ako baza padne, fajlovi se brišu (obrnuto bi ostavilo oglas bez slika).
-    const written: { key: string; widths: number[]; width: number; height: number; src: Property['images'][number] }[] = [];
+    const written: { key: string; widths: number[]; width: number; height: number; blur: string; src: Property['images'][number] }[] = [];
     try {
       for (const image of p.images) {
         const processed = await processImage(await readFile(sourceFile(publicDir, image.src)));
         const key = newStorageKey(p.id);
         const widths = await saveVariants(key, processed.variants);
-        written.push({ key, widths, width: processed.width, height: processed.height, src: image });
+        written.push({ key, widths, width: processed.width, height: processed.height, blur: processed.blurDataUrl, src: image });
       }
 
       const inserted = await db.transaction(async (tx) => {
@@ -119,6 +119,7 @@ export async function seedDemo(db: Db, options: SeedOptions = {}): Promise<SeedR
             storageKey: w.key,
             width: w.width,
             height: w.height,
+            blurDataUrl: w.blur,
             alt: w.src.alt,
             position,
             credit: w.src.credit ?? null,

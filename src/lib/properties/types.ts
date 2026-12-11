@@ -46,6 +46,8 @@ export interface PropertyImage {
   height: number;
   /** Meaningful alternative text in Montenegrin. */
   alt: string;
+  /** Tiny WebP data URL (~16 px) shown blurred until the photograph loads. Absent until backfilled. */
+  blurDataURL?: string;
   /** Optional photo credit (required for some licenses). */
   credit?: string;
   /**

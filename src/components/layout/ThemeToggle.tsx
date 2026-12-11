@@ -12,6 +12,7 @@ export function ThemeToggle() {
   return (
     <button
       type="button"
+      data-theme-toggle=""
       className={styles.themeButton}
       onClick={() => setTheme(night ? 'day' : 'night')}
       aria-label={night ? messages.nav.switchToDay : messages.nav.switchToNight}

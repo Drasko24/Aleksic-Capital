@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import { siteUrl } from '@/config/agency';
 import { getCity } from '@/data/locations';
@@ -8,6 +7,8 @@ import { formatArea, formatNumber, formatPricePerSquareMetre } from '@/lib/forma
 import type { PropertySummary } from '@/lib/properties/types';
 import { BrandIcon } from '../ui/BrandIcon';
 import { Icon, type IconName } from '../ui/Icon';
+import { PhotoImage } from '../ui/PhotoImage';
+import { CardPreload } from './CardPreload';
 import { SaveButton } from './SaveButton';
 import styles from './PropertyCard.module.css';
 
@@ -50,18 +51,20 @@ export function PropertyCard({
     <article className={`${styles.card} ${variant === 'editorial' ? styles.editorial : ''}`}>
       <div className={styles.media}>
         {property.cover ? (
-          <Image
+          <PhotoImage
             src={property.cover.src}
             alt=""
             fill
             sizes={sizes}
-            priority={priority}
+            eager={priority}
+            {...(property.cover.blurDataURL && { blurDataURL: property.cover.blurDataURL })}
             quality={75}
             className={styles.image}
           />
         ) : (
           <div className={styles.placeholder} aria-hidden="true" />
         )}
+        {property.cover && <CardPreload href={href} cover={property.cover.src} />}
         <div className={styles.labels}>
           {property.isDemo && <span className={styles.label}>{messages.property.demoLabel}</span>}
           {statusLabel && <span className={`${styles.label} ${styles.status}`}>{statusLabel}</span>}

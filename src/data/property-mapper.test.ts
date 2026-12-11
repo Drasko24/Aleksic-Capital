@@ -42,11 +42,14 @@ describe('rowToProperty', () => {
   it('sortira fotografije po poziciji i gradi /media src', () => {
     const img = (position: number, key: string): ImageRow => ({
       id: key, propertyId: 'x1', storageKey: `properties/x1/${key}`, width: 10, height: 5, alt: 'a', position,
-      credit: null, illustrative: false, createdAt: new Date(),
+      credit: null, illustrative: false, blurDataUrl: null, createdAt: new Date(),
     });
     const p = rowToProperty(base, [img(1, 'b'), img(0, 'a')]);
     expect(p.images.map((i) => i.src)).toEqual(['/media/properties/x1/a?mw=10', '/media/properties/x1/b?mw=10']);
     expect(imageRowToImage(img(0, 'a'))).not.toHaveProperty('credit');
+    // blurDataURL se mapira samo kad postoji (null → ključ izostavljen).
+    expect(imageRowToImage(img(0, 'a'))).not.toHaveProperty('blurDataURL');
+    expect(imageRowToImage({ ...img(0, 'a'), blurDataUrl: 'data:image/webp;base64,AAA' }).blurDataURL).toBe('data:image/webp;base64,AAA');
   });
 
   it('odbija nevaljan nearby i neobjavljen red', () => {

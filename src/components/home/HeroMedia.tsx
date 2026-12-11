@@ -10,14 +10,16 @@ type Theme = 'day' | 'night';
 /**
  * Hero photographs for both themes, loading only what is needed.
  *
- * - The server HTML contains no <img>. Each theme layer holds a tiny inline script that runs
- *   during parsing, reads <html data-theme> (already set by THEME_INIT_SCRIPT in <head>) and
- *   inserts the <picture> only for the active theme. A returning Night visitor therefore never
- *   requests the day photograph, and the browser still picks the orientation and AVIF/WebP
- *   natively. The page stays fully static: no cookies, no dynamic rendering.
- * - No JavaScript: a <noscript> day photograph.
- * - After the page has loaded (and the browser is idle) the other theme's photograph is
- *   fetched at low priority — skipped on Data Saver unless that theme is selected.
+ * - The default (day) photograph is plain <picture> markup in the server HTML, so the browser's
+ *   preload scanner finds it immediately; it is `fetchpriority="high"` and never lazy. The browser
+ *   still picks orientation and AVIF/WebP natively. The page stays fully static (no cookies, no
+ *   dynamic rendering) and needs no inline script for it, so it works with the CSP unchanged.
+ * - The night layer holds a tiny inline script that runs during parsing, reads <html data-theme>
+ *   (already set by THEME_INIT_SCRIPT in <head>) and inserts the night <picture> only for a
+ *   returning Night visitor ('unsafe-inline' scripts are already allowed on public pages).
+ * - The other theme's photograph is not fetched on load. It is warmed up when the visitor
+ *   approaches the theme toggle (hover, focus, touch) or, failing that, in idle time a few seconds
+ *   after load; skipped on Data Saver / slow connections unless that theme is selected.
  * - `data-show` switches visibility only once the target image is decoded, so the visible
  *   photograph is never replaced by an unready one (no flash, no blank frame).
  * - The layers' children are managed outside React (suppressHydrationWarning) on purpose.
@@ -32,10 +34,11 @@ export function HeroMedia({ day, night, alt }: { day: HeroPictureData; night?: H
   const html = (theme: Theme) => {
     const entry = pictures[theme]!;
     const picture = heroPictureHtml(entry.data, { alt: entry.alt, className: styles.image ?? '', priority: true });
+    if (theme === 'day') return picture;
     const script =
-      `(function(){var n=document.documentElement.getAttribute('data-theme')==='night';` +
-      `if(n===${theme === 'night'}){document.currentScript.insertAdjacentHTML('afterend',${JSON.stringify(picture).replace(/</g, '\\u003c')})}})()`;
-    return `<script>${script}</script>` + (theme === 'day' ? `<noscript>${picture}</noscript>` : '');
+      `(function(){if(document.documentElement.getAttribute('data-theme')==='night'){` +
+      `document.currentScript.insertAdjacentHTML('afterend',${JSON.stringify(picture).replace(/</g, '\\u003c')})}})()`;
+    return `<script>${script}</script>`;
   };
 
   useEffect(() => {
@@ -94,19 +97,28 @@ export function HeroMedia({ day, night, alt }: { day: HeroPictureData; night?: H
       if (!disposed && current() === wanted) el.dataset.show = wanted;
     };
 
-    // Warm up the other theme once the critical resources are done.
+    // Warm up the other theme: when the visitor nears the theme toggle, otherwise in idle time after load.
     const other: Theme = current() === 'night' ? 'day' : 'night';
-    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    const frugal = connection?.saveData || /(^|-)2g$/.test(connection?.effectiveType ?? '');
     let idle: number | undefined;
     let timer: number | undefined;
     const warm = () => {
-      if (disposed || saveData || !pictures[other]) return;
+      if (disposed || frugal || !pictures[other]) return;
       imageOf(other, false);
     };
-    const schedule = () => {
-      if (typeof window.requestIdleCallback === 'function') idle = window.requestIdleCallback(warm, { timeout: 4000 });
-      else timer = window.setTimeout(warm, 1500);
+    const nearToggle = (event: Event) => {
+      if (event.target instanceof Element && event.target.closest('[data-theme-toggle]')) warm();
     };
+    const schedule = () => {
+      timer = window.setTimeout(() => {
+        idle = typeof window.requestIdleCallback === 'function' ? window.requestIdleCallback(warm, { timeout: 4000 }) : undefined;
+        if (idle === undefined) warm();
+      }, 4000);
+    };
+    document.addEventListener('pointerover', nearToggle, { passive: true });
+    document.addEventListener('focusin', nearToggle);
+    document.addEventListener('touchstart', nearToggle, { passive: true });
     if (document.readyState === 'complete') schedule();
     else window.addEventListener('load', schedule, { once: true });
 
@@ -119,6 +131,9 @@ export function HeroMedia({ day, night, alt }: { day: HeroPictureData; night?: H
       window.removeEventListener('resize', lockHeight);
       window.clearTimeout(settle);
       window.removeEventListener('load', schedule);
+      document.removeEventListener('pointerover', nearToggle);
+      document.removeEventListener('focusin', nearToggle);
+      document.removeEventListener('touchstart', nearToggle);
       if (idle !== undefined) window.cancelIdleCallback(idle);
       if (timer !== undefined) window.clearTimeout(timer);
     };
