@@ -65,6 +65,32 @@ export function ContactSection() {
   // The inquiry form is always available (it states honestly whether sending works).
   actions.push({ label: 'Pošaljite upit', href: '/kontakt#upit', icon: 'mail', primary: actions.length === 0 });
 
+  // The two buttons sit with the contact details from 768px; on phones, when there is a map, they follow it
+  // (between the map and the footer). Both copies are the same links; CSS shows exactly one, and the hidden
+  // one is display: none, so it is neither read nor focusable.
+  const actionButtons = (className: string) => (
+    <div className={className}>
+      {actions.map((a) =>
+        a.external || a.href.startsWith('viber:') ? (
+          <a
+            key={a.label}
+            href={a.href}
+            className={`${styles.action} ${a.primary ? styles.primary : ''}`}
+            {...(a.external && { target: '_blank', rel: 'noopener noreferrer' })}
+          >
+            <Icon name={a.icon} size={18} />
+            {a.label}
+          </a>
+        ) : (
+          <Link key={a.label} href={a.href} className={`${styles.action} ${a.primary ? styles.primary : ''}`}>
+            <Icon name={a.icon} size={18} />
+            {a.label}
+          </Link>
+        ),
+      )}
+    </div>
+  );
+
   return (
     <section className={styles.section} aria-labelledby="contact-title" data-map={map ? '' : undefined}>
       <div className={`container ${styles.grid}`}>
@@ -109,26 +135,7 @@ export function ContactSection() {
             </ul>
           )}
 
-          <div className={styles.actions}>
-            {actions.map((a) =>
-              a.external || a.href.startsWith('viber:') ? (
-                <a
-                  key={a.label}
-                  href={a.href}
-                  className={`${styles.action} ${a.primary ? styles.primary : ''}`}
-                  {...(a.external && { target: '_blank', rel: 'noopener noreferrer' })}
-                >
-                  <Icon name={a.icon} size={18} />
-                  {a.label}
-                </a>
-              ) : (
-                <Link key={a.label} href={a.href} className={`${styles.action} ${a.primary ? styles.primary : ''}`}>
-                  <Icon name={a.icon} size={18} />
-                  {a.label}
-                </Link>
-              ),
-            )}
-          </div>
+          {actionButtons(`${styles.actions} ${map ? styles.actionsInline : ''}`)}
 
           {missing.length > 0 && (
             <p className={styles.pending}>Ostali kontakt podaci ({missing.join(', ')}) biće objavljeni nakon potvrde.</p>
@@ -151,6 +158,8 @@ export function ContactSection() {
             {/* eslint-enable @next/next/no-img-element */}
           </a>
         )}
+
+        {map && actionButtons(`${styles.actions} ${styles.actionsAfterMap}`)}
       </div>
     </section>
   );
