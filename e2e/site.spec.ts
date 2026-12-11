@@ -308,3 +308,48 @@ test.describe('prijava osoblja (faza 4)', () => {
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
   });
 });
+
+test.describe('prethodno učitavanje naslovne fotografije detalja', () => {
+  // Kartica (480 px varijanta) i detalj (960 px na 1440) traže različite fajlove, pa se preload vidi kao zaseban zahtjev.
+  test.skip(({ viewport }) => (viewport?.width ?? 0) < 1280, 'hover postoji samo na desktopu');
+
+  test('hover na karticu učitava fotografiju detalja; klik je uzima iz keša', async ({ page }) => {
+    await page.goto('/prodaja');
+    const card = page.locator('article').filter({ has: page.locator('a[href^="/nekretnine/"]') }).first();
+    await card.scrollIntoViewIfNeeded();
+    const detailCover = page.waitForRequest((r) => /\/media\/.+-960\.webp/.test(r.url()));
+    await card.hover();
+    const url = (await detailCover).url();
+    await expect.poll(() => page.evaluate((u) => performance.getEntriesByName(u).length, url)).toBeGreaterThan(0);
+    // Sačekaj da se preload završi (slika je u kešu), pa tek onda navigiraj.
+    await expect.poll(() => page.evaluate((u) => (performance.getEntriesByName(u)[0] as PerformanceResourceTiming | undefined)?.responseEnd ?? 0, url)).toBeGreaterThan(0);
+
+    await card.locator('a[href^="/nekretnine/"]').first().click();
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    const hero = page.locator('img[fetchpriority="high"]').first();
+    await expect(hero).toBeVisible();
+    await expect.poll(() => hero.evaluate((el) => (el as HTMLImageElement).complete && (el as HTMLImageElement).naturalWidth > 0)).toBe(true);
+    // Isti URL; detalj ga ne traži s mreže: posljednji zapis o resursu nema prenesenih bajtova.
+    expect(await hero.evaluate((el) => (el as HTMLImageElement).currentSrc)).toBe(url);
+    const transfer = await page.evaluate((u) => performance.getEntriesByName(u).map((e) => (e as PerformanceResourceTiming).transferSize), url);
+    expect(transfer.length).toBeGreaterThan(0);
+    expect(transfer.slice(1).every((t) => t === 0)).toBe(true);
+  });
+
+  test('uz uštedu podataka ili 2g nema preventivnog učitavanja', async ({ page }) => {
+    await page.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true, effectiveType: '4g' } }));
+    const detailCover: string[] = [];
+    page.on('request', (r) => { if (/\/media\/.+-960\.webp/.test(r.url())) detailCover.push(r.url()); });
+    await page.goto('/prodaja');
+    const card = page.locator('article').filter({ has: page.locator('a[href^="/nekretnine/"]') }).first();
+    await card.hover();
+    await page.waitForTimeout(1200);
+    expect(detailCover).toEqual([]);
+  });
+});
+
+test('kartice imaju blur placeholder kao pozadinu fotografije', async ({ page }) => {
+  await page.goto('/prodaja');
+  const img = page.locator('article img').first();
+  await expect(img).toHaveCSS('background-image', /^url\("data:image\/webp;base64,/);
+});

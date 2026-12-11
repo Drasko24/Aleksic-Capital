@@ -8,6 +8,7 @@ import type { PropertySummary } from '@/lib/properties/types';
 import { BrandIcon } from '../ui/BrandIcon';
 import { Icon, type IconName } from '../ui/Icon';
 import { PhotoImage } from '../ui/PhotoImage';
+import { CardPreload } from './CardPreload';
 import { SaveButton } from './SaveButton';
 import styles from './PropertyCard.module.css';
 
@@ -56,12 +57,14 @@ export function PropertyCard({
             fill
             sizes={sizes}
             eager={priority}
+            {...(property.cover.blurDataURL && { blurDataURL: property.cover.blurDataURL })}
             quality={75}
             className={styles.image}
           />
         ) : (
           <div className={styles.placeholder} aria-hidden="true" />
         )}
+        {property.cover && <CardPreload href={href} cover={property.cover.src} />}
         <div className={styles.labels}>
           {property.isDemo && <span className={styles.label}>{messages.property.demoLabel}</span>}
           {statusLabel && <span className={`${styles.label} ${styles.status}`}>{statusLabel}</span>}
