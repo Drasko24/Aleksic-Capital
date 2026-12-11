@@ -326,7 +326,7 @@ test.describe('prethodno učitavanje naslovne fotografije detalja', () => {
 
     await card.locator('a[href^="/nekretnine/"]').first().click();
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    const hero = page.locator('img[fetchpriority="high"]').first();
+    const hero = page.locator('[aria-roledescription="galerija"] img').first();
     await expect(hero).toBeVisible();
     await expect.poll(() => hero.evaluate((el) => (el as HTMLImageElement).complete && (el as HTMLImageElement).naturalWidth > 0)).toBe(true);
     // Isti URL; detalj ga ne traži s mreže: posljednji zapis o resursu nema prenesenih bajtova.

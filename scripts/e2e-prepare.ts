@@ -44,6 +44,9 @@ async function main() {
     // 5) Fotografije idu u zaseban direktorij (provjereno u koraku 2), nikad u dev UPLOADS_DIR.
     rmSync(uploads, { recursive: true, force: true });
     mkdirSync(uploads, { recursive: true });
+    // Data Cache e2e builda: oglasi dobijaju nove ključeve fotografija pri svakom seedu, pa keš iz prethodnog pokretanja
+    // (kad se kod nije mijenjao, build ga ne poništava) pokazuje na fajlove kojih više nema.
+    if (process.env.NEXT_DIST_DIR === '.next-e2e') rmSync(path.join('.next-e2e', 'cache'), { recursive: true, force: true });
 
     const db = drizzle(app, { schema });
     const seeded = await seedDemo(db);

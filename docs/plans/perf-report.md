@@ -50,3 +50,42 @@ eslint: 1 greška u ignorisanom scratch fajlu `.artifacts/shot.cjs` (van koda, n
 
 - Lighthouse „prije“ je jedan prolaz; ±3–5 bodova šuma. `/izdavanje` i detalj ostaju na ~95–97 zbog LCP-a (naslovna fotografija); to adresira Faza 3 (blur, prethodno učitavanje).
 - Varijanta 640 px za postojeće fotografije još ne postoji (loader pada na postojeću); pravi se u backfill skripti u Fazi 3.
+
+---
+
+# Faza 3 — fotografije oglasa bez vidljivog učitavanja
+
+## Šta je urađeno
+| Commit | Stavka |
+|---|---|
+| `f29f14b` | Migracija `0004_photo_blur` (samo expand: nova nullable kolona `property_image.blur_data_url`). `processImage` pravi 16 px WebP (data URL, ~200–400 B) pri uploadu, importu i seedu. Skripta `npm run photos:backfill` (dry-run podrazumijevano, `-- --apply` za upis, idempotentna) dopunjuje blur **i** varijantu 640 px iz postojećih varijanti, u jednom prolazu. |
+| `a053c7a` | Blur kao pozadina `<img>` na karticama, u galeriji i lightboxu (CSS pozadina u `style` atributu; dozvoljeno `style-src-attr`, CSP nepromijenjen). Prethodno učitavanje: `pointerenter`/`touchstart` na kartici učitava naslovnu fotografiju detalja istim `sizes`/`quality`/loaderom (`src/lib/detail-cover.ts`, isti URL kao galerija) i radi `router.prefetch`; na telefonu (<768 px) isto za prve najviše 4 kartice koje uđu u vidno polje. Galerija: susjedne fotografije (±1) u traci i lightboxu učitavaju se unaprijed; prva je i dalje `fetchPriority=high`. Bez preventivnog učitavanja uz `saveData` ili `2g`/`slow-2g`. |
+
+Backfill je primijenjen na **dev bazi** (279 fotografija: blur 279, varijanta 640 px 240; bez promjene postojećih fajlova). Na produkciji se pokreće tek na izričit zahtjev: prvo `photos:backfill` (dry-run), pa `--apply`, zatim restart aplikacije (Data Cache drži stare redove bez blura do restarta / `cache:clear`).
+
+## Mjerenje (produkcioni build, 3 prolaza, medijana)
+| Stranica | Perf | LCP | CLS | TBT |
+|---|---|---|---|---|
+| `/` | 95 (95/95/96) | 2,93 s | 0 | 9 ms |
+| `/prodaja` | 100 | 0,90 s | 0 | 7 ms |
+| `/izdavanje` | 95 | 3,01 s | 0 | 9 ms |
+| detalj | 97 | 2,63 s | 0 | 8 ms |
+
+Scroll test (390 px, 4×): nijedan long task ni frejm > 50 ms tokom scrolla, CLS 0. Long taskovi pri učitavanju: početna 2 (max 105 ms), `/prodaja` 1 (62 ms), `/izdavanje` 1 (67 ms) — nisu u scrollu; pokazuju varijaciju između prolaza (ranije 92 ms) i nisu dalje razlagani.
+
+Blur i prethodno učitavanje ne mijenjaju Lighthouse (to su mjere uočene brzine, ne LCP-a): LCP na `/izdavanje` i detalju je isti jer je LCP naslovna fotografija koja se i dalje učitava preko simulirane mreže. Efekat je u tome da korisnik umjesto praznog okvira odmah vidi zamućenu sliku, a klik na karticu uzima fotografiju iz keša.
+
+## Kriterijumi
+- Perf ≥ 90 na sve 4 stranice: **da** (95 / 100 / 95 / 97). CLS < 0,05: **da** (0).
+- Nijedan long task > 50 ms u scroll testu: **da**. Pri učitavanju: ne (60–105 ms), obrazloženje gore.
+- Klik na karticu → naslovna fotografija detalja iz keša: **da**, Playwright (`prethodno učitavanje…`): hover pokreće zahtjev, detalj koristi isti URL (`currentSrc`), a ponovni zapisi o resursu imaju `transferSize` 0. Uz `saveData` nema dodatnog zahtjeva.
+- Izgled: screenshotovi početne (320/390/768/1440, dan/noć) i stanja zaglavlja prije i poslije Faze 3: **identični**.
+
+## Ograničenja
+- Blur placeholder se vidi samo dok se fotografija učitava; u headless mjerenju (brz localhost) se jedva može uhvatiti, pa je provjeren kroz CSS (`background-image` na kartici) a ne vizuelno u prelazu.
+- Automatsko učitavanje na telefonu ne može se razlikovati od kartične slike kad detalj i kartica traže istu varijantu (480 px na 390 px širine); tada je keš pogodak trivijalan.
+- Kartice i galerija prikazuju blur samo za fotografije koje ga imaju (poslije backfilla sve na dev bazi).
+
+## Testovi (kraj Faze 3)
+eslint (src, scripts, tests, e2e) čist · tsc čist · vitest 129/129 · test:db 474/474 (uključuje `photos-backfill`, migracioni lanac 0000–0004, contract test koji sada provjerava `blurDataURL`) · Playwright jednom: 83 prošlo, 8 preskočeno (hover testovi na mobilnom, projekti bez zahtjeva).
+Usput popravljeno: `scripts/e2e-prepare.ts` briše `.next-e2e/cache`; bez toga, kad se kod nije mijenjao između dva pokretanja, Data Cache je pokazivao na ključeve fotografija iz prethodnog seeda (404 na svim slikama).
