@@ -4,11 +4,13 @@ import { type FormEvent, useState } from 'react';
 import { NewPasswordFields } from '@/components/auth/PasswordFields';
 import { buttonClass } from '@/components/ui/button';
 import form from '@/components/ui/form.module.css';
+import { useRevealOnChange } from '@/components/admin/reveal';
 import styles from '../../adminSs/LoginForm.module.css';
 
 export function ChangePasswordForm() {
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, setPending] = useState(false);
+  const messageRef = useRevealOnChange(message);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -46,7 +48,7 @@ export function ChangePasswordForm() {
         <input id="currentPassword" name="currentPassword" type="password" autoComplete="current-password" required className={form.control} />
       </div>
       <NewPasswordFields invalid={message?.ok === false} />
-      <p role={message?.ok ? 'status' : 'alert'} className={message?.ok ? undefined : form.error} hidden={!message}>{message?.text}</p>
+      <p ref={messageRef} role={message?.ok ? 'status' : 'alert'} className={message?.ok ? undefined : form.error} hidden={!message}>{message?.text}</p>
       <button type="submit" className={buttonClass({ block: true })} disabled={pending}>{pending ? 'Čuvanje…' : 'Promijeni lozinku'}</button>
     </form>
   );
