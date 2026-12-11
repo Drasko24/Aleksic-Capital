@@ -31,8 +31,22 @@ describe("GET /media", () => {
     expect((await sharp(Buffer.from(await res.arrayBuffer())).metadata()).width).toBe(960);
   });
 
+  it("varijanta iz skupa koja ne postoji (fotografija obrađena prije 640 px): najbliža veća, bez trajnog keša", async () => {
+    // 1000 px izvornik ima 480, 640 i 960; brišemo 640 kao da je stara fotografija.
+    await rm(path.join(dir, `${key}-640.webp`));
+    const res = await get(`${key}-640.webp`);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("cache-control")).not.toContain("immutable");
+    expect((await sharp(Buffer.from(await res.arrayBuffer())).metadata()).width).toBe(960);
+    // Iznad najveće postojeće: najbliža manja.
+    const above = await get(`${key}-1440.webp`);
+    expect(above.status).toBe(200);
+    expect((await sharp(Buffer.from(await above.arrayBuffer())).metadata()).width).toBe(960);
+    expect(above.headers.get("cache-control")).not.toContain("immutable");
+  });
+
   it("404 za nepostojeće, pogrešan oblik i traversal", async () => {
-    for (const rel of [`${key}-1440.webp`, `${key}-960.png`, "../../etc/passwd", "properties/a/b-480.webp", `${key}-99999.webp`]) {
+    for (const rel of [`${key}-960.png`, "../../etc/passwd", "properties/a/b-480.webp", `${key}-99999.webp`]) {
       expect((await get(rel)).status).toBe(404);
     }
   });

@@ -96,7 +96,10 @@ describe('/media kroz Next server', () => {
     expect(cover).toMatch(/\?mw=\d+$/);
     const mw = Number(cover.split('mw=')[1]);
     expect((await get(`${cover.split('?')[0]}-${mw}.webp`)).status).toBe(200);
-    expect((await get(`${cover.split('?')[0]}-${mw === 480 ? 960 : 2560}.webp`)).status).toBe(404); // iznad mw ne postoji
+    // Iznad mw varijanta ne postoji: server vraća najbližu postojeću, ali bez trajnog keša.
+    const above = await get(`${cover.split('?')[0]}-${mw === 480 ? 960 : 2560}.webp`);
+    expect(above.status).toBe(200);
+    expect(above.headers.get('cache-control')).not.toContain('immutable');
   });
 
   it('nepostojeći ključ i nepostojeća širina: 404', async () => {

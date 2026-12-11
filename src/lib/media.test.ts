@@ -9,12 +9,12 @@ const loaded = (src: string, width: number) => imageLoader({ src, width });
 const widthOf = (url: string) => Number(/-(\d+)\.webp$/.exec(url)?.[1]);
 
 describe('variantWidths / mediaSrc', () => {
-  it('izvornik 1200 px: varijante 480 i 960, mw=960', () => {
-    expect(variantWidths(1200)).toEqual([480, 960]);
+  it('izvornik 1200 px: varijante 480, 640 i 960, mw=960', () => {
+    expect(variantWidths(1200)).toEqual([480, 640, 960]);
     expect(mediaSrc(KEY, 1200)).toBe(`/media/${KEY}?mw=960`);
   });
   it('izvornik tačno na fiksnoj širini ima tu varijantu', () => {
-    expect(variantWidths(1920)).toEqual([480, 960, 1440, 1920]);
+    expect(variantWidths(1920)).toEqual([480, 640, 960, 1440, 1920]);
     expect(variantWidths(4000)).toEqual([...IMAGE_WIDTHS]);
   });
   it('izvornik uži od 480 px: jedna varijanta u izvornoj širini', () => {
@@ -28,14 +28,15 @@ describe('loader za /media', () => {
   it('izvornik 1200 px: za tražene 640/1080/1920 vraća samo postojeće varijante', () => {
     const src = mediaSrc(KEY, 1200);
     const out = [640, 1080, 1920].map((w) => loaded(src, w));
-    expect(out).toEqual([`/media/${KEY}-960.webp`, `/media/${KEY}-960.webp`, `/media/${KEY}-960.webp`]);
+    expect(out).toEqual([`/media/${KEY}-640.webp`, `/media/${KEY}-960.webp`, `/media/${KEY}-960.webp`]);
     for (const url of out) expect(exists(1200).has(widthOf(url))).toBe(true);
   });
   it('bira najmanju varijantu ≥ tražene, ograničenu sa mw', () => {
     const src = mediaSrc(KEY, 4000);
     expect(widthOf(loaded(src, 100))).toBe(480);
     expect(widthOf(loaded(src, 480))).toBe(480);
-    expect(widthOf(loaded(src, 481))).toBe(960);
+    expect(widthOf(loaded(src, 481))).toBe(640);
+    expect(widthOf(loaded(src, 641))).toBe(960);
     expect(widthOf(loaded(src, 1080))).toBe(1440);
     expect(widthOf(loaded(src, 2560))).toBe(2560);
     expect(widthOf(loaded(src, 3840))).toBe(2560);
@@ -57,7 +58,19 @@ describe('loader za /media', () => {
   });
   it('pickVariantWidth je čista funkcija nad mw', () => {
     expect(pickVariantWidth(1080, 960)).toBe(960);
-    expect(pickVariantWidth(640, 2560)).toBe(960);
+    expect(pickVariantWidth(640, 2560)).toBe(640);
+    expect(pickVariantWidth(641, 2560)).toBe(960);
+  });
+});
+
+describe('loader za portrete tima', () => {
+  it('bira varijantu tačne veličine (najmanju ≥ tražene), uz ?v= verziju', () => {
+    const src = '/images/team/ivan-aleksic-1.webp?v=2';
+    expect(imageLoader({ src, width: 96 })).toBe('/images/team/ivan-aleksic-1-192.webp?v=2');
+    expect(imageLoader({ src, width: 192 })).toBe('/images/team/ivan-aleksic-1-192.webp?v=2');
+    expect(imageLoader({ src, width: 480 })).toBe('/images/team/ivan-aleksic-1-480.webp?v=2');
+    expect(imageLoader({ src, width: 640 })).toBe('/images/team/ivan-aleksic-1-960.webp?v=2');
+    expect(imageLoader({ src, width: 2560 })).toBe('/images/team/ivan-aleksic-1-960.webp?v=2');
   });
 });
 

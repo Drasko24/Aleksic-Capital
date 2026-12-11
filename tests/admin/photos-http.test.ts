@@ -177,7 +177,7 @@ describe('prihvatanje: 14 MB prolazi, loši formati su odbijeni jasnom porukom',
     expect(img).toBeTruthy();
     const key = img!.storage_key as string;
     const files = filesOf(id).filter((f) => f.endsWith('.webp'));
-    expect(files.length).toBe(5); // 480, 960, 1440, 1920, 2560
+    expect(files.length).toBe(6); // 480, 640, 960, 1440, 1920, 2560
     const media = await fetch(`${BASE}/media/${key}-1440.webp`);
     expect(media.status).toBe(200);
     expect(media.headers.get('content-type')).toBe('image/webp');
@@ -205,7 +205,7 @@ describe('prihvatanje: 14 MB prolazi, loši formati su odbijeni jasnom porukom',
     const b = await upload(id, real12[0]!, { uploadId });
     expect([a.status, b.status, b.body.duplicate, b.body.id === a.body.id]).toEqual([201, 200, true, true]);
     expect(await images(id)).toHaveLength(1);
-    expect(filesOf(id).filter((f) => f.endsWith('.webp')).length).toBe(5); // širina 4000 px: 480, 960, 1440, 1920, 2560
+    expect(filesOf(id).filter((f) => f.endsWith('.webp')).length).toBe(6); // širina 4000 px: 480, 640, 960, 1440, 1920, 2560
   }, 60_000);
 
   it('limit od 40: 41. fotografija je 409 i klijent dobija odgovor i uz potpuno tijelo od 12 MP', async () => {

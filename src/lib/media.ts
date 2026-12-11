@@ -2,7 +2,7 @@
 // Bez server-only uvoza, jer loader ide u klijentski bundle. Pravila obrade su u src/lib/server/images.ts.
 
 /** Fiksne širine varijanti (plan §7). Varijante veće od izvorne širine ne postoje (bez upscale-a). */
-export const IMAGE_WIDTHS = [480, 960, 1440, 1920, 2560] as const;
+export const IMAGE_WIDTHS = [480, 640, 960, 1440, 1920, 2560] as const;
 
 /**
  * Širine varijanti koje postoje za izvornik date širine: sve iz IMAGE_WIDTHS ≤ izvorna;
@@ -30,6 +30,9 @@ export function pickVariantWidth(requested: number, maxWidth: number): number {
 }
 
 const MEDIA_PREFIX = '/media/';
+const TEAM_PREFIX = '/images/team/';
+/** Širine portreta tima u /public/images/team/<ime>-<w>.webp (scripts/optimize-team-images.mjs). */
+export const TEAM_WIDTHS = [192, 480, 960] as const;
 
 /** next/image loader (images.loaderFile). `/media/<key>?mw=<w>` → `/media/<key>-<w'>.webp`; ostalo (statične fotografije iz /public) se vraća direktno. */
 export default function imageLoader({ src, width, quality }: { src: string; width: number; quality?: number }): string {
@@ -39,6 +42,12 @@ export default function imageLoader({ src, width, quality }: { src: string; widt
     // Bez valjanog `mw` (ne bi smjelo nastati; mapper ga uvijek upisuje) koristi se najmanja fiksna širina, koja postoji za svaki izvornik ≥ 480 px.
     const w = Number.isInteger(mw) && mw > 0 ? pickVariantWidth(width, mw) : IMAGE_WIDTHS[0];
     return `${key}-${w}.webp`;
+  }
+  // Portreti tima: varijanta tačne veličine (najmanja ≥ tražene), a ne originalni fajl.
+  if (src.startsWith(TEAM_PREFIX)) {
+    const [file = '', query = ''] = src.split('?');
+    const w = TEAM_WIDTHS.find((v) => v >= width) ?? TEAM_WIDTHS[TEAM_WIDTHS.length - 1];
+    return `${file.replace(/\.webp$/, `-${w}.webp`)}${query ? `?${query}` : ''}`;
   }
   // Sa prilagođenim loaderom Next ne servira /_next/image (404), pa se statični fajlovi iz /public (već optimizovani,
   // `?v=` verzija) vraćaju direktno.

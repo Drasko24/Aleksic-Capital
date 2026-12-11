@@ -24,7 +24,7 @@ const db = drizzle(app, { schema });
 const ACTOR = 'p6-actor';
 const TITLE = 'P6foto';
 let root: string;
-let img: ProcessedImage; // 1500×1000 → varijante 480, 960, 1440
+let img: ProcessedImage; // 1500×1000 → varijante 480, 640, 960, 1440
 const uuid = () => crypto.randomUUID();
 
 const ctx = { cities: ['tivat'], agents: [] as string[] };
@@ -76,7 +76,7 @@ describe('dodavanje i idempotentnost', () => {
     const a = await addOk(id);
     const b = await addOk(id);
     expect([a.position, b.position, a.duplicate]).toEqual([0, 1, false]);
-    expect((await filesOn(id)).length).toBe(6); // 2 fotografije × 3 širine
+    expect((await filesOn(id)).length).toBe(8); // 2 fotografije × 4 širine
     expect(await auditActions(id)).toEqual(['property.created', 'property.photo_added', 'property.photo_added']);
   });
 
@@ -93,7 +93,7 @@ describe('dodavanje i idempotentnost', () => {
     const parallel = await Promise.all(Array.from({ length: 6 }, () => add(id, uploadId)));
     expect(parallel.every((r) => r.ok)).toBe(true);
     expect(await rows(id)).toHaveLength(1);
-    expect((await filesOn(id)).length).toBe(3); // duplikati ne ostavljaju ni fajlove ni brišu postojeće
+    expect((await filesOn(id)).length).toBe(4); // duplikati ne ostavljaju ni fajlove ni brišu postojeće
     expect((await precheckUpload(db, id, uploadId)).status).toBe('duplicate');
     expect(await auditActions(id)).toEqual(['property.created', 'property.photo_added']); // duplikat nije nova mutacija
   });
@@ -119,7 +119,7 @@ describe('limit od 40 fotografija', () => {
     const all = await rows(id);
     expect(all).toHaveLength(MAX_PHOTOS);
     expect(all.map((r) => r.position)).toEqual(Array.from({ length: MAX_PHOTOS }, (_, i) => i)); // bez rupa i duplikata
-    expect((await filesOn(id)).length).toBe(3 * 3); // samo fajlovi 3 prihvaćene (7 odbijenih očišćeno)
+    expect((await filesOn(id)).length).toBe(3 * 4); // samo fajlovi 3 prihvaćene (7 odbijenih očišćeno)
     expect((await precheckUpload(db, id, uuid())).status).toBe('photo_limit');
   });
 });
@@ -191,10 +191,10 @@ describe('brisanje', () => {
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     expect((await rows(id)).map((x) => [x.id, x.position])).toEqual([[a.id, 0], [c.id, 1]]);
-    expect(await filesOn(id)).toHaveLength(9); // commit je prošao, fajlovi još postoje
-    expect(r.files).toHaveLength(3);
+    expect(await filesOn(id)).toHaveLength(12); // commit je prošao, fajlovi još postoje
+    expect(r.files).toHaveLength(4);
     expect(await removeFiles(db, ACTOR, id, r.files)).toBe(true);
-    expect(await filesOn(id)).toHaveLength(6);
+    expect(await filesOn(id)).toHaveLength(8);
     expect(await auditActions(id)).toContain('property.photo_deleted');
   });
 
@@ -210,7 +210,7 @@ describe('brisanje', () => {
     expect(ok).toBe(false);
     expect(await rows(id)).toHaveLength(1);
     expect(await auditActions(id)).toContain('property.photo_files_cleanup_failed');
-    expect(await filesOn(id)).toHaveLength(6); // fajlovi obrisane fotografije su ostali (orphan)
+    expect(await filesOn(id)).toHaveLength(8); // fajlovi obrisane fotografije su ostali (orphan)
   });
 
   it('posljednja fotografija OBJAVLJENOG oglasa se ne briše; nacrta i arhiviranog da', async () => {
@@ -248,7 +248,7 @@ describe('brisanje', () => {
     const r = await deleteDraft(db, ACTOR, id);
     expect(r.ok).toBe(true);
     if (!r.ok) return;
-    expect(r.files).toHaveLength(3);
+    expect(r.files).toHaveLength(4);
     expect(await rows(id)).toHaveLength(0); // ON DELETE CASCADE
     await removeFiles(db, ACTOR, id, r.files!);
     expect(await filesOn(id)).toEqual([]);

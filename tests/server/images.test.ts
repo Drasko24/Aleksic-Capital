@@ -34,7 +34,7 @@ describe("processImage", () => {
   it("JPEG 3000x2000 daje 480–2560 WebP varijante bez upscale-a, srazmjerne visine", async () => {
     const r = await processImage(await jpeg(3000, 2000));
     expect([r.width, r.height]).toEqual([3000, 2000]);
-    expect(r.variants.map((v) => v.width)).toEqual([480, 960, 1440, 1920, 2560]);
+    expect(r.variants.map((v) => v.width)).toEqual([480, 640, 960, 1440, 1920, 2560]);
     for (const v of r.variants) {
       const m = await sharp(v.data).metadata();
       expect(m.format).toBe("webp");
@@ -44,7 +44,7 @@ describe("processImage", () => {
   });
 
   it("manja slika ne dobija veće varijante; ispod 480 ostaje izvorna širina", async () => {
-    expect((await processImage(await jpeg(1000, 700))).variants.map((v) => v.width)).toEqual([480, 960]);
+    expect((await processImage(await jpeg(1000, 700))).variants.map((v) => v.width)).toEqual([480, 640, 960]);
     expect((await processImage(await jpeg(300, 200))).variants.map((v) => v.width)).toEqual([300]);
   });
 
@@ -99,7 +99,7 @@ describe("storage", () => {
     const key = newStorageKey("p1test-prop");
     const r = await processImage(await jpeg(1200, 800));
     const widths = await saveVariants(key, r.variants);
-    expect(widths).toEqual([480, 960]);
+    expect(widths).toEqual([480, 640, 960]);
     expect((await readVariant(key, 480))?.length).toBeGreaterThan(0);
     await deleteVariants(key, widths);
     expect(await readVariant(key, 480)).toBeNull();

@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import { agency, siteUrl } from '@/config/agency';
 import { listingContactActions, type ContactAction } from '@/lib/contact';
 import { formatPrice } from '@/lib/format';
@@ -6,6 +5,7 @@ import type { Property } from '@/lib/properties/types';
 import { InquiryForm } from '../contact/InquiryForm';
 import { Icon, type IconName } from '../ui/Icon';
 import styles from './ContactPanel.module.css';
+import { PhotoImage } from '../ui/PhotoImage';
 
 const actionIcon: Record<ContactAction['kind'], IconName> = { phone: 'phone', email: 'mail', whatsapp: 'message' };
 
@@ -28,7 +28,7 @@ export function ContactPanel({ property }: { property: Property }) {
         <ul role="list" className={styles.avatars} aria-hidden={agent ? undefined : true}>
           {people.map((person) => (
             <li key={person.slug} className={styles.avatar}>
-              <Image
+              <PhotoImage
                 src={person.photo.src}
                 alt={agent ? person.photo.alt : ''}
                 width={96}

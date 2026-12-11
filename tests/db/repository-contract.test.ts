@@ -28,7 +28,7 @@ process.env.UPLOADS_DIR = uploads;
 const fixtures = createListRepository(() => demoProperties.map(toIndexEntry));
 const fromDb = createDbPropertyRepository(() => db, { includeDemo: true });
 
-const MEDIA_SRC = /^\/media\/properties\/demo-\d+\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\?mw=(480|960|1440|1920|2560)$/;
+const MEDIA_SRC = /^\/media\/properties\/demo-\d+\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\?mw=(480|640|960|1440|1920|2560)$/;
 type WithImages = Pick<Property, 'images'>;
 /** Izdvaja `src` (provjerava se posebno): fixture ima /images/...?v=, baza /media/<ključ>. */
 function normalize<T extends Property | PropertySummary>(p: T): T {

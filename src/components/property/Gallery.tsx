@@ -1,11 +1,11 @@
 'use client';
 
-import Image from 'next/image';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { messages } from '@/i18n';
 import { plural } from '@/lib/format';
 import type { PropertyImage } from '@/lib/properties/types';
 import { Icon } from '../ui/Icon';
+import { PhotoImage } from '../ui/PhotoImage';
 import styles from './Gallery.module.css';
 
 interface GalleryProps {
@@ -125,11 +125,11 @@ export function Gallery({ images, title, place }: GalleryProps) {
                   onClick={(e) => open(index, e.currentTarget)}
                   aria-label={`Uvećaj fotografiju ${index + 1} od ${count}: ${image.alt}`}
                 >
-                  <Image
+                  <PhotoImage
                     src={image.src}
                     alt={image.alt}
                     fill
-                    priority={index === 0}
+                    eager={index === 0}
                     quality={index === 0 ? 80 : 70}
                     sizes={
                       index === 0
@@ -298,7 +298,7 @@ function Lightbox({ images, title, index, onIndexChange, onClose }: LightboxProp
         {images.map((img, i) => (
           <li key={img.src} className={styles.lightboxSlide} aria-hidden={i !== current}>
             {isOpen && Math.abs(i - current) <= 2 ? (
-              <Image src={img.src} alt={img.alt} fill sizes="100vw" quality={80} className={styles.lightboxImage} />
+              <PhotoImage src={img.src} alt={img.alt} fill sizes="100vw" quality={80} className={styles.lightboxImage} />
             ) : null}
           </li>
         ))}
