@@ -59,7 +59,6 @@
 /* Header: fits the 72px / 88px bar; the header shrinks it via --logo-height when compact. */
 .header {
   height: var(--logo-height, 3.5rem);
-  transition: height var(--logo-transition, 0s);
 }
 
 .footer {
