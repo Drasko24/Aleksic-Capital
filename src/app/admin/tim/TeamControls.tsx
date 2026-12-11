@@ -6,15 +6,17 @@ import form from '@/components/ui/form.module.css';
 import styles from '../admin.module.css';
 import tim from './tim.module.css';
 import type { TeamState } from './actions';
+import { useRevealOnChange } from '@/components/admin/reveal';
 
 type TeamAction = (prev: TeamState | null, formData: FormData) => Promise<TeamState>;
 
 function Message({ state }: { state: TeamState | null }) {
   const text = state?.warning ?? state?.message;
+  const ref = useRevealOnChange(state);
   if (!text) return null;
   const cls = state?.warning ? styles.notice : state?.ok ? `${styles.notice} ${styles.noticeOk}` : `${styles.notice} ${styles.noticeError}`;
   return (
-    <p role="status" className={cls}>
+    <p ref={ref} role="status" className={cls}>
       {text}
     </p>
   );

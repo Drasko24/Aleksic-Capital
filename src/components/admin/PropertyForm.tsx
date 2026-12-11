@@ -7,6 +7,7 @@ import { AMENITIES, FURNISHINGS, KINDS, STRUCTURES, TRANSACTIONS } from '@/lib/a
 import { messages } from '@/i18n';
 import type { ActionState } from '@/lib/server/admin-mutation';
 import type { FormValues } from './form-values';
+import { revealElement } from './reveal';
 import styles from '@/app/admin/admin.module.css';
 
 type Action = (prev: ActionState | null, formData: FormData) => Promise<ActionState>;
@@ -36,9 +37,14 @@ export function PropertyForm({ action, values, cities, agents, slugLocked, submi
   const failed = state && !state.ok;
   const formRef = useRef<HTMLFormElement>(null);
 
-  // Poslije neuspjelog slanja: scroll i fokus na prvo polje s greškom (redom kako stoje u formi); bez greške po polju, na poruku.
+  // Poslije slanja: scroll na poruku o uspjehu; poslije neuspjelog: scroll i fokus na prvo polje s greškom (redom kako stoje u formi); bez greške po polju, na poruku.
   useEffect(() => {
-    if (!state || state.ok) return;
+    if (!state) return;
+    if (state.ok) {
+      // Uspjeh: poruka je na vrhu forme; fokus ostaje gdje je (poruka je role="status", čitač je najavljuje).
+      revealElement(formRef.current?.querySelector<HTMLElement>('[role="status"]') ?? null, 'start');
+      return;
+    }
     const root = formRef.current;
     if (!root) return;
     const target = root.querySelector<HTMLElement>('[aria-invalid="true"]') ?? root.querySelector<HTMLElement>('[role="alert"]');

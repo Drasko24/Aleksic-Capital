@@ -11,6 +11,7 @@ import type { ActionState } from '@/lib/server/admin-mutation';
 import styles from '@/app/admin/admin.module.css';
 import { emptyValues } from './form-values';
 import { PropertyForm } from './PropertyForm';
+import { useRevealOnChange } from './reveal';
 import { ACCEPT, MAX_FILE_BYTES, MAX_PHOTOS, newUploadId, sendFile, uploadWithRetry, validateFile } from './upload-client';
 
 type Status = 'queued' | 'uploading' | 'processing' | 'done' | 'error';
@@ -45,6 +46,7 @@ export function NewPropertyFlow({ cities, agents }: Props) {
   const [availability, setAvailability] = useState('available');
   const [featured, setFeatured] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const noticeRef = useRevealOnChange(notice);
   const createdId = useRef<string | null>(null);
   const items = useRef<Staged[]>([]);
   const input = useRef<HTMLInputElement>(null);
@@ -169,7 +171,7 @@ export function NewPropertyFlow({ cities, agents }: Props) {
             <input ref={input} type="file" accept={ACCEPT} multiple disabled={full} className={styles.visuallyHidden} onChange={(e) => add(e.target.files)} data-testid="photo-input" />
           </label>
         </div>
-        {notice && <p role="alert" className={`${styles.notice} ${styles.noticeError}`}>{notice}</p>}
+        {notice && <p ref={noticeRef} role="alert" className={`${styles.notice} ${styles.noticeError}`}>{notice}</p>}
         {!hasPhotos ? (
           <p className={styles.empty}>Još nema izabranih fotografija. Oglas se bez fotografije može sačuvati samo kao nacrt.</p>
         ) : (

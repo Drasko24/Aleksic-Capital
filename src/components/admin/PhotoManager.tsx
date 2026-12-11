@@ -6,6 +6,7 @@ import { buttonClass } from '@/components/ui/button';
 import form from '@/components/ui/form.module.css';
 import { deletePhotoAction, reorderPhotosAction, setCoverAction } from '@/app/admin/nekretnine/photo-actions';
 import styles from '@/app/admin/admin.module.css';
+import { useRevealOnChange } from './reveal';
 import { ACCEPT, MAX_FILE_BYTES, MAX_PHOTOS, newUploadId, sendFile, uploadWithRetry, validateFile } from './upload-client';
 
 export interface PhotoItem {
@@ -35,6 +36,7 @@ export function PhotoManager({ propertyId, photos, published }: { propertyId: st
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
   const [toDelete, setToDelete] = useState<PhotoItem | null>(null);
+  const messageRef = useRevealOnChange(message);
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const running = useRef(false);
@@ -165,7 +167,7 @@ export function PhotoManager({ propertyId, photos, published }: { propertyId: st
       )}
 
       {message && (
-        <p role={message.ok ? 'status' : 'alert'} className={`${styles.notice} ${message.ok ? styles.noticeOk : styles.noticeError}`}>
+        <p ref={messageRef} role={message.ok ? 'status' : 'alert'} className={`${styles.notice} ${message.ok ? styles.noticeOk : styles.noticeError}`}>
           {message.text}
         </p>
       )}

@@ -10,6 +10,7 @@ import { messages } from '@/i18n';
 import type { ActionState } from '@/lib/server/admin-mutation';
 import { archivePropertyAction, deletePropertyAction, publishPropertyAction, setAvailabilityAction, setFeaturedAction } from '@/app/admin/nekretnine/actions';
 import styles from '@/app/admin/admin.module.css';
+import { useRevealOnChange } from './reveal';
 
 interface Props {
   id: string;
@@ -37,11 +38,12 @@ function useServerForm(action: Run) {
 }
 
 function Feedback({ state }: { state: ActionState | null }): ReactNode {
+  const ref = useRevealOnChange(state);
   if (!state) return null;
   const message = state.message && (state.warning ? `${state.message} ${state.warning}` : state.message);
   if (!message) return null;
   return (
-    <p role={state.ok ? 'status' : 'alert'} className={`${styles.notice} ${state.ok ? (state.warning ? '' : styles.noticeOk) : styles.noticeError}`}>
+    <p ref={ref} role={state.ok ? 'status' : 'alert'} className={`${styles.notice} ${state.ok ? (state.warning ? '' : styles.noticeOk) : styles.noticeError}`}>
       {message}
     </p>
   );
