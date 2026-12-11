@@ -24,6 +24,9 @@
   min-height: 100vh;
   /* svh = viewport with mobile browser bars shown: stable while the address bar collapses. */
   min-height: 100svh;
+  /* Set by HeroMedia on touch devices: keeps the hero (and the photograph) from resizing when
+   * mobile browser toolbars collapse. */
+  min-height: var(--hero-height, 100svh);
   padding-top: calc(var(--header-height) + env(safe-area-inset-top, 0px) + var(--space-6));
   padding-bottom: var(--search-gap);
 }

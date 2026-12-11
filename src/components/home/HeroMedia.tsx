@@ -42,6 +42,32 @@ export function HeroMedia({ day, night, alt }: { day: HeroPictureData; night?: H
     const root = document.documentElement;
     const el = media.current;
     if (!el) return;
+
+    // iOS Chrome/Brave (unlike Safari) let 100svh follow the visible height, so the hero grew
+    // whenever the toolbars collapsed on scroll and `object-fit: cover` zoomed the photograph.
+    // On touch devices the hero height is therefore locked. The first reported height can be
+    // larger than what is visible with the toolbars shown (the search panel would end up below
+    // the screen edge), so while the page is still at the top the lock may only shrink; it
+    // never grows because toolbars collapse, and a new width (rotation) starts over.
+    const hero = el.closest<HTMLElement>('section');
+    const touch = window.matchMedia('(hover: none) and (pointer: coarse)');
+    let lockedWidth = 0;
+    let lockedHeight = 0;
+    const lockHeight = () => {
+      if (!hero || !touch.matches) return;
+      const { innerWidth: w, innerHeight: h } = window;
+      if (w !== lockedWidth) {
+        lockedWidth = w;
+        lockedHeight = h;
+      } else if (h < lockedHeight && window.scrollY === 0 && !document.activeElement?.matches('input, select, textarea')) {
+        lockedHeight = h;
+      } else return;
+      hero.style.setProperty('--hero-height', `${lockedHeight}px`);
+    };
+    lockHeight();
+    // Toolbars may settle after the first frame without a resize event on some browsers.
+    const settle = window.setTimeout(lockHeight, 400);
+    window.addEventListener('resize', lockHeight);
     const current = (): Theme => (root.getAttribute('data-theme') === 'night' ? 'night' : 'day');
     const imageOf = (theme: Theme, priority: boolean) => {
       const layer = el.querySelector<HTMLElement>(`[data-layer="${theme}"]`);
@@ -90,6 +116,8 @@ export function HeroMedia({ day, night, alt }: { day: HeroPictureData; night?: H
     return () => {
       disposed = true;
       observer.disconnect();
+      window.removeEventListener('resize', lockHeight);
+      window.clearTimeout(settle);
       window.removeEventListener('load', schedule);
       if (idle !== undefined) window.cancelIdleCallback(idle);
       if (timer !== undefined) window.clearTimeout(timer);
