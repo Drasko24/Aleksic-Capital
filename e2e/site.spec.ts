@@ -209,8 +209,9 @@ test('header is transparent over the hero and turns solid and compact on scroll'
   const header = page.getByRole('banner');
   await expect(header).toHaveCSS('position', 'fixed');
   await expect(header).toHaveAttribute('data-state', 'transparent');
-  // Fully transparent; the (invisible) colour channels follow the theme token.
-  await expect(header).toHaveCSS('background-color', /^rgba\(\d+, \d+, \d+, 0\)$/);
+  // The bar background is its own layer (::before): fully transparent over the hero.
+  const bar = () => header.evaluate((el) => { const s = getComputedStyle(el, '::before'); return { opacity: s.opacity, color: s.backgroundColor }; });
+  await expect.poll(bar).toMatchObject({ opacity: '0' });
   // Logo, contact action and menu button on every screen; wide screens also show the text navigation.
   await expect(header.getByRole('link', { name: 'Kontakt' })).toBeVisible();
   await expect(header.getByRole('button', { name: 'Otvori meni' })).toBeVisible();
@@ -220,7 +221,7 @@ test('header is transparent over the hero and turns solid and compact on scroll'
   await page.evaluate(() => window.scrollTo(0, 400));
   await expect(header).toHaveAttribute('data-state', 'solid');
   await expect(header).toHaveAttribute('data-size', 'compact');
-  await expect(header).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect.poll(bar).toEqual({ opacity: '1', color: 'rgb(255, 255, 255)' });
   await expect.poll(async () => (await header.boundingBox())!.height).toBeLessThan(full.height - 8);
 
   await page.evaluate(() => window.scrollTo(0, 0));
@@ -237,7 +238,7 @@ test('header is transparent over the hero and turns solid and compact on scroll'
 
 test('hero starts at the top, leaves the search visible and downloads one photo', async ({ page }, testInfo) => {
   // Only the active photograph of the hero pair loads for this screen. The other theme's photograph is
-  // fetched once the page has loaded (HeroMedia warm-up), and other sections may also use files from
+  // fetched in idle time a few seconds after load, or when the theme toggle is approached (HeroMedia warm-up), and other sections may also use files from
   // /images/hero/, so the check is limited to the hero pair of src/config/hero.ts.
   const variant = heroVariants[activeHeroVariant];
   const mobile = isMobile(testInfo);
