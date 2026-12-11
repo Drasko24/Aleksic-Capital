@@ -87,7 +87,7 @@ export async function addPhoto(
       const position = max + 1;
       const [row] = await t
         .insert(propertyImage)
-        .values({ propertyId, storageKey: key, width: processed.width, height: processed.height, alt: `${p.title.slice(0, 120)}, fotografija ${position + 1}`, position })
+        .values({ propertyId, storageKey: key, width: processed.width, height: processed.height, alt: `${p.title.slice(0, 120)}, fotografija ${position + 1}`, position, blurDataUrl: processed.blurDataUrl })
         .returning({ id: propertyImage.id });
       await t.update(property).set({ updatedAt: new Date() }).where(eq(property.id, propertyId));
       await audit(t, { action: 'property.photo_added', actorId, entity: 'property', entityId: propertyId, details: { imageId: row!.id, position, variants: widths.length } });

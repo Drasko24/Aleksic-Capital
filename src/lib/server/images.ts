@@ -45,6 +45,17 @@ export interface ProcessedImage {
   width: number;
   height: number;
   variants: ImageVariant[];
+  /** Sićušni WebP (~16 px) kao data URL: blur placeholder dok se fotografija učitava. */
+  blurDataUrl: string;
+}
+
+export const BLUR_WIDTH = 16;
+
+/** Sićušna verzija fotografije (16 px široka WebP, base64 data URL). Ulaz: bilo koja valjana slika (original ili postojeća varijanta). */
+export async function makeBlurDataUrl(input: Buffer | { data: Buffer; raw: { width: number; height: number; channels: 1 | 2 | 3 | 4 } }): Promise<string> {
+  const img = Buffer.isBuffer(input) ? sharp(input) : sharp(input.data, { raw: input.raw });
+  const out = await img.resize({ width: BLUR_WIDTH, withoutEnlargement: true }).webp({ quality: 40 }).toBuffer();
+  return `data:image/webp;base64,${out.toString('base64')}`;
 }
 
 /** HEIC/HEIF/AVIF su ISO-BMFF: "ftyp" na bajtu 4 i brend na bajtu 8. */
@@ -102,7 +113,8 @@ export async function processImage(input: Buffer): Promise<ProcessedImage> {
       .toBuffer({ resolveWithObject: true });
     variants.push({ width: info.width, height: info.height, data });
   }
-  return { width, height, variants };
+  const blurDataUrl = await makeBlurDataUrl({ data: decoded.data, raw: { width, height, channels } });
+  return { width, height, variants, blurDataUrl };
 }
 
 /**

@@ -1,0 +1,1 @@
+ALTER TABLE "property_image" ADD COLUMN "blur_data_url" text;

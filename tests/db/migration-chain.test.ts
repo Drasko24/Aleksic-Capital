@@ -65,10 +65,10 @@ afterAll(async () => {
 const tables = async (db: ReturnType<typeof postgres>) => (await db`SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' ORDER BY 1`).map((r) => r.table_name as string);
 
 describe('migracije na praznoj bazi', () => {
-  it('kompletan lanac 0000–0003 prolazi, tačan skup tabela (bez zaostale `invitation`), journal = 4, ponovno pokretanje primjenjuje 0', async () => {
+  it('kompletan lanac 0000–0004 prolazi, tačan skup tabela (bez zaostale `invitation`), journal = 5, ponovno pokretanje primjenjuje 0', async () => {
     const r = migrate(FRESH);
     expect(r.code, r.out).toBe(0);
-    expect(r.out).toMatch(/ukupno u journalu: 4/);
+    expect(r.out).toMatch(/ukupno u journalu: 5/);
     const owner = conn(urls.owner, FRESH);
     expect(await tables(owner)).toEqual(EXPECTED_TABLES);
     expect(await owner`SELECT to_regclass('public.invitation') AS t`).toEqual([{ t: null }]);
@@ -126,7 +126,7 @@ describe('upgrade sa prethodne šeme (stanje poslije 0002, sa podacima)', () => 
     await owner`INSERT INTO admin_invitation (id, email, role, token_hash, expires_at, invited_by) VALUES ('inv-stara', 'stara@primjer.invalid', 'admin', 'hash-stara', now() + interval '1 day', 'u1')`;
     const r2 = migrate(UPG);
     expect(r2.code, r2.out).toBe(0);
-    expect(r2.out).toMatch(/Primijenjeno migracija: 1 \(ukupno u journalu: 4\)/);
+    expect(r2.out).toMatch(/Primijenjeno migracija: 2 \(ukupno u journalu: 5\)/);
     expect(await tables(owner)).toEqual(EXPECTED_TABLES);
     expect(await owner`SELECT title FROM property WHERE id = 'pu1'`).toEqual([{ title: 'Stari oglas' }]);
     expect(await owner`SELECT email FROM "user" WHERE id = 'u1'`).toEqual([{ email: 'stari@primjer.invalid' }]);

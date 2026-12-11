@@ -40,6 +40,7 @@ export function imageRowToImage(row: ImageRow): PropertyImage {
     height: row.height,
     alt: row.alt,
     ...opt('credit', row.credit),
+    ...opt('blurDataURL', row.blurDataUrl),
     illustrative: row.illustrative,
   };
 }
