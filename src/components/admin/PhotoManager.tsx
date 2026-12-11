@@ -63,7 +63,7 @@ export function PhotoManager({ propertyId, photos, published }: { propertyId: st
               const p = total ? loaded / total : 0;
               patch(key, { progress: p, status: p >= 1 ? 'processing' : 'uploading' });
             }),
-          { onRetry: (reason, n) => patch(key, { status: 'uploading', note: reason === 'busy' ? `Server je zauzet, ponavljam (${n}/4)…` : `Veza je prekinuta, ponavljam (${n}/4)…` }) },
+          { onRetry: (reason, n) => patch(key, { status: 'uploading', note: reason === 'busy' ? `Server je zauzet, ponavljam (pokušaj ${n + 1})…` : `Veza je prekinuta, ponavljam (pokušaj ${n + 1})…` }) },
         );
         if (outcome.ok) {
           patch(key, { status: 'done', progress: 1, note: outcome.warning ?? (outcome.duplicate ? 'Već je poslano.' : undefined) });

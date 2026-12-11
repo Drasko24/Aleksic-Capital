@@ -96,7 +96,7 @@ export function NewPropertyFlow({ cities, agents }: Props) {
             const p = total ? loaded / total : 0;
             patch(s.key, { progress: p, status: p >= 1 ? 'processing' : 'uploading' });
           }),
-        { onRetry: (reason, n) => patch(s.key, { status: 'uploading', note: reason === 'busy' ? `Server je zauzet, ponavljam (${n}/4)…` : `Veza je prekinuta, ponavljam (${n}/4)…` }) },
+        { onRetry: (reason, n) => patch(s.key, { status: 'uploading', note: reason === 'busy' ? `Server je zauzet, ponavljam (pokušaj ${n + 1})…` : `Veza je prekinuta, ponavljam (pokušaj ${n + 1})…` }) },
       );
       if (outcome.ok) patch(s.key, { status: 'done', progress: 1, note: outcome.warning });
       else {

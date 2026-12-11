@@ -3,10 +3,23 @@
 export const MAX_FILE_BYTES = 15 * 1024 * 1024;
 export const MAX_PHOTOS = 40;
 export const ACCEPT = 'image/jpeg,image/png,image/webp';
-export const MAX_BUSY_RETRIES = 4; // 503 (red obrade pun)
-export const MAX_NETWORK_RETRIES = 4; // prekid veze / timeout (i 503 koji preglednik vidi kao mrežnu grešku): isti uploadId, pa server ne pravi duplikat
-/** Eksponencijalni backoff za mrežne greške: 1, 2, 4, 8 s. */
-export const networkBackoffMs = (attempt: number): number => Math.min(8000, 1000 * 2 ** (attempt - 1));
+/**
+ * Ponavljanje ide na vremenski budžet, ne na broj pokušaja: pun red obrade (503) ili prekid veze traju onoliko koliko traje
+ * opterećenje, a fiksan broj pokušaja je tada lutrija (spor server → fajl odustane iako bi sljedeći pokušaj prošao).
+ * Budžet je zbir svih čekanja između pokušaja; svi pokušaji nose ISTI uploadId, pa server ne pravi duplikat.
+ */
+export const RETRY_BUDGET_MS = 90_000;
+const BACKOFF_BASE_MS = 1000;
+const BACKOFF_CAP_MS = 10_000;
+/**
+ * Čekanje prije pokušaja `attempt` (1, 2, …): eksponencijalno 1, 2, 4, 8, 10 s…; Retry-After servera je donja granica;
+ * jitter (do +50%) razvlači klijente koji se sudaraju na istom punom redu.
+ */
+export function retryDelayMs(attempt: number, retryAfterSec: number | null = null, rnd: () => number = Math.random): number {
+  const expo = Math.min(BACKOFF_CAP_MS, BACKOFF_BASE_MS * 2 ** (attempt - 1));
+  const floor = retryAfterSec ? Math.min(BACKOFF_CAP_MS, retryAfterSec * 1000) : 0;
+  return Math.round(Math.max(expo, floor) * (1 + 0.5 * rnd()));
+}
 
 const ALLOWED_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 
@@ -67,34 +80,39 @@ const messageFor = (r: SendResult): string => {
 };
 
 /**
- * Jedan fajl: 503 se ponavlja najviše MAX_BUSY_RETRIES puta (poštuje Retry-After, 1–10 s), mrežna greška najviše
- * MAX_NETWORK_RETRIES puta, sve sa ISTIM uploadId. Ostalo je konačna greška; „Ponovi“ iz UI-ja je ručno i svjesno.
+ * Jedan fajl: 503 i mrežna greška se ponavljaju (backoff + jitter, poštuje Retry-After) dok zbir čekanja ne dosegne
+ * RETRY_BUDGET_MS; tek tada konačna greška. Sve sa ISTIM uploadId. Ostalo je konačna greška; „Ponovi“ iz UI-ja je ručno i svjesno.
  */
 export async function uploadWithRetry(
   send: () => Promise<SendResult>,
-  opts: { sleep?: (ms: number) => Promise<void>; onRetry?: (reason: 'busy' | 'network', attempt: number) => void } = {},
+  opts: { sleep?: (ms: number) => Promise<void>; rnd?: () => number; budgetMs?: number; onRetry?: (reason: 'busy' | 'network', attempt: number) => void } = {},
 ): Promise<UploadOutcome> {
   const sleep = opts.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
-  let busy = 0;
-  let net = 0;
+  const budget = opts.budgetMs ?? RETRY_BUDGET_MS;
+  let waited = 0;
+  let attempt = 0;
+  /** Zakazuje ponavljanje; false kad bi čekanje probilo budžet. */
+  const backoff = async (reason: 'busy' | 'network', retryAfterSec: number | null): Promise<boolean> => {
+    attempt += 1;
+    const delay = retryDelayMs(attempt, retryAfterSec, opts.rnd);
+    if (waited + delay > budget) return false;
+    waited += delay;
+    opts.onRetry?.(reason, attempt);
+    await sleep(delay);
+    return true;
+  };
   for (;;) {
     let r: SendResult;
     try {
       r = await send();
     } catch {
-      if (net >= MAX_NETWORK_RETRIES) return { ok: false, message: 'Veza je prekinuta. Provjerite mrežu i pokušajte ponovo.', retryable: true };
-      net += 1;
-      opts.onRetry?.('network', net);
-      await sleep(networkBackoffMs(net));
-      continue;
+      if (await backoff('network', null)) continue;
+      return { ok: false, message: 'Veza je prekinuta. Provjerite mrežu i pokušajte ponovo.', retryable: true };
     }
     if (r.status === 200 || r.status === 201) return { ok: true, duplicate: r.body?.duplicate === true, warning: r.body?.warning };
     if (r.status === 503) {
-      if (busy >= MAX_BUSY_RETRIES) return { ok: false, message: 'Server je trenutno zauzet obradom. Pokušajte ponovo za nekoliko trenutaka.', retryable: true };
-      busy += 1;
-      opts.onRetry?.('busy', busy);
-      await sleep(Math.min(10, Math.max(1, r.retryAfterSec ?? 3)) * 1000);
-      continue;
+      if (await backoff('busy', r.retryAfterSec)) continue;
+      return { ok: false, message: 'Server je trenutno zauzet obradom. Pokušajte ponovo za nekoliko trenutaka.', retryable: true };
     }
     return { ok: false, message: messageFor(r), retryable: r.status === 408 || r.status >= 500 };
   }
